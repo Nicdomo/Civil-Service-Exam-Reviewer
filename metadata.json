@@ -1,0 +1,6 @@
+{
+  "name": "Lingkod Reviewer",
+  "description": "Philippine Civil Service Exam reviewer for Professional and Sub-Professional levels with instant-feedback Practice Mode, customizable timed Mock Exams, and 80% passing subject diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
