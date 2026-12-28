@@ -6,10 +6,10 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * { id, level, subject, topic, question, choices, correctIndex, explanation }
  *
  * Distribution:
- * - 85 shared items ("both"): Verbal Ability (21), Numerical Ability (26), General Information (38)
+ * - 125 shared items ("both"): Verbal Ability (21), Numerical Ability (26), General Information (78)
  * - 33 Professional-exclusive items ("pro"): Analytical Ability (21), Numerical Ability (10), General Information (2)
  * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
- * Total: 146 questions (118 eligible for Professional, 113 eligible for Sub-Professional).
+ * Total: 186 questions (158 eligible for Professional, 153 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -1780,6 +1780,491 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     choices: ['45 years', '46 years', '47 years', '48 years'],
     explanation:
       'Step 1: Verify that the month and day match (June 11 to June 11), so an exact whole-year difference applies. Step 2: Subtract the signing year from 2026: 2026 - 1978 = 48 years.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-042',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Under Article XIII, Section 17 of the 1987 Philippine Constitution, the independent Commission on Human Rights (CHR) is composed of a Chairperson and 4 Members. How many total officials make up the Commission?',
+    choices: ['5', '7', '9', '11'],
+    explanation:
+      'Step 1: List the constitutional composition under Article XIII, Section 17: 1 Chairperson + 4 Members. Step 2: Add: 1 + 4 = 5 total members.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-043',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Article XIII, Section 17 of the 1987 Constitution requires that a majority of the 5-member Commission on Human Rights be members of the Philippine Bar. What is the minimum number of lawyers required?',
+    choices: ['2', '3', '4', '5'],
+    explanation:
+      'Step 1: Find half of the 5-member Commission: 5 ÷ 2 = 2.5. Step 2: A strict majority must exceed half (> 2.5). Step 3: Rounding up to the next whole person gives a minimum of 3 lawyers.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-044',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'The Universal Declaration of Human Rights (UDHR), adopted by the United Nations General Assembly on December 10, 1948, consists of a Preamble and how many Articles?',
+    choices: ['18', '24', '30', '36'],
+    explanation:
+      'Step 1: Recall the landmark structure of UN General Assembly Resolution 217 A (UDHR). Step 2: It sets forth fundamental civil, political, economic, social, and cultural rights across 30 Articles following its Preamble.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-045',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'The Universal Declaration of Human Rights (UDHR) was adopted on December 10, 1948. On December 10, 2026, how many years had passed since its adoption?',
+    choices: ['75 years', '76 years', '77 years', '78 years'],
+    explanation:
+      'Step 1: Check that the month and day match (December 10 to December 10), so an exact whole-year count applies. Step 2: Subtract: 2026 - 1948 = 78 years.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-046',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which provision of the 1987 Philippine Constitution declares that "The Philippines renounces war as an instrument of national policy"?',
+    choices: [
+      'Article II, Section 2',
+      'Article III, Section 1',
+      'Article VI, Section 23',
+      'Article XI, Section 1',
+    ],
+    explanation:
+      'Step 1: Match each article: Article II (Declaration of Principles and State Policies), Article III (Bill of Rights), Article VI (Legislative Department), Article XI (Accountability of Public Officers). Step 2: The renunciation of war and adoption of generally accepted principles of international law appear in Article II, Section 2.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-047',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Under R.A. 9262 (Anti-VAWC Act of 2004), a Barangay Protection Order (BPO) is effective for 15 days and is non-extendible. If a BPO is issued on May 4, on what date does it expire?',
+    choices: ['May 18', 'May 19', 'May 20', 'June 3'],
+    explanation:
+      'Step 1: Identify the issue date (May 4) and statutory duration (15 calendar days). Step 2: Add 15 days to May 4: 4 + 15 = 19. Step 3: Since May has 31 days (19 ≤ 31), the BPO expires on May 19.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-048',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Under R.A. 9262, a Barangay Protection Order (BPO) lasts 15 days while a court-issued Temporary Protection Order (TPO) lasts 30 days. How many additional days does a TPO remain effective compared to a BPO?',
+    choices: ['5 days', '10 days', '15 days', '20 days'],
+    explanation:
+      'Step 1: Note both durations: TPO = 30 days; BPO = 15 days. Step 2: Subtract the shorter duration from the longer duration: 30 - 15 = 15 additional days.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-049',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which Philippine law enacted in 2004 protects women and their children from physical, sexual, psychological, and economic violence committed by intimate partners?',
+    choices: ['R.A. 7277', 'R.A. 7610', 'R.A. 9208', 'R.A. 9262'],
+    explanation:
+      'Step 1: Match each law to its primary protection focus: R.A. 7277 (persons with disabilities), R.A. 7610 (child abuse and exploitation), R.A. 9208 (human trafficking), R.A. 9262 (violence against women and their children). Step 2: R.A. 9262 is the Anti-VAWC Act of 2004.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-050',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which law approved on June 17, 1992 is known as the "Special Protection of Children Against Abuse, Exploitation and Discrimination Act"?',
+    choices: ['R.A. 7610', 'R.A. 9262', 'R.A. 9710', 'R.A. 9745'],
+    explanation:
+      'Step 1: Filter out women-specific and torture statutes: R.A. 9262 (Anti-VAWC), R.A. 9710 (Magna Carta of Women), R.A. 9745 (Anti-Torture). Step 2: R.A. 7610 specifically provides stronger deterrence and special protection for children.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-051',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which comprehensive human rights law enacted in 2009 is known as "The Magna Carta of Women"?',
+    choices: ['R.A. 9208', 'R.A. 9710', 'R.A. 9745', 'R.A. 10353'],
+    explanation:
+      'Step 1: Match each law: R.A. 9208 (Anti-Trafficking, 2003), R.A. 9710 (Magna Carta of Women, Aug. 14, 2009), R.A. 9745 (Anti-Torture, Nov. 10, 2009), R.A. 10353 (Anti-Enforced Disappearance, 2012). Step 2: R.A. 9710 is the Magna Carta of Women.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-052',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which Philippine law enacted on November 10, 2009 penalizes torture and other cruel, inhuman, or degrading treatment or punishment?',
+    choices: ['R.A. 7277', 'R.A. 7610', 'R.A. 9745', 'R.A. 11313'],
+    explanation:
+      'Step 1: Eliminate disability rights (R.A. 7277), child protection (R.A. 7610), and gender-based sexual harassment (R.A. 11313). Step 2: R.A. 9745 is the Anti-Torture Act of 2009.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-053',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Enacted in December 2012, which landmark law criminalized enforced or involuntary disappearance—making the Philippines the first country in Asia with such a standalone statute?',
+    choices: ['R.A. 9208', 'R.A. 9262', 'R.A. 9710', 'R.A. 10353'],
+    explanation:
+      'Step 1: Recall the enactment sequence: R.A. 9208 (2003, trafficking), R.A. 9262 (2004, VAWC), R.A. 9710 (2009, Magna Carta of Women), R.A. 10353 (2012, enforced disappearance). Step 2: R.A. 10353 is the Anti-Enforced or Involuntary Disappearance Act of 2012.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-054',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which law established the Bangsamoro Autonomous Region in Muslim Mindanao (BARMM) as part of the comprehensive peace framework in Mindanao?',
+    choices: ['R.A. 11054', 'R.A. 11313', 'R.A. 9745', 'R.A. 7610'],
+    explanation:
+      'Step 1: Match each law: R.A. 11054 (Bangsamoro Organic Law, July 26, 2018), R.A. 11313 (Safe Spaces Act, 2019), R.A. 9745 (Anti-Torture, 2009), R.A. 7610 (Child Protection, 1992). Step 2: R.A. 11054 provides the organic law for BARMM.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-055',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which law enacted in 2019—commonly called the "Bawal Bastos" Law—penalizes gender-based sexual harassment in streets, public spaces, online platforms, workplaces, and schools?',
+    choices: ['R.A. 9208', 'R.A. 11313', 'R.A. 9710', 'R.A. 10353'],
+    explanation:
+      'Step 1: Identify the 2019 statute targeting gender-based harassment across physical and online spaces. Step 2: R.A. 11313 (approved April 17, 2019) is the Safe Spaces Act ("Bawal Bastos" Law).',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-056',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which Philippine law enacted on March 24, 1992 is titled the "Magna Carta for Disabled Persons"?',
+    choices: ['R.A. 6713', 'R.A. 6969', 'R.A. 7277', 'R.A. 9262'],
+    explanation:
+      'Step 1: Eliminate public ethics (R.A. 6713), toxic substances (R.A. 6969), and Anti-VAWC (R.A. 9262). Step 2: R.A. 7277 guarantees rehabilitation, equal rights, and societal integration for persons with disabilities.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-057',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'Which law approved on May 26, 2003 instituted policies and protection mechanisms to eliminate trafficking in persons, especially women and children?',
+    choices: ['R.A. 7277', 'R.A. 7610', 'R.A. 8749', 'R.A. 9208'],
+    explanation:
+      'Step 1: Rule out disability rights (R.A. 7277), child protection (R.A. 7610), and Clean Air (R.A. 8749). Step 2: R.A. 9208 is the Anti-Trafficking in Persons Act of 2003.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-058',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'On what annual date is International Human Rights Day observed worldwide to commemorate the adoption of the UDHR in 1948?',
+    choices: ['December 10', 'March 8', 'June 12', 'October 24'],
+    explanation:
+      'Step 1: Recall the exact adoption date of the UN Universal Declaration of Human Rights (December 10, 1948). Step 2: Match each other date to avoid confusion: March 8 (International Women’s Day), June 12 (Philippine Independence Day), October 24 (United Nations Day). Step 3: International Human Rights Day is December 10.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-059',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'In peace education, which concept describes a condition marked not only by the absence of war or direct violence, but also by social justice, equality, and harmonious human relationships?',
+    choices: ['Negative peace', 'Positive peace', 'Armed neutrality', 'Ceasefire truce'],
+    explanation:
+      'Step 1: Distinguish the two core peace-studies definitions: "negative peace" means merely the absence of war or direct violence, while "ceasefire truce" is only a temporary halt to fighting. Step 2: "Positive peace" goes further by addressing root causes of conflict through justice, equity, and respect for human rights.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-060',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'The Anti-VAWC Act (R.A. 9262) was enacted in 2004, and the Safe Spaces Act (R.A. 11313) was signed in 2019. How many calendar years elapsed between these two laws?',
+    choices: ['13 years', '14 years', '15 years', '16 years'],
+    explanation:
+      'Step 1: Note the enactment years: R.A. 9262 = 2004; R.A. 11313 = 2019. Step 2: Subtract the earlier year from the later year: 2019 - 2004 = 15 calendar years.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-061',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Peace and Human Rights Issues and Concepts',
+    question:
+      'The Bangsamoro Organic Law (R.A. 11054) was signed on July 26, 2018. As of July 26, 2026, how many full years had passed since its signing?',
+    choices: ['5 years', '6 years', '7 years', '8 years'],
+    explanation:
+      'Step 1: Confirm the month and day match exactly (July 26 to July 26). Step 2: Subtract: 2026 - 2018 = 8 full years.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-062',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'The 1987 Philippine Constitution was ratified on February 2, 1987. As of February 2, 2027, how many full years will have passed since its ratification?',
+    choices: ['40 years', '38 years', '39 years', '41 years'],
+    explanation:
+      'Step 1: Confirm the month and day match exactly (February 2 to February 2). Step 2: Subtract the ratification year from the target year: 2027 - 1987 = 40 full years.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-063',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VI, Sections 2 and 4 of the 1987 Philippine Constitution, Senators serve a 6-year term and may serve at most 2 consecutive terms. What is the maximum number of consecutive years one Senator may serve?',
+    choices: ['6 years', '9 years', '12 years', '18 years'],
+    explanation:
+      'Step 1: Identify the term length (6 years per term) and the consecutive limit (2 terms). Step 2: Multiply: 6 × 2 = 12 consecutive years.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-064',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VI, Section 5(2) of the 1987 Constitution, party-list representatives must constitute 20% of the total House of Representatives membership. If the House has 300 total seats including party-list seats, how many seats correspond to 20%?',
+    choices: ['50 seats', '60 seats', '75 seats', '80 seats'],
+    explanation:
+      'Step 1: Convert 20% to a decimal: 20% = 0.20. Step 2: Multiply by the total number of seats: 300 × 0.20 = 60 seats.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-065',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VI, Section 7 of the 1987 Constitution, Members of the House of Representatives serve 3-year terms and may not serve for more than 3 consecutive terms. What is the maximum number of consecutive years a Representative may serve?',
+    choices: ['3 years', '6 years', '8 years', '9 years'],
+    explanation:
+      'Step 1: Identify the term length (3 years per term) and the consecutive limit (3 terms). Step 2: Multiply: 3 × 3 = 9 consecutive years.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-066',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'To override a presidential veto under Article VI, Section 27(1) of the 1987 Constitution, each House of Congress must repass the bill by a two-thirds vote of all its members. In the 24-member Senate, how many votes are needed to reach two-thirds?',
+    choices: ['13 votes', '16 votes', '18 votes', '20 votes'],
+    explanation:
+      'Step 1: Divide 24 by 3 to find one-third: 24 ÷ 3 = 8. Step 2: Multiply by 2 to find two-thirds: 8 × 2 = 16 votes.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-067',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VI, Section 18 of the 1987 Constitution, the Commission on Appointments consists of the Senate President as ex officio Chairman, 12 Senators, and 12 Members of the House of Representatives. How many total members sit on the Commission?',
+    choices: ['25 members', '24 members', '26 members', '27 members'],
+    explanation:
+      'Step 1: List the membership groups: 1 Senate President, 12 Senators, and 12 House Representatives. Step 2: Add them together: 1 + 12 + 12 = 25 members.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-068',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under the 1987 Constitution, the minimum age on election day is 40 years for President, 35 years for Senator, and 25 years for a District Representative. What is the difference between the minimum age for President and for a Representative?',
+    choices: ['5 years', '10 years', '15 years', '20 years'],
+    explanation:
+      'Step 1: Note the minimum ages: President = 40 years; District Representative = 25 years. Step 2: Subtract: 40 - 25 = 15 years.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-069',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VII, Section 18 of the 1987 Constitution, the President must submit a report to Congress within 48 hours of declaring martial law, which initially cannot exceed 60 days. How many full days equal 48 hours?',
+    choices: ['5 days', '4 days', '3 days', '2 days'],
+    explanation:
+      'Step 1: Use the conversion 1 day = 24 hours. Step 2: Divide 48 hours by 24 hours per day: 48 ÷ 24 = 2 full days.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-070',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VII, Section 4 of the 1987 Constitution, a Vice-President who succeeds as President and serves more than 4 years cannot be elected to the same office later. If a President leaves office after serving 1 year and 6 months of a 6-year term, how much time remains in that term?',
+    choices: ['4 years and 6 months', '3 years and 6 months', '4 years exactly', '5 years and 6 months'],
+    explanation:
+      'Step 1: Convert the 6-year term into 5 years and 12 months to borrow for subtraction. Step 2: Subtract 1 year and 6 months: (5 - 1) years and (12 - 6) months = 4 years and 6 months, which exceeds the 4-year threshold.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-071',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VIII, Section 4(1) of the 1987 Constitution, the Supreme Court is composed of a Chief Justice and 14 Associate Justices. What is the total number of Justices on the Supreme Court?',
+    choices: ['12', '14', '15', '17'],
+    explanation:
+      'Step 1: Count the Chief Justice (1) and Associate Justices (14). Step 2: Add them together: 1 + 14 = 15 Justices.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-072',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VIII, Sections 7(1) and 11 of the 1987 Constitution, a Supreme Court Justice must be at least 40 years old upon appointment and must retire at age 70. What is the maximum number of years a Justice appointed on their 40th birthday can serve?',
+    choices: ['25 years', '30 years', '35 years', '40 years'],
+    explanation:
+      'Step 1: Identify the mandatory retirement age (70) and the appointment age (40). Step 2: Subtract: 70 - 40 = 30 years.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-073',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VIII, Section 15(1) of the 1987 Constitution, cases must be decided within 24 months for the Supreme Court, 12 months for lower collegiate courts, and 3 months for other lower courts. How many times longer is the Supreme Court decision period than that of other lower courts?',
+    choices: ['2 times', '4 times', '6 times', '8 times'],
+    explanation:
+      'Step 1: Note both periods: Supreme Court = 24 months; other lower courts = 3 months. Step 2: Divide: 24 ÷ 3 = 8 times longer.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-074',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article VIII, Section 8(1) of the 1987 Constitution, the Judicial and Bar Council (JBC) has 3 ex officio members and 4 regular members from the IBP, academe, retired bench, and private sector. What is the total size of the JBC?',
+    choices: ['5 members', '7 members', '9 members', '11 members'],
+    explanation:
+      'Step 1: Identify the two member groups: 3 ex officio members and 4 regular members. Step 2: Add them: 3 + 4 = 7 members.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-075',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article IX of the 1987 Constitution, the Civil Service Commission has 3 members, the Commission on Elections has 7 members, and the Commission on Audit has 3 members. What is the combined total across all three Constitutional Commissions?',
+    choices: ['13 members', '11 members', '15 members', '17 members'],
+    explanation:
+      'Step 1: List each commission size: CSC = 3, COMELEC = 7, COA = 3. Step 2: Add them together: 3 + 7 + 3 = 13 members.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-076',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article IX of the 1987 Constitution, a regular member of a Constitutional Commission serves a single 7-year term without reappointment. If a Civil Service Commissioner takes office at age 48 and completes the full term, at what age does the term end?',
+    choices: ['53 years old', '54 years old', '55 years old', '56 years old'],
+    explanation:
+      'Step 1: Start with the age upon taking office (48). Step 2: Add the 7-year regular term: 48 + 7 = 55 years old.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-077',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article XI, Section 3 of the 1987 Constitution, a vote of at least one-third of all Members of the House of Representatives is needed to affirm Articles of Impeachment. If the House has 315 members, what is the minimum number of votes required?',
+    choices: ['95 votes', '100 votes', '110 votes', '105 votes'],
+    explanation:
+      'Step 1: Apply the one-third threshold to 315 members. Step 2: Divide 315 by 3: 315 ÷ 3 = 105 votes.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-078',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article XII, Section 11 of the 1987 Constitution, a public utility franchise may only be granted to corporations with at least 60% Filipino-owned capital. If a public utility has ₱50,000,000 in capital stock, what is the minimum amount that must be Filipino-owned?',
+    choices: ['₱30,000,000', '₱20,000,000', '₱25,000,000', '₱35,000,000'],
+    explanation:
+      'Step 1: Convert 60% to a decimal: 60% = 0.60. Step 2: Multiply by the total capital: ₱50,000,000 × 0.60 = ₱30,000,000.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-079',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article XVII, Section 1(1) of the 1987 Constitution, Congress may propose constitutional amendments upon a vote of three-fourths of all its members. In a hypothetical 320-member assembly, how many votes equal exactly three-fourths?',
+    choices: ['200 votes', '213 votes', '240 votes', '256 votes'],
+    explanation:
+      'Step 1: Divide 320 by 4 to find one-fourth: 320 ÷ 4 = 80. Step 2: Multiply by 3 to find three-fourths: 80 × 3 = 240 votes.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-080',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article XVII, Section 2 of the 1987 Constitution, a People’s Initiative petition requires signatures from at least 12% of the total registered voters nationwide. If an electorate has 60,000,000 registered voters, how many signatures meet the 12% threshold?',
+    choices: ['6,000,000 signatures', '7,200,000 signatures', '8,400,000 signatures', '9,000,000 signatures'],
+    explanation:
+      'Step 1: Convert 12% to a decimal: 12% = 0.12. Step 2: Multiply by 60,000,000: 60,000,000 × 0.12 = 7,200,000 signatures (10% is 6,000,000 plus 2% of 1,200,000).',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-081',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Philippine Constitution',
+    question:
+      'Under Article XVII, Section 4 of the 1987 Constitution, a plebiscite to ratify a proposed amendment must be held not earlier than 60 days nor later than 90 days after approval. How many days wide is this permissible window from day 60 to day 90?',
+    choices: ['15 days', '20 days', '25 days', '30 days'],
+    explanation:
+      'Step 1: Identify the earliest allowable day (60) and latest allowable day (90). Step 2: Subtract: 90 - 60 = 30 days.',
     correctIndex: 3,
   },
 ];
