@@ -111,7 +111,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onStartPractice(null)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Start Practice Mode
@@ -140,8 +140,8 @@ export function OverviewView({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-navy to-[#1A3B68] p-8 text-center text-white">
-                <Scale className="h-10 w-10 text-gold" aria-hidden="true" />
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-scrim to-scrim-to p-8 text-center text-white">
+                <Scale className="h-10 w-10 text-[#F0C86B]" aria-hidden="true" />
                 <p className="mt-4 font-display text-2xl font-semibold">
                   Career Service Examination
                 </p>
@@ -152,7 +152,7 @@ export function OverviewView({
             )}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-navy/85 via-navy/40 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-scrim/85 via-scrim/40 to-transparent"
             />
             <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-4 text-white">
               <div>

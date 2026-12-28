@@ -1,10 +1,13 @@
 import {useState} from 'react';
 import {Menu, X} from 'lucide-react';
-import {AppView} from '../types';
+import {AppTheme, AppView} from '../types';
+import {ThemeSwitcher} from './ThemeSwitcher';
 
 interface HeaderProps {
   activeView: AppView;
   sessionMode: 'practice' | 'mock' | null;
+  theme: AppTheme;
+  onThemeChange: (theme: AppTheme) => void;
   onNavigate: (target: 'overview' | 'practice' | 'mock-setup' | 'history') => void;
 }
 
@@ -15,7 +18,13 @@ const NAV_ITEMS: {id: 'overview' | 'practice' | 'mock-setup' | 'history'; label:
   {id: 'history', label: 'History'},
 ];
 
-export function Header({activeView, sessionMode, onNavigate}: HeaderProps) {
+export function Header({
+  activeView,
+  sessionMode,
+  theme,
+  onThemeChange,
+  onNavigate,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isNavActive = (id: 'overview' | 'practice' | 'mock-setup' | 'history') => {
@@ -67,11 +76,13 @@ export function Header({activeView, sessionMode, onNavigate}: HeaderProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ThemeSwitcher theme={theme} onChange={onThemeChange} variant="menu" />
+
           <button
             type="button"
             onClick={() => handleSelect('mock-setup')}
-            className="hidden sm:inline-flex items-center justify-center rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className="hidden sm:inline-flex items-center justify-center rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             Start Exam
           </button>
@@ -110,7 +121,7 @@ export function Header({activeView, sessionMode, onNavigate}: HeaderProps) {
             <button
               type="button"
               onClick={() => handleSelect('mock-setup')}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-hover"
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
             >
               Start Exam
             </button>

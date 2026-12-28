@@ -131,7 +131,7 @@ export function QuizSessionView({
         <button
           type="button"
           onClick={() => onChangePracticeSubject(null)}
-          className="mt-6 rounded-md bg-navy px-5 py-2.5 text-sm font-medium text-white hover:bg-navy-hover"
+          className="mt-6 rounded-md bg-action px-5 py-2.5 text-sm font-medium text-action-fg hover:bg-action-hover"
         >
           Show all subjects
         </button>
@@ -242,7 +242,7 @@ export function QuizSessionView({
             <button
               type="button"
               onClick={onExitSession}
-              className="min-h-[38px] rounded-md bg-navy px-3.5 py-1.5 text-xs font-medium text-white hover:bg-navy-hover"
+              className="min-h-[38px] rounded-md bg-action px-3.5 py-1.5 text-xs font-medium text-action-fg hover:bg-action-hover"
             >
               Leave without saving
             </button>
@@ -258,7 +258,7 @@ export function QuizSessionView({
             onClick={() => onChangePracticeSubject(null)}
             className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               session.subjectFilter === null
-                ? 'border-navy bg-navy text-white'
+                ? 'border-action bg-action text-action-fg'
                 : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
             }`}
           >
@@ -273,7 +273,7 @@ export function QuizSessionView({
                 onClick={() => onChangePracticeSubject(subject)}
                 className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'border-navy bg-navy text-white'
+                    ? 'border-action bg-action text-action-fg'
                     : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
                 }`}
               >
@@ -342,14 +342,14 @@ export function QuizSessionView({
               if (reveal) {
                 if (isCorrectOption) {
                   buttonClasses = 'border-pass bg-pass-soft/70 text-navy';
-                  letterClasses = 'border-pass bg-pass text-white';
+                  letterClasses = 'border-pass bg-pass text-on-pass';
                   stateLabel = isSelected ? 'Your answer · Correct' : 'Correct answer';
                   stateIcon = (
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-pass" aria-hidden="true" />
                   );
                 } else if (isSelected && !isCorrectOption) {
                   buttonClasses = 'border-fail bg-fail-soft/70 text-navy';
-                  letterClasses = 'border-fail bg-fail text-white';
+                  letterClasses = 'border-fail bg-fail text-on-fail';
                   stateLabel = 'Your answer · Incorrect';
                   stateIcon = (
                     <XCircle className="h-4 w-4 shrink-0 text-fail" aria-hidden="true" />
@@ -359,8 +359,8 @@ export function QuizSessionView({
                   letterClasses = 'border-line bg-surface-muted text-ink-muted';
                 }
               } else if (isSelected) {
-                buttonClasses = 'border-navy bg-navy-soft/80 text-navy';
-                letterClasses = 'border-navy bg-navy text-white';
+                buttonClasses = 'border-action bg-navy-soft/80 text-navy';
+                letterClasses = 'border-action bg-action text-action-fg';
               }
 
               return (
@@ -469,7 +469,7 @@ export function QuizSessionView({
                 <button
                   type="button"
                   onClick={onSubmitSession}
-                  className="min-h-[38px] rounded-md bg-navy px-3.5 py-1.5 text-xs font-medium text-white hover:bg-navy-hover whitespace-nowrap"
+                  className="min-h-[38px] rounded-md bg-action px-3.5 py-1.5 text-xs font-medium text-action-fg hover:bg-action-hover whitespace-nowrap"
                 >
                   Submit anyway
                 </button>
@@ -494,7 +494,7 @@ export function QuizSessionView({
                 <button
                   type="button"
                   onClick={() => onJumpToIndex(session.currentIndex + 1)}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-navy px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-hover whitespace-nowrap"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
                 >
                   Next question
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -503,7 +503,7 @@ export function QuizSessionView({
                 <button
                   type="button"
                   onClick={handleRequestSubmit}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-navy px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-hover whitespace-nowrap"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                   {isPractice ? 'Finish & View Score' : 'Submit Exam'}
@@ -533,7 +533,7 @@ export function QuizSessionView({
             className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
           >
             <div
-              className="h-full rounded-full bg-navy transition-transform duration-200 origin-left"
+              className="h-full rounded-full bg-action transition-transform duration-200 origin-left"
               style={{transform: `scaleX(${progressRatio / 100})`}}
             />
           </div>
@@ -626,7 +626,7 @@ export function QuizSessionView({
             <button
               type="button"
               onClick={handleRequestSubmit}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-hover"
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               {isPractice ? 'Finish & View Score' : 'Submit Exam'}

@@ -155,7 +155,7 @@ export function MockSetupView({
                   onClick={() => handlePresetClick(minutes)}
                   className={`min-h-[42px] rounded-md border px-3 py-2 font-mono text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                     active
-                      ? 'border-navy bg-navy text-white'
+                      ? 'border-action bg-action text-action-fg'
                       : 'border-line bg-surface text-navy hover:border-line-strong hover:bg-canvas'
                   }`}
                 >
@@ -163,7 +163,7 @@ export function MockSetupView({
                   {minutes === 5 && (
                     <span
                       className={`ml-1.5 font-sans text-[11px] font-normal ${
-                        active ? 'text-white/80' : 'text-ink-muted'
+                        active ? 'text-action-fg/80' : 'text-ink-muted'
                       }`}
                     >
                       (std)
@@ -236,7 +236,7 @@ export function MockSetupView({
           <button
             type="submit"
             disabled={error !== null}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-action px-6 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             Begin Timed Exam

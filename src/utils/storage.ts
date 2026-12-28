@@ -1,4 +1,4 @@
-import {ExamAttempt, UserPreferences} from '../types';
+import {AppTheme, ExamAttempt, UserPreferences} from '../types';
 
 const ATTEMPTS_KEY = 'lingkod_reviewer_attempts_v1';
 const PREFS_KEY = 'lingkod_reviewer_prefs_v1';
@@ -6,6 +6,7 @@ const PREFS_KEY = 'lingkod_reviewer_prefs_v1';
 const DEFAULT_PREFERENCES: UserPreferences = {
   level: 'pro',
   mockDurationMinutes: 5,
+  theme: 'civic',
 };
 
 function canUseStorage(): boolean {
@@ -28,7 +29,9 @@ export function loadPreferences(): UserPreferences {
       Number.isFinite(rawMinutes) && rawMinutes >= 1 && rawMinutes <= 180
         ? Math.round(rawMinutes)
         : DEFAULT_PREFERENCES.mockDurationMinutes;
-    return {level, mockDurationMinutes};
+    const theme: AppTheme =
+      parsed.theme === 'paper' || parsed.theme === 'dark' ? parsed.theme : 'civic';
+    return {level, mockDurationMinutes, theme};
   } catch {
     return DEFAULT_PREFERENCES;
   }

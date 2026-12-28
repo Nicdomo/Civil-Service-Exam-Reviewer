@@ -2,6 +2,7 @@ export type QuestionLevel = 'pro' | 'subpro' | 'both';
 export type ExamLevel = 'pro' | 'subpro';
 export type ExamMode = 'practice' | 'mock';
 export type AppView = 'overview' | 'mock-setup' | 'session' | 'results' | 'history';
+export type AppTheme = 'civic' | 'paper' | 'dark';
 
 /**
  * Exact Philippine Civil Service Reviewer question schema.
@@ -59,6 +60,7 @@ export interface ExamAttempt {
 export interface UserPreferences {
   level: ExamLevel;
   mockDurationMinutes: number;
+  theme: AppTheme;
 }
 
 export interface ActiveSession {

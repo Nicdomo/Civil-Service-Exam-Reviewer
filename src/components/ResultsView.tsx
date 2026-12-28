@@ -118,7 +118,7 @@ export function ResultsView({
             <button
               type="button"
               onClick={onRetake}
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-hover whitespace-nowrap"
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {attempt.mode === 'mock' ? 'Retake Mock Exam' : 'Practice Again'}

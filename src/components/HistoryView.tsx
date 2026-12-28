@@ -94,7 +94,7 @@ export function HistoryView({
                 onClearHistory();
                 setConfirmClear(false);
               }}
-              className="min-h-[38px] rounded-md bg-fail px-3.5 py-1.5 text-xs font-medium text-white hover:opacity-90"
+              className="min-h-[38px] rounded-md bg-fail px-3.5 py-1.5 text-xs font-medium text-on-fail hover:opacity-90"
             >
               Confirm delete
             </button>
@@ -116,7 +116,7 @@ export function HistoryView({
             <button
               type="button"
               onClick={onStartPractice}
-              className="inline-flex min-h-[42px] items-center rounded-md bg-navy px-5 py-2 text-sm font-medium text-white hover:bg-navy-hover"
+              className="inline-flex min-h-[42px] items-center rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg hover:bg-action-hover"
             >
               Start Practice Mode
             </button>

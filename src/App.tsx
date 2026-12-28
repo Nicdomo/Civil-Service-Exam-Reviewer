@@ -10,8 +10,9 @@ import {MockSetupView} from './components/MockSetupView';
 import {OverviewView} from './components/OverviewView';
 import {QuizSessionView} from './components/QuizSessionView';
 import {ResultsView} from './components/ResultsView';
+import {ThemeSwitcher} from './components/ThemeSwitcher';
 import {getQuestionsForLevel} from './data/questions';
-import {ActiveSession, AppView, ExamAttempt, ExamLevel} from './types';
+import {ActiveSession, AppTheme, AppView, ExamAttempt, ExamLevel} from './types';
 import {buildExamAttempt} from './utils/scoring';
 import {
   loadAttempts,
@@ -28,6 +29,7 @@ export default function App() {
   const [mockDurationMinutes, setMockDurationMinutes] = useState<number>(
     initialPrefs.mockDurationMinutes,
   );
+  const [theme, setTheme] = useState<AppTheme>(initialPrefs.theme);
   const [attempts, setAttempts] = useState<ExamAttempt[]>(() => loadAttempts());
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
   const [inspectedAttempt, setInspectedAttempt] = useState<ExamAttempt | null>(null);
@@ -36,16 +38,46 @@ export default function App() {
   const sessionRef = useRef<ActiveSession | null>(null);
   sessionRef.current = activeSession;
 
-  const persistPrefs = useCallback((nextLevel: ExamLevel, nextDuration: number) => {
-    savePreferences({level: nextLevel, mockDurationMinutes: nextDuration});
-  }, []);
+  const persistPrefs = useCallback(
+    (nextLevel: ExamLevel, nextDuration: number, nextTheme: AppTheme) => {
+      savePreferences({
+        level: nextLevel,
+        mockDurationMinutes: nextDuration,
+        theme: nextTheme,
+      });
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'civic') {
+      root.removeAttribute('data-theme');
+      root.classList.remove('dark');
+    } else {
+      root.setAttribute('data-theme', theme);
+      if (theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+    }
+  }, [theme]);
+
+  const handleThemeChange = useCallback(
+    (nextTheme: AppTheme) => {
+      setTheme(nextTheme);
+      persistPrefs(level, mockDurationMinutes, nextTheme);
+    },
+    [level, mockDurationMinutes, persistPrefs],
+  );
 
   const handleLevelChange = useCallback(
     (nextLevel: ExamLevel) => {
       setLevel(nextLevel);
-      persistPrefs(nextLevel, mockDurationMinutes);
+      persistPrefs(nextLevel, mockDurationMinutes, theme);
     },
-    [mockDurationMinutes, persistPrefs],
+    [mockDurationMinutes, persistPrefs, theme],
   );
 
   const finalizeSession = useCallback(
@@ -98,7 +130,7 @@ export default function App() {
       const targetLevel = overrideLevel ?? level;
       if (overrideLevel && overrideLevel !== level) {
         setLevel(overrideLevel);
-        persistPrefs(overrideLevel, mockDurationMinutes);
+        persistPrefs(overrideLevel, mockDurationMinutes, theme);
       }
       const questions = getQuestionsForLevel(targetLevel, subjectFilter);
       setActiveSession({
@@ -116,13 +148,13 @@ export default function App() {
       setView('session');
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [level, mockDurationMinutes, persistPrefs],
+    [level, mockDurationMinutes, persistPrefs, theme],
   );
 
   const startMockSession = useCallback(
     (durationMinutes: number) => {
       setMockDurationMinutes(durationMinutes);
-      persistPrefs(level, durationMinutes);
+      persistPrefs(level, durationMinutes, theme);
       const questions = getQuestionsForLevel(level);
       const durationSeconds = durationMinutes * 60;
       setActiveSession({
@@ -140,7 +172,7 @@ export default function App() {
       setView('session');
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [level, persistPrefs],
+    [level, persistPrefs, theme],
   );
 
   const handleNavigate = useCallback(
@@ -268,6 +300,8 @@ export default function App() {
       <Header
         activeView={view}
         sessionMode={activeSession?.mode ?? null}
+        theme={theme}
+        onThemeChange={handleThemeChange}
         onNavigate={handleNavigate}
       />
 
@@ -330,12 +364,17 @@ export default function App() {
       </main>
 
       <footer className="mt-12 border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-4 py-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p className="font-display text-sm font-medium text-navy">Lingkod Reviewer</p>
-          <p>
-            Sample reviewer built for Career Service Examination prep · Scores saved locally in this
-            browser
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-6 text-xs text-ink-muted md:flex-row md:items-center sm:px-6 lg:px-8">
+          <div>
+            <p className="font-display text-sm font-medium text-navy">Lingkod Reviewer</p>
+            <p className="mt-0.5">
+              Career Service Examination prep · Scores and theme saved locally in this browser
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-medium text-ink-muted">Theme</span>
+            <ThemeSwitcher theme={theme} onChange={handleThemeChange} variant="segmented" />
+          </div>
         </div>
       </footer>
     </div>
