@@ -8,8 +8,8 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * Distribution:
  * - 45 shared items ("both"): Verbal Ability (1), Numerical Ability (26), General Information (18)
  * - 33 Professional-exclusive items ("pro"): Analytical Ability (21), Numerical Ability (10), General Information (2)
- * - 8 Sub-Professional-exclusive items ("subpro"): Clerical Ability (1), Numerical Ability (6), General Information (1)
- * Total: 86 questions (78 eligible for Professional, 53 eligible for Sub-Professional).
+ * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
+ * Total: 106 questions (78 eligible for Professional, 73 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -1010,6 +1010,271 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     choices: ['Printing press', 'Bookshelf', 'Typeface', 'Manuscript'],
     explanation:
       'Step 1: Define the relation: an AUDITOR systematically reviews and verifies a LEDGER (reviewer → document examined). Step 2: Apply the same rule: an EDITOR systematically reviews and refines a ___. Step 3: "Manuscript" is the written document reviewed.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-002',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When filing the following names in standard alphabetical order, which name should be placed FIRST?',
+    choices: ['Reyes, Marco', 'Reyes, Mario', 'Reyes, Mateo', 'Reyes, Miguel'],
+    explanation:
+      'Step 1: All surnames (Unit 1) are identical ("Reyes"), so compare given names (Unit 2) letter by letter. Step 2: Compare the 2nd letter: "a" (Marco, Mario, Mateo) comes before "i" (Miguel). Step 3: Compare the 3rd and 4th letters among the "Ma-" names: "r-c" (Marco) < "r-i" (Mario) < "t" (Mateo). Order: (1) Reyes, Marco, (2) Reyes, Mario, (3) Reyes, Mateo, (4) Reyes, Miguel.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-003',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Applying the "nothing before something" rule in standard unit-by-unit filing, which name should be placed SECOND?',
+    choices: ['Bautista, Ana', 'Bautista, Ana Marie', 'Bautista, Anabel', 'Bautista, Analyn'],
+    explanation:
+      'Step 1: All surnames (Unit 1) are "Bautista". Compare Unit 2: "Ana" (nothing follows) precedes "Anabel" and "Analyn" ("b" < "l"). Step 2: Between the two records whose Unit 2 is "Ana", compare Unit 3: no middle name (nothing) precedes "Marie". Step 3: Sorted order: (1) Bautista, Ana, (2) Bautista, Ana Marie, (3) Bautista, Anabel, (4) Bautista, Analyn. So Bautista, Ana Marie is second.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-004',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'In standard alphabetical filing order (nothing before something), which name should be placed THIRD?',
+    choices: ['Garcia, Luis', 'Garcia, Luis A.', 'Garcia, Luis B.', 'Garcia, Luis Ben'],
+    explanation:
+      'Step 1: Units 1 ("Garcia") and 2 ("Luis") are identical for all four names. Step 2: Compare Unit 3: no initial (nothing) comes 1st, "A" comes 2nd, "B" (nothing after B) comes 3rd, and "Ben" comes 4th. Step 3: Order: (1) Garcia, Luis, (2) Garcia, Luis A., (3) Garcia, Luis B., (4) Garcia, Luis Ben. Thus, Garcia, Luis B. is third.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-005',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When filing business names alphabetically (disregarding leading articles such as "The"), which name should be placed FIRST?',
+    choices: ['Makati Print Hub', 'Manila Paper Co.', 'The Metro Press', 'The Cebu Ink Shop'],
+    explanation:
+      'Step 1: Disregard the initial article "The" and index by the first key word: (a) "Makati Print Hub" → Makati, (b) "Manila Paper Co." → Manila, (c) "The Metro Press" → Metro, (d) "The Cebu Ink Shop" → Cebu. Step 2: Sort alphabetically: (1) Cebu, (2) Makati, (3) Manila, (4) Metro. Step 3: Therefore, The Cebu Ink Shop is placed first.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-006',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Ignoring spaces inside compound surname prefixes (treating each surname as one indexing unit), which name should be placed THIRD?',
+    choices: ['De Leon, Rosa', 'De la Cruz, Rosa', 'Del Rosario, Rosa', 'Dela Vega, Rosa'],
+    explanation:
+      'Step 1: Collapse each surname prefix into a single indexing unit: "deleon", "delacruz", "delrosario", "delavega". Step 2: Compare letter by letter starting at letter 4 (after "del"): "ac" (De la Cruz) < "av" (Dela Vega) < "e" (De Leon) < "r" (Del Rosario). Step 3: Order: (1) De la Cruz, Rosa, (2) Dela Vega, Rosa, (3) De Leon, Rosa, (4) Del Rosario, Rosa. Thus, De Leon, Rosa is third.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-007',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Disregarding personal titles (Dr., Atty., Engr., Prof.) during indexing, which name should be filed FIRST?',
+    choices: ['Atty. Bea Navarro', 'Engr. Diego Lim', 'Dr. Carlos Mendoza', 'Prof. Ana Villanueva'],
+    explanation:
+      'Step 1: Drop all courtesy/professional titles and reverse to Surname, Given Name: Navarro, Bea; Lim, Diego; Mendoza, Carlos; Villanueva, Ana. Step 2: Sort by surname (Unit 1): (1) Lim, (2) Mendoza, (3) Navarro, (4) Villanueva. Step 3: Therefore, Engr. Diego Lim is filed first.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-008',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Treating hyphens as ignored punctuation so hyphenated surnames form a single indexing unit, which name should be placed SECOND?',
+    choices: ['Ramos, Elena', 'Ramoso, Elena', 'Ramos-Cruz, Elena', 'Ramos-Dizon, Elena'],
+    explanation:
+      'Step 1: Convert each surname (Unit 1) into a continuous indexing string: "ramos", "ramoso", "ramoscruz", "ramosdizon". Step 2: Compare after the shared prefix "ramos": nothing (Ramos) < "c" (Ramos-Cruz) < "d" (Ramos-Dizon) < "o" (Ramoso). Step 3: Order: (1) Ramos, Elena, (2) Ramos-Cruz, Elena, (3) Ramos-Dizon, Elena, (4) Ramoso, Elena. So Ramos-Cruz, Elena is second.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-009',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When filing the following names in standard alphabetical order, which name should be placed FOURTH (last)?',
+    choices: ['Torres, Ramon', 'Torres, Ramon, Jr.', 'Torres, Ramon, Sr.', 'Torres, Ramona'],
+    explanation:
+      'Step 1: All surnames (Unit 1) are "Torres". Compare Unit 2 letter by letter: "Ramon" (5 letters) precedes "Ramona" (6 letters) by the nothing-before-something rule. Step 2: Among the three "Ramon" entries, compare suffixes (Unit 3): no suffix (nothing) < "Jr" < "Sr". Step 3: Order: (1) Torres, Ramon, (2) Torres, Ramon, Jr., (3) Torres, Ramon, Sr., (4) Torres, Ramona. Thus, Torres, Ramona is fourth.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-010',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Under standard filing rules where numeric characters precede alphabetic characters in ascending numerical order, which business name should be filed FIRST?',
+    choices: ['7-Eleven Store', '24-Hour Copy Center', 'Ace Stationery', 'Alpha Office Supply'],
+    explanation:
+      'Step 1: Separate numeric starting units from alphabetic starting units: numbers (7, 24) come before letters (Ace, Alpha). Step 2: Order numeric units in ascending numerical value: 7 < 24. Step 3: Full order: (1) 7-Eleven Store, (2) 24-Hour Copy Center, (3) Ace Stationery, (4) Alpha Office Supply. So 7-Eleven Store is first.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-011',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Applying unit-by-unit filing rules (single letters precede longer words starting with the same letter), which name should be filed FIRST?',
+    choices: ['ABS Publishing', 'A B S Trading', 'Abacus Books', 'Abbott Supplies'],
+    explanation:
+      'Step 1: Identify Unit 1 for each name: "ABS" (3 letters), "A" (1 letter, separated by spaces), "Abacus" (6 letters), "Abbott" (6 letters). Step 2: Sort Unit 1 letter by letter: "A" (nothing after A) < "Abacus" ("aba") < "Abbott" ("abb") < "ABS" ("abs"). Step 3: Therefore, A B S Trading is filed first.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-012',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When four branches share the exact same business name, file them alphabetically by city. Which branch should be placed THIRD?',
+    choices: [
+      'Lumen Clinic — Baguio City',
+      'Lumen Clinic — Cebu City',
+      'Lumen Clinic — Davao City',
+      'Lumen Clinic — Iloilo City',
+    ],
+    explanation:
+      'Step 1: Because "Lumen Clinic" is identical across all records, use the city name as the tie-breaker. Step 2: Compare initial letters of each city: B (Baguio) < C (Cebu) < D (Davao) < I (Iloilo). Step 3: Order: (1) Baguio City, (2) Cebu City, (3) Davao City, (4) Iloilo City. Thus, Lumen Clinic — Davao City is third.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-013',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Disregarding apostrophes inside surnames when filing alphabetically, which name should be placed FOURTH (last)?',
+    choices: ["O'Brien, Paul", 'Ocampo, Paul', 'Ochoa, Paul', "O'Connor, Paul"],
+    explanation:
+      'Step 1: Remove apostrophes to form continuous Unit 1 strings: "obrien", "ocampo", "ochoa", "oconnor". Step 2: Compare letter by letter: "ob-" (O\'Brien) < "oc-" (Ocampo, Ochoa, O\'Connor). Step 3: Compare the 3rd letter among the "oc-" surnames: "a" (Ocampo) < "h" (Ochoa) < "o" (O\'Connor). Order: (1) O\'Brien, (2) Ocampo, (3) Ochoa, (4) O\'Connor. So O\'Connor, Paul is fourth.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-014',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When indexing "Mac" and "Mc" surnames strictly letter by letter as spelled, which name should be placed FIRST?',
+    choices: ['MacArthur, Ian', 'Maceda, Ian', 'McBride, Ian', 'McDonald, Ian'],
+    explanation:
+      'Step 1: Do not expand "Mc" to "Mac"; compare Unit 1 strictly as spelled. Step 2: Compare the 2nd letter: "a" (MacArthur, Maceda) comes before "c" (McBride, McDonald). Step 3: Compare the 4th letter of the "Mac-" names: "A" (MacArthur) comes before "e" (Maceda). Full order: (1) MacArthur, Ian, (2) Maceda, Ian, (3) McBride, Ian, (4) McDonald, Ian.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-015',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Filing abbreviations strictly letter by letter as written (without spelling out "St."), which name should be placed SECOND?',
+    choices: ['Saint Claire Academy', 'Salazar Drugstore', 'Santos Pharmacy', 'St. Luke Hospital'],
+    explanation:
+      'Step 1: Extract Unit 1 as written (ignoring the period): "saint", "salazar", "santos", "st". Step 2: Compare the 2nd letter: "a" (Saint, Salazar, Santos) precedes "t" (St.). Step 3: Compare the 3rd letter of the "Sa-" names: "i" (Saint) < "l" (Salazar) < "n" (Santos). Order: (1) Saint Claire Academy, (2) Salazar Drugstore, (3) Santos Pharmacy, (4) St. Luke Hospital.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-016',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When filing the following names in standard alphabetical order, which name should be placed THIRD?',
+    choices: ['Lopez, Catherine', 'Lopez, Katherine', 'Lopez, Kathryn', 'Lopez, Katrina'],
+    explanation:
+      'Step 1: All surnames (Unit 1) are "Lopez". Compare Unit 2: "Catherine" ("C") comes 1st before all "K" names. Step 2: Compare the 4th letter among the "Kat-" names: "h" (Katherine, Kathryn) precedes "r" (Katrina). Step 3: Compare the 5th letter between "Katherine" and "Kathryn": "e" < "r". Order: (1) Catherine, (2) Katherine, (3) Kathryn, (4) Katrina. So Lopez, Kathryn is third.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-017',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When filing the following business names in standard alphabetical order, which name should be placed FOURTH (last)?',
+    choices: [
+      'Banaag Print Shop',
+      'Banahaw Water Refilling',
+      'Banaue Travel Tours',
+      'Banawe Auto Parts',
+    ],
+    explanation:
+      'Step 1: All four first words share the 4-letter prefix "Bana-". Step 2: Compare the 5th letter of each name: "a" (Banaag) < "h" (Banahaw) < "u" (Banaue) < "w" (Banawe). Step 3: Full order: (1) Banaag Print Shop, (2) Banahaw Water Refilling, (3) Banaue Travel Tours, (4) Banawe Auto Parts. Thus, Banawe Auto Parts is fourth.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-018',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'In standard alphabetical filing order (nothing before something), which name should be placed FIRST?',
+    choices: ['Aquino, Jose', 'Aquino, Jose A.', 'Aquino, Jose P.', 'Aquino, Josefina'],
+    explanation:
+      'Step 1: All surnames (Unit 1) are "Aquino". Compare Unit 2: "Jose" (4 letters) precedes "Josefina" (8 letters). Step 2: Among the three "Jose" entries, compare Unit 3: no middle initial (nothing) < "A" < "P". Step 3: Order: (1) Aquino, Jose, (2) Aquino, Jose A., (3) Aquino, Jose P., (4) Aquino, Josefina. So Aquino, Jose is first.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-019',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Using standard unit-by-unit alphabetical filing, which business name should be placed SECOND?',
+    choices: [
+      'North Bay Motors',
+      'North Star Freight',
+      'Northern Feeds',
+      'Northgate Logistics',
+    ],
+    explanation:
+      'Step 1: Compare Unit 1 for each business: "North" (5 letters) appears twice, followed by "Northern" ("e") and "Northgate" ("g"). Step 2: Break the tie between the two "North" names using Unit 2: "Bay" ("B") < "Star" ("S"). Step 3: Order: (1) North Bay Motors, (2) North Star Freight, (3) Northern Feeds, (4) Northgate Logistics. Thus, North Star Freight is second.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-020',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'Ignoring hyphens inside surnames when filing alphabetically, which name should be placed THIRD?',
+    choices: [
+      'Soria, Gabriel',
+      'Soriano, Gabriel',
+      'Soriano-Vega, Gabriel',
+      'Soriao, Gabriel',
+    ],
+    explanation:
+      'Step 1: Form continuous Unit 1 strings: "soria", "soriano", "sorianovega", "soriao". Step 2: Compare after the shared 5-letter prefix "soria": nothing (Soria) < "n" (Soriano, Soriano-Vega) < "o" (Soriao). Step 3: Between "soriano" and "sorianovega", nothing precedes "vega". Order: (1) Soria, (2) Soriano, (3) Soriano-Vega, (4) Soriao. So Soriano-Vega, Gabriel is third.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-021',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question:
+      'When filing the following names in standard alphabetical order, which name should be placed FOURTH (last)?',
+    choices: [
+      'Villacorta, Paolo',
+      'Villamor, Paolo',
+      'Villanueva, Paolo',
+      'Villareal, Paolo',
+    ],
+    explanation:
+      'Step 1: All four surnames share the 5-letter prefix "Villa-". Step 2: Compare the 6th letter of each surname: "c" (Villacorta) < "m" (Villamor) < "n" (Villanueva) < "r" (Villareal). Step 3: Order: (1) Villacorta, (2) Villamor, (3) Villanueva, (4) Villareal. Therefore, Villareal, Paolo is fourth.',
     correctIndex: 3,
   },
 ];
