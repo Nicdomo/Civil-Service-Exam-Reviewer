@@ -6,10 +6,10 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * { id, level, subject, topic, question, choices, correctIndex, explanation }
  *
  * Distribution:
- * - 125 shared items ("both"): Verbal Ability (21), Numerical Ability (26), General Information (78)
- * - 33 Professional-exclusive items ("pro"): Analytical Ability (21), Numerical Ability (10), General Information (2)
+ * - 145 shared items ("both"): Verbal Ability (41), Numerical Ability (26), General Information (78)
+ * - 93 Professional-exclusive items ("pro"): Analytical Ability (81), Numerical Ability (10), General Information (2)
  * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
- * Total: 186 questions (158 eligible for Professional, 153 eligible for Sub-Professional).
+ * Total: 266 questions (238 eligible for Professional, 173 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -2265,6 +2265,1021 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     choices: ['15 days', '20 days', '25 days', '30 days'],
     explanation:
       'Step 1: Identify the earliest allowable day (60) and latest allowable day (90). Step 2: Subtract: 90 - 60 = 30 days.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-022',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'All municipal auditors are licensed CPAs. All licensed CPAs in the division completed the integrity seminar. If Rico is a municipal auditor in the division, which statement MUST be true?',
+    choices: [
+      'Rico completed the integrity seminar.',
+      'All seminar attendees are municipal auditors.',
+      'No licensed CPA is a municipal auditor.',
+      'Some municipal auditors in the division skipped the seminar.',
+    ],
+    explanation:
+      'Step 1: Represent the premises as subset inclusions: Auditors ⊆ Licensed CPAs, and (Licensed CPAs in division) ⊆ Completed Seminar. Step 2: Since Rico ∈ Auditors and Rico ∈ Division, it follows that Rico ∈ (Licensed CPAs in division), so Rico ∈ Completed Seminar.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-023',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'If a procurement file lacks an approved purchase request, the cashier cannot release payment. The cashier released payment for File K. What MUST be true?',
+    choices: [
+      'File K was approved by the mayor.',
+      'The supplier gave a discount on File K.',
+      'File K does not lack an approved purchase request.',
+      'File K must be audited the same day.',
+    ],
+    explanation:
+      'Step 1: Write the conditional as P → Q, where P = "lacks approved PR" and Q = "cashier cannot release payment." Step 2: Payment was released, so ¬Q is true. Step 3: By the contrapositive (¬Q → ¬P), ¬P must be true: File K does not lack an approved purchase request.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-024',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Five folders (A, B, C, D, E) are ranked from thickest to thinnest. A is thicker than B. C is thinner than D. B is thicker than D. E is thickest overall. Which folder is in the 3rd (middle) position?',
+    choices: ['A', 'B', 'C', 'D'],
+    explanation:
+      'Step 1: Express comparisons as inequalities: E is #1, A > B, B > D, and D > C. Step 2: Chain the remaining four: A > B > D > C. Step 3: Full ranking from 1st to 5th is E, A, B, D, C, so B is in the 3rd (middle) position.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-025',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Among 50 employees in a branch, 32 know Spreadsheet Modeling, 27 know SQL Queries, and 14 know both. How many employees know neither skill?',
+    choices: ['2', '3', '4', '5'],
+    explanation:
+      'Step 1: Apply inclusion-exclusion to find those with at least one skill: |A ∪ B| = 32 + 27 - 14 = 45. Step 2: Subtract from total employees: 50 - 45 = 5 employees know neither skill.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-026',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'If the regional office upgrades its servers (U), backups run hourly (B). If backups run hourly (B), audit recovery takes under 2 hours (R). If audit recovery does NOT take under 2 hours (¬R), which MUST follow?',
+    choices: [
+      'B is true, and U is false.',
+      'U is false (the office did not upgrade its servers).',
+      'B is true, and U is true.',
+      'Neither U nor B can be determined.',
+    ],
+    explanation:
+      'Step 1: Chain the conditionals: U → B → R, which implies U → R. Step 2: Apply the contrapositive to ¬R: ¬R → ¬B → ¬U. Therefore, both B and U are false, so U must be false.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-027',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Which statement logically disproves the claim: "Every submitted leave form has a supervisor signature"?',
+    choices: [
+      'At least one submitted leave form lacks a supervisor signature.',
+      'No submitted leave form has a supervisor signature.',
+      'Most submitted leave forms have a supervisor signature.',
+      'Some unsigned papers are not leave forms.',
+    ],
+    explanation:
+      'Step 1: Translate the claim symbolically: ∀x (LeaveForm(x) → Signed(x)). Step 2: Negate the universal statement: ¬∀x (L(x) → S(x)) ≡ ∃x (L(x) ∧ ¬S(x)). That means at least one submitted leave form lacks a supervisor signature.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-028',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'No unverified records are stored in Vault X. All payroll backups from 2025 are stored in Vault X. Which conclusion MUST be true?',
+    choices: [
+      'All verified records are 2025 payroll backups.',
+      'Some 2025 payroll backups are unverified.',
+      'No 2025 payroll backup is unverified.',
+      'Vault X contains only 2025 payroll backups.',
+    ],
+    explanation:
+      'Step 1: Write the set relations: VaultX ∩ Unverified = ∅, and Backups2025 ⊆ VaultX. Step 2: Because Backups2025 lies entirely inside VaultX, it cannot overlap with Unverified: Backups2025 ∩ Unverified = ∅. Hence no 2025 payroll backup is unverified.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-029',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Three boxes (A, B, and C) are sealed, and exactly one holds a key. Box A says: "The key is in A." Box B says: "The key is not in B." Box C says: "The key is not in A." If EXACTLY ONE label is true, which box holds the key?',
+    choices: ['Box A', 'Box C', 'Either Box A or Box C', 'Box B'],
+    explanation:
+      'Step 1: Test Key in A: A=True, B=True, C=False (2 true — invalid). Step 2: Test Key in B: A=False, B=False, C=True (1 true — valid). Step 3: Test Key in C: A=False, B=True, C=True (2 true — invalid). Only Box B yields exactly 1 true label.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-030',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Five delegates (P, Q, R, S, T) sit in a row numbered 1 to 5 from left to right. Q is in seat 4, and P sits immediately to the left of Q. T sits at one end of the row, and S does NOT sit next to R. Which seat MUST T occupy?',
+    choices: ['Seat 1', 'Seat 2', 'Seat 3', 'Seat 5'],
+    explanation:
+      'Step 1: Place P at seat 3 and Q at seat 4, leaving seats 1, 2, and 5 open. Step 2: Test T at seat 5; then S and R must occupy adjacent seats 1 and 2, violating the rule. Step 3: Place T at seat 1; then S and R occupy seats 2 and 5, which are non-adjacent. So T must occupy Seat 1.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-031',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'A supply drawer holds 8 blue pens, 10 black pens, and 6 red pens mixed together. Without looking, what is the minimum number of pens you must draw to guarantee having at least 3 pens of the SAME color?',
+    choices: ['4 pens', '6 pens', '7 pens', '9 pens'],
+    explanation:
+      'Step 1: Find the worst-case count before reaching 3 of one color: drawing 2 blue + 2 black + 2 red = 6 pens. Step 2: By the pigeonhole principle, the next pen (6 + 1 = 7) must match one of the 3 colors, guaranteeing 3 of the same color.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-032',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Some senior inspectors are certified divers. All certified divers undergo annual medical exams. Which statement MUST be true?',
+    choices: [
+      'All senior inspectors undergo annual medical exams.',
+      'Some senior inspectors undergo annual medical exams.',
+      'All people who take annual medical exams are senior inspectors.',
+      'No certified diver is a senior inspector.',
+    ],
+    explanation:
+      'Step 1: "Some" guarantees at least one individual x where x ∈ Inspectors and x ∈ Divers. Step 2: Since Divers ⊆ AnnualExams, x ∈ AnnualExams. Step 3: Thus x ∈ (Inspectors ∩ AnnualExams), proving that some senior inspectors undergo annual medical exams.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-033',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Either the generator failed OR the main breaker tripped. Inspection confirms the main breaker did NOT trip. What MUST be true?',
+    choices: [
+      'Both the generator failed and the main breaker tripped.',
+      'Neither event occurred.',
+      'The building had excess voltage.',
+      'The generator failed.',
+    ],
+    explanation:
+      'Step 1: Write the disjunction as G ∨ B (G = generator failed, B = breaker tripped). Step 2: We are given ¬B. Step 3: By disjunctive syllogism ((G ∨ B) ∧ ¬B ⇒ G), G must be true: the generator failed.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-034',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'A notice states: "A voucher is NOT valid if it lacks the treasurer’s seal OR misses the payee’s signature." Assuming no other defects, when IS a voucher valid?',
+    choices: [
+      'It has the treasurer’s seal AND has the payee’s signature.',
+      'It has the treasurer’s seal OR has the payee’s signature.',
+      'It lacks the treasurer’s seal AND misses the payee’s signature.',
+      'It lacks the treasurer’s seal OR misses the payee’s signature.',
+    ],
+    explanation:
+      'Step 1: Express "not valid" as ¬S ∨ ¬P, where S = has seal and P = has signature. Step 2: Negate using De Morgan’s Law: ¬(¬S ∨ ¬P) ≡ S ∧ P. Thus, the voucher is valid when it has BOTH the seal AND the signature.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-035',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Whenever it rains heavily, the courtyard floods. Today the courtyard is flooded, so Ben concludes it must have rained heavily today. Why is Ben’s reasoning flawed?',
+    choices: [
+      'He denied the antecedent without checking.',
+      'He assumed rain and flooding never occur together.',
+      'He affirmed the consequent; another cause could have flooded the courtyard.',
+      'He reversed a universal negative statement.',
+    ],
+    explanation:
+      'Step 1: Map the premise as R → F (heavy rain → courtyard floods). Step 2: Ben observes F (the consequent) and infers R (the antecedent). Step 3: This is the fallacy of affirming the consequent because F can occur for another reason (such as a broken pipe).',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-036',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'An agency conducts inventory checks strictly every 4 days. If the 1st check falls on a Tuesday, on what day of the week will the 6th check fall?',
+    choices: ['Sunday', 'Monday', 'Tuesday', 'Wednesday'],
+    explanation:
+      'Step 1: Count intervals from the 1st to the 6th check: 6 - 1 = 5 intervals. Step 2: Multiply by 4 days: 5 × 4 = 20 days elapsed. Step 3: Find the remainder modulo 7: 20 = 2(7) + 6, so advance 6 days after Tuesday (equivalent to 1 day back) to land on Monday.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-037',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Pointing to a framed photo, Elena says, "That woman is the only daughter of my mother’s husband." Assuming Elena has no sisters, who is the woman in the photo?',
+    choices: ['Elena’s mother', 'Elena’s aunt', 'Elena’s cousin', 'Elena herself'],
+    explanation:
+      'Step 1: Simplify "my mother’s husband" → Elena’s father. Step 2: Evaluate "the only daughter of Elena’s father." Since Elena is female and has no sisters, the only daughter is Elena herself.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-038',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Passing the medical exam is necessary, though not sufficient, for deployment abroad. If Paulo has already been deployed abroad, which statement MUST be true?',
+    choices: [
+      'Paulo passed the medical exam.',
+      'Everyone who passed the medical exam was deployed.',
+      'Paulo failed one other requirement.',
+      'No one else can be deployed this year.',
+    ],
+    explanation:
+      'Step 1: A necessary condition means you cannot achieve the result without it: Deployed → PassedMedical. Step 2: Given Deployed is true, Modus Ponens yields PassedMedical is true. (Because it is not sufficient, PassedMedical does not imply Deployed.)',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-039',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'In a team of 40 officers, 24 speak Ilocano, 19 speak Cebuano, and every officer speaks at least one of those two languages. How many officers speak BOTH languages?',
+    choices: ['1', '2', '3', '5'],
+    explanation:
+      'Step 1: Because everyone speaks at least one language, |I ∪ C| = 40. Step 2: Rearrange inclusion-exclusion: |I ∩ C| = |I| + |C| - |I ∪ C|. Step 3: Compute: 24 + 19 - 40 = 43 - 40 = 3 officers.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-040',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'Four offices processed permits last week. Finance processed fewer than Operations. Legal processed more than Operations. HR processed more than Finance, but fewer than Operations. Which office processed the SECOND MOST permits?',
+    choices: ['Legal', 'Operations', 'HR', 'Finance'],
+    explanation:
+      'Step 1: Write inequalities: F < O, L > O, and F < H < O. Step 2: Combine into one strict chain: L > O > H > F. Step 3: Ranked from most to least (1=Legal, 2=Operations, 3=HR, 4=Finance), Operations processed the second most.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-041',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Logic',
+    question:
+      'A memo states: "An employee receives the hazard allowance if and only if they are assigned to field duty." Which scenario violates this rule?',
+    choices: [
+      'Jun is on field duty and receives the hazard allowance.',
+      'Lia is not on field duty and does not receive the hazard allowance.',
+      'Kaye is on field duty and receives the hazard allowance.',
+      'Miko is not on field duty, yet he receives the hazard allowance.',
+    ],
+    explanation:
+      'Step 1: A biconditional (A ↔ F) requires A and F to share the same truth value (both True or both False). Step 2: Check each case: Jun (T, T), Lia (F, F), Kaye (T, T) all satisfy A ↔ F. Step 3: Miko has (F, T), so he violates the rule.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-022',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) As a result, residents now complete their permit renewals in under twenty minutes. (2) Previously, applicants waited nearly half a day in crowded hallways just to submit basic forms. (3) To fix this bottleneck, the city launched an online queue and document-upload portal. (4) This shift reduced manual encoding errors and freed staff to assist senior citizens in person.',
+    choices: ['2-3-4-1', '3-2-4-1', '2-4-3-1', '3-4-2-1'],
+    explanation:
+      'Step 1: Identify the problem opening → (2) "Previously, applicants waited..." Step 2: Link the solution via "this bottleneck" → (3). Step 3: Link the immediate effect via "This shift" → (4). Step 4: Conclude with the final outcome "As a result" → (1). Order: 2-3-4-1.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-023',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Finally, seal the envelope securely and submit it to the receiving window before the deadline. (2) Preparing a complete scholarship packet takes only a few careful steps. (3) Next, attach certified true copies of your grades and proof of family income. (4) First, download and fill out the official application form in black ink.',
+    choices: ['4-3-1-2', '2-3-4-1', '2-4-3-1', '4-2-3-1'],
+    explanation:
+      'Step 1: Topic sentence introducing the steps → (2). Step 2: Follow sequence markers: "First" → (4), "Next" → (3), "Finally" → (1). Order: 2-4-3-1.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-024',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) These warm currents carry moisture upward until they cool and condense into thick rain clouds. (2) When sunlight heats the ocean surface, vast amounts of water evaporate into the air. (3) Once those clouds grow heavy enough, gravity pulls the moisture back down as steady rainfall. (4) The water cycle relies on a continuous loop driven by solar energy and gravity.',
+    choices: ['2-4-1-3', '4-2-1-3', '4-1-2-3', '2-1-3-4'],
+    explanation:
+      'Step 1: General topic sentence defining the loop → (4). Step 2: First stage (evaporation) → (2). Step 3: Connect "These warm currents" to rising heated air (condensation) → (1). Step 4: Connect "those clouds" to precipitation → (3). Order: 4-2-1-3.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-025',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) However, these short-term gains fade quickly without proper rest and balanced meals. (2) Many office workers rely on extra cups of strong coffee to push through afternoon slumps. (3) Therefore, combining brief walking breaks with steady sleep habits yields far better focus. (4) The caffeine temporarily sharpens alertness by blocking drowsiness signals in the brain.',
+    choices: ['4-2-1-3', '2-1-4-3', '2-4-3-1', '2-4-1-3'],
+    explanation:
+      'Step 1: Opening observation introducing coffee → (2). Step 2: Explain "The caffeine" effect → (4). Step 3: Pivot with contrast marker "However, these short-term gains" → (1). Step 4: Close with conclusion marker "Therefore" → (3). Order: 2-4-1-3.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-026',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) That early success encouraged neighboring barangays to adopt the same compost schedule. (2) Last year, Barangay Mabini began separating kitchen scraps from plastic waste at every household. (3) Within three months, its weekly landfill collection dropped by nearly forty percent. (4) Today, five adjoining communities share one central nursery fertilized entirely by those scraps.',
+    choices: ['2-3-1-4', '3-2-1-4', '2-1-3-4', '1-2-3-4'],
+    explanation:
+      'Step 1: Chronological start "Last year" → (2). Step 2: Follow-up "Within three months" showing the drop → (3). Step 3: Refer back to "That early success" → (1). Step 4: Finish in the present "Today" → (4). Order: 2-3-1-4.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-027',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'To form a coherent paragraph, which sentence should come FIRST? (1) They store rainwater inside their thick, spongy stems to survive dry spells. (2) For this reason, desert travelers often look to them as clues to underground moisture. (3) Succulents have evolved remarkable adaptations for living in arid regions. (4) In addition, their waxy outer skin slows evaporation under harsh midday sun.',
+    choices: ['Sentence 1', 'Sentence 2', 'Sentence 3', 'Sentence 4'],
+    explanation:
+      'Step 1: Eliminate sentences requiring prior referents: (1) uses "They," (2) uses "For this reason/them," and (4) uses "In addition." Step 2: Sentence (3) introduces the noun "Succulents" and the main idea, placing it 1st in the order 3-1-4-2.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-028',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) By dusk, the crew had cleared every fallen branch and restored safe passage along the highway. (2) Heavy monsoon winds toppled three acacia trees across the provincial road at dawn. (3) Chain-saw operators arrived by mid-morning to cut the massive trunks into movable logs. (4) Passing motorists immediately called the local disaster desk to warn incoming traffic.',
+    choices: ['2-3-4-1', '2-4-3-1', '4-2-3-1', '2-4-1-3'],
+    explanation:
+      'Step 1: Order by time anchors from earliest to latest: "at dawn" → (2). Step 2: "immediately called" → (4). Step 3: "by mid-morning" → (3). Step 4: "By dusk" → (1). Order: 2-4-3-1.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-029',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Second, keep digital backups on an encrypted external drive stored away from the office. (2) Protecting sensitive citizen records requires a layered security plan. (3) Third, audit access logs every month so unauthorized logins are spotted early. (4) First, grant employees access strictly to the files needed for their specific duties.',
+    choices: ['4-1-3-2', '2-1-4-3', '4-2-1-3', '2-4-1-3'],
+    explanation:
+      'Step 1: General topic sentence naming the plan → (2). Step 2: Follow ordinal markers in numeric order: "First" → (4), "Second" → (1), "Third" → (3). Order: 2-4-1-3.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-030',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Unlike passive rereading, this practice forces the brain to strengthen memory pathways. (2) Students who quiz themselves regularly recall material far longer than peers who only highlight notes. (3) Even spending ten minutes answering practice cards after a lecture produces measurable gains. (4) Over an entire semester, those brief daily sessions translate into calmer exam performance.',
+    choices: ['2-1-3-4', '1-2-3-4', '2-3-1-4', '2-1-4-3'],
+    explanation:
+      'Step 1: Main claim introducing self-quizzing → (2). Step 2: Link "this practice" to explain why it works → (1). Step 3: Give a concrete daily example ("ten minutes") → (3). Step 4: Connect "those brief daily sessions" to the semester result → (4). Order: 2-1-3-4.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-031',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'To form a coherent paragraph, which sentence should come LAST? (1) Before printing the final memo, Elena checked every figure against the approved budget sheet. (2) Satisfied that all totals matched, she routed the signed copy to the division chief. (3) She started the draft early Tuesday by outlining the quarterly targets from the meeting notes. (4) After receiving feedback from accounting, she revised two footnotes for greater clarity.',
+    choices: ['Sentence 1', 'Sentence 2', 'Sentence 3', 'Sentence 4'],
+    explanation:
+      'Step 1: Trace the drafting timeline: started draft → (3), revised footnotes after feedback → (4), checked figures before printing → (1). Step 2: Routing the signed copy once totals matched closes the sequence → (2). Order: 3-4-1-2, so Sentence 2 comes last.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-032',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) It allows distant islands to coordinate disaster warnings in real time rather than by slow mail. (2) Before undersea fiber cables reached the region, coastal towns depended on intermittent radio signals. (3) That reliable link also opened remote learning doors for students living far from major cities. (4) Modern broadband infrastructure has transformed everyday life across the archipelago.',
+    choices: ['2-4-1-3', '4-1-2-3', '4-2-1-3', '4-2-3-1'],
+    explanation:
+      'Step 1: Broad thesis statement introducing broadband → (4). Step 2: Historical contrast ("Before undersea fiber cables") → (2). Step 3: Primary benefit ("It allows...") → (1). Step 4: Additive marker "also" ("That reliable link also...") → (3). Order: 4-2-1-3.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-033',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Consequently, the roots suffocate, turning healthy green leaves yellow within days. (2) Overwatering is one of the most common mistakes made by new indoor gardeners. (3) To prevent this problem, let the top inch of soil dry out before watering again. (4) When potting soil stays soggy, excess moisture pushes out the oxygen pockets roots need to breathe.',
+    choices: ['2-1-4-3', '4-2-1-3', '2-4-3-1', '2-4-1-3'],
+    explanation:
+      'Step 1: Introduce the common mistake → (2). Step 2: State the cause (soggy soil removes oxygen) → (4). Step 3: Follow with the direct effect "Consequently" → (1). Step 4: End with the remedy "To prevent this problem" → (3). Order: 2-4-1-3.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-034',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'To form a coherent paragraph, which sentence should come THIRD? (1) After completing the brief walk-through, the facilitator distributes a feedback checklist. (2) Every orientation session opens with a fifteen-minute overview of office safety exits. (3) Those completed checklists are then tallied by HR before the end of the week. (4) Participants follow that overview with a guided walk-through of the building floor plan.',
+    choices: ['Sentence 1', 'Sentence 2', 'Sentence 3', 'Sentence 4'],
+    explanation:
+      'Step 1: Opening ("opens with... overview") → (2). Step 2: Link "that overview" to the walk-through → (4). Step 3: Link "After completing the brief walk-through" to distributing checklists → (1). Step 4: Link "Those completed checklists" to HR tallying → (3). Order: 2-4-1-3, so position 3 is Sentence 1.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-035',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Because each book must be repaired by hand, restoring a single volume can take several weeks. (2) Librarians also store fragile editions inside climate-controlled rooms to halt further decay. (3) Preserving centuries-old manuscripts demands both patience and specialized care. (4) Humid air and bright light slowly weaken historic paper and fade delicate ink.',
+    choices: ['3-1-4-2', '4-3-1-2', '3-4-1-2', '3-4-2-1'],
+    explanation:
+      'Step 1: Topic sentence introducing manuscript preservation → (3). Step 2: Explain why care is needed (humidity and light damage) → (4). Step 3: First care task (hand repair) → (1). Step 4: Second task signaled by "also" (climate-controlled storage) → (2). Order: 3-4-1-2.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-036',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Meanwhile, rural cooperatives focus on direct-to-buyer shipping to widen their market reach. (2) Small farmers across the province are testing new ways to increase household earnings. (3) Eventually, blending both strategies can raise incomes while keeping food affordable locally. (4) Some growers plant high-value herbs alongside rice to diversify what they harvest each season.',
+    choices: ['2-1-4-3', '2-4-1-3', '4-2-1-3', '2-4-3-1'],
+    explanation:
+      'Step 1: General opening naming "new ways" → (2). Step 2: Strategy 1 ("Some growers...") → (4). Step 3: Strategy 2 ("Meanwhile, rural cooperatives...") → (1). Step 4: Conclusion tying together "both strategies" → (3). Order: 2-4-1-3.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-037',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) By afternoon, those damp wooden crates begin to warp, making stacks unstable. (2) Warehouse supervisors therefore place every cardboard and wood pallet on raised plastic skids. (3) Morning humidity often pools along concrete storeroom floors near loading docks. (4) This simple barrier keeps merchandise dry and prevents costly water damage.',
+    choices: ['1-3-2-4', '3-2-1-4', '3-1-4-2', '3-1-2-4'],
+    explanation:
+      'Step 1: Morning cause ("Morning humidity pools") → (3). Step 2: Afternoon effect ("those damp wooden crates") → (1). Step 3: Action marked by "therefore" → (2). Step 4: Outcome naming "This simple barrier" → (4). Order: 3-1-2-4.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-038',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) Although its wings look delicate, the monarch butterfly migrates thousands of kilometers each autumn. (2) Cooler daylight cues the insect to stop reproducing and conserve energy for travel. (3) Along the route, it pauses at milkweed patches and blooming meadows to refuel with nectar. (4) After weeks of gliding on high winds, the travelers cluster together inside sheltered mountain forests.',
+    choices: ['1-2-3-4', '2-1-3-4', '1-3-2-4', '1-2-4-3'],
+    explanation:
+      'Step 1: Topic introduction naming the monarch butterfly → (1). Step 2: Journey trigger ("Cooler daylight cues") → (2). Step 3: Mid-trip detail ("Along the route") → (3). Step 4: Destination ("After weeks of gliding") → (4). Order: 1-2-3-4.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-039',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) In contrast, formal memoranda follow a fixed header listing date, recipient, subject, and sender. (2) Informal emails between coworkers often skip rigid headings and open with a quick greeting. (3) Choosing the right format ensures the reader understands the message’s urgency immediately. (4) Written workplace messages vary widely in tone and layout depending on their purpose.',
+    choices: ['2-4-1-3', '4-1-2-3', '4-2-1-3', '4-2-3-1'],
+    explanation:
+      'Step 1: Broad topic sentence on message variation → (4). Step 2: First side of the comparison (informal emails) → (2). Step 3: Pivot using "In contrast" (formal memos) → (1). Step 4: Concluding takeaway → (3). Order: 4-2-1-3.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-040',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'To form a coherent paragraph, which sentence should come SECOND? (1) In the final stage, quality testers inspect every seam for loose threads before boxing. (2) Locally woven abaca bags pass through three distinct stations before reaching the storefront. (3) Next, skilled artisans stitch the dried fibers together into sturdy tote patterns. (4) The process begins when harvesters strip and sun-dry raw abaca stalks into pale strands.',
+    choices: ['Sentence 3', 'Sentence 4', 'Sentence 1', 'Sentence 2'],
+    explanation:
+      'Step 1: Intro identifying "three distinct stations" → (2). Step 2: Stage 1 ("The process begins") → (4). Step 3: Stage 2 ("Next, skilled artisans stitch the dried fibers") → (3). Step 4: Stage 3 ("In the final stage") → (1). Order: 2-4-3-1, so position 2 is Sentence 4.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-041',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Paragraph Organization',
+    question:
+      'Arrange the sentences into a logical paragraph: (1) When the buzzer sounds, each pair switches roles so both partners practice active listening. (2) At the start of the workshop, participants pair up to discuss a common workplace challenge. (3) Finally, volunteers summarize one fresh idea their partner shared with the entire room. (4) For the first five minutes, one person speaks uninterrupted while the other takes brief notes.',
+    choices: ['4-2-1-3', '2-1-4-3', '2-4-3-1', '2-4-1-3'],
+    explanation:
+      'Step 1: Opening ("At the start of the workshop") → (2). Step 2: First timed turn ("For the first five minutes") → (4). Step 3: Role reversal ("When the buzzer sounds, each pair switches roles") → (1). Step 4: Closing share-out ("Finally") → (3). Order: 2-4-1-3.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-042',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows monthly barangay clearance releases (units) across five districts from January to June.\n\n| District | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| North | 42 | 48 | 45 | 50 | 55 | 60 | 300 |\n| South | 36 | 40 | 38 | 44 | 42 | 50 | 250 |\n| East | 28 | 30 | 32 | 35 | 37 | 38 | 200 |\n| West | 24 | 22 | 25 | 26 | 28 | 25 | 150 |\n| Central | 20 | 20 | 20 | 15 | 13 | 12 | 100 |\n| Total | 150 | 160 | 160 | 170 | 175 | 185 | 1,000 |\n\nWhat percentage of the overall total clearances was issued by the North district?',
+    choices: ['30.0%', '25.0%', '32.5%', '28.0%'],
+    explanation:
+      'Step 1: Read the North district total (300) and the grand total (1,000). Step 2: Divide part by whole: 300 ÷ 1,000 = 0.30. Step 3: Convert to percentage: 0.30 × 100% = 30.0%.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-043',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows monthly barangay clearance releases (units) across five districts from January to June.\n\n| District | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| North | 42 | 48 | 45 | 50 | 55 | 60 | 300 |\n| South | 36 | 40 | 38 | 44 | 42 | 50 | 250 |\n| East | 28 | 30 | 32 | 35 | 37 | 38 | 200 |\n| West | 24 | 22 | 25 | 26 | 28 | 25 | 150 |\n| Central | 20 | 20 | 20 | 15 | 13 | 12 | 100 |\n| Total | 150 | 160 | 160 | 170 | 175 | 185 | 1,000 |\n\nWhat was the percentage increase in total clearances across all districts from January to June (rounded to one decimal place)?',
+    choices: ['18.9%', '21.5%', '23.3%', '25.0%'],
+    explanation:
+      'Step 1: Read the monthly totals: January = 150; June = 185. Step 2: Find the increase: 185 - 150 = 35. Step 3: Divide by the starting value (January): 35 ÷ 150 = 0.2333... ≈ 23.3%.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-044',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows monthly barangay clearance releases (units) across five districts from January to June.\n\n| District | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| North | 42 | 48 | 45 | 50 | 55 | 60 | 300 |\n| South | 36 | 40 | 38 | 44 | 42 | 50 | 250 |\n| East | 28 | 30 | 32 | 35 | 37 | 38 | 200 |\n| West | 24 | 22 | 25 | 26 | 28 | 25 | 150 |\n| Central | 20 | 20 | 20 | 15 | 13 | 12 | 100 |\n| Total | 150 | 160 | 160 | 170 | 175 | 185 | 1,000 |\n\nWhat is the average (mean) monthly clearances issued by the South district over the six months (rounded to one decimal place)?',
+    choices: ['40.0', '41.7', '42.5', '43.2'],
+    explanation:
+      'Step 1: Read the South district 6-month total: 36 + 40 + 38 + 44 + 42 + 50 = 250. Step 2: Divide by 6 months: 250 ÷ 6 = 41.666... ≈ 41.7.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-045',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows monthly barangay clearance releases (units) across five districts from January to June.\n\n| District | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| North | 42 | 48 | 45 | 50 | 55 | 60 | 300 |\n| South | 36 | 40 | 38 | 44 | 42 | 50 | 250 |\n| East | 28 | 30 | 32 | 35 | 37 | 38 | 200 |\n| West | 24 | 22 | 25 | 26 | 28 | 25 | 150 |\n| Central | 20 | 20 | 20 | 15 | 13 | 12 | 100 |\n| Total | 150 | 160 | 160 | 170 | 175 | 185 | 1,000 |\n\nWhat is the simplest ratio of total clearances issued by the East district to total clearances issued by the West district?',
+    choices: ['5 : 4', '3 : 2', '2 : 1', '4 : 3'],
+    explanation:
+      'Step 1: Read both district totals: East = 200; West = 150. Step 2: Write the ratio 200 : 150 and divide both terms by their GCD (50). Step 3: (200 ÷ 50) : (150 ÷ 50) = 4 : 3.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-046',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows monthly barangay clearance releases (units) across five districts from January to June.\n\n| District | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| North | 42 | 48 | 45 | 50 | 55 | 60 | 300 |\n| South | 36 | 40 | 38 | 44 | 42 | 50 | 250 |\n| East | 28 | 30 | 32 | 35 | 37 | 38 | 200 |\n| West | 24 | 22 | 25 | 26 | 28 | 25 | 150 |\n| Central | 20 | 20 | 20 | 15 | 13 | 12 | 100 |\n| Total | 150 | 160 | 160 | 170 | 175 | 185 | 1,000 |\n\nBy how many units did Q2 (April–June) total clearances exceed Q1 (January–March) total clearances?',
+    choices: ['50 units', '60 units', '65 units', '70 units'],
+    explanation:
+      'Step 1: Sum Q1 monthly totals: 150 + 160 + 160 = 470. Step 2: Sum Q2 monthly totals: 170 + 175 + 185 = 530. Step 3: Subtract Q1 from Q2: 530 - 470 = 60 units.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-047',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows municipal solar generation (MWh) at four sites across four quarters.\n\n| Site | Q1 | Q2 | Q3 | Q4 | Total |\n| --- | --- | --- | --- | --- | --- |\n| Site A (Roof) | 120 | 150 | 140 | 110 | 520 |\n| Site B (Park) | 90 | 110 | 130 | 100 | 430 |\n| Site C (Dock) | 80 | 95 | 105 | 90 | 370 |\n| Site D (Hill) | 60 | 75 | 85 | 60 | 280 |\n| Total | 350 | 430 | 460 | 360 | 1,600 |\n\nExpressed as a decimal, what share of total annual generation came from Site A (Roof)?',
+    choices: ['0.269', '0.294', '0.325', '0.350'],
+    explanation:
+      'Step 1: Read Site A annual total (520 MWh) and the grand total (1,600 MWh). Step 2: Divide part by whole: 520 ÷ 1,600 = 52 ÷ 160 = 13 ÷ 40 = 0.325.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-048',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows municipal solar generation (MWh) at four sites across four quarters.\n\n| Site | Q1 | Q2 | Q3 | Q4 | Total |\n| --- | --- | --- | --- | --- | --- |\n| Site A (Roof) | 120 | 150 | 140 | 110 | 520 |\n| Site B (Park) | 90 | 110 | 130 | 100 | 430 |\n| Site C (Dock) | 80 | 95 | 105 | 90 | 370 |\n| Site D (Hill) | 60 | 75 | 85 | 60 | 280 |\n| Total | 350 | 430 | 460 | 360 | 1,600 |\n\nWhat was the percentage drop in Site D (Hill)’s output from Q3 to Q4 (rounded to one decimal place)?',
+    choices: ['29.4%', '23.1%', '21.4%', '14.3%'],
+    explanation:
+      'Step 1: Read Site D values: Q3 = 85 MWh; Q4 = 60 MWh. Step 2: Compute the drop: 85 - 60 = 25 MWh. Step 3: Divide by Q3 output: 25 ÷ 85 = 0.2941... ≈ 29.4%.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-049',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows municipal solar generation (MWh) at four sites across four quarters.\n\n| Site | Q1 | Q2 | Q3 | Q4 | Total |\n| --- | --- | --- | --- | --- | --- |\n| Site A (Roof) | 120 | 150 | 140 | 110 | 520 |\n| Site B (Park) | 90 | 110 | 130 | 100 | 430 |\n| Site C (Dock) | 80 | 95 | 105 | 90 | 370 |\n| Site D (Hill) | 60 | 75 | 85 | 60 | 280 |\n| Total | 350 | 430 | 460 | 360 | 1,600 |\n\nHow many more MWh did Site A (Roof) generate during the full year compared with Site D (Hill)?',
+    choices: ['180 MWh', '200 MWh', '220 MWh', '240 MWh'],
+    explanation:
+      'Step 1: Read annual totals: Site A = 520 MWh; Site D = 280 MWh. Step 2: Subtract: 520 - 280 = 240 MWh.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-050',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows municipal solar generation (MWh) at four sites across four quarters.\n\n| Site | Q1 | Q2 | Q3 | Q4 | Total |\n| --- | --- | --- | --- | --- | --- |\n| Site A (Roof) | 120 | 150 | 140 | 110 | 520 |\n| Site B (Park) | 90 | 110 | 130 | 100 | 430 |\n| Site C (Dock) | 80 | 95 | 105 | 90 | 370 |\n| Site D (Hill) | 60 | 75 | 85 | 60 | 280 |\n| Total | 350 | 430 | 460 | 360 | 1,600 |\n\nWhat is the average output per site (in MWh) during Q2?',
+    choices: ['102.5 MWh', '107.5 MWh', '110.0 MWh', '115.0 MWh'],
+    explanation:
+      'Step 1: Sum or read the Q2 total: 150 + 110 + 95 + 75 = 430 MWh. Step 2: Divide by 4 sites: 430 ÷ 4 = 107.5 MWh.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-051',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows municipal solar generation (MWh) at four sites across four quarters.\n\n| Site | Q1 | Q2 | Q3 | Q4 | Total |\n| --- | --- | --- | --- | --- | --- |\n| Site A (Roof) | 120 | 150 | 140 | 110 | 520 |\n| Site B (Park) | 90 | 110 | 130 | 100 | 430 |\n| Site C (Dock) | 80 | 95 | 105 | 90 | 370 |\n| Site D (Hill) | 60 | 75 | 85 | 60 | 280 |\n| Total | 350 | 430 | 460 | 360 | 1,600 |\n\nIf every 1 MWh earns ₱5,000 in grid credits, what is the total annual credit value generated by Site B (Park)?',
+    choices: ['₱1,850,000', '₱2,050,000', '₱2,150,000', '₱2,600,000'],
+    explanation:
+      'Step 1: Read Site B annual output: 430 MWh. Step 2: Multiply by ₱5,000 per MWh: 430 × ₱5,000 = ₱2,150,000.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-052',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows daily commuter ridership (passengers) across four bus routes from Monday to Friday.\n\n| Route | Mon | Tue | Wed | Thu | Fri | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| Route 1 (Coastal) | 420 | 410 | 430 | 440 | 500 | 2,200 |\n| Route 2 (Highland) | 300 | 320 | 310 | 330 | 340 | 1,600 |\n| Route 3 (Market) | 510 | 480 | 490 | 500 | 520 | 2,500 |\n| Route 4 (Campus) | 370 | 390 | 400 | 380 | 360 | 1,900 |\n| Total | 1,600 | 1,600 | 1,630 | 1,650 | 1,720 | 8,200 |\n\nWhat percentage of the 5-day grand total ridership was carried by Route 3 (Market) (rounded to one decimal place)?',
+    choices: ['30.5%', '26.8%', '23.2%', '19.5%'],
+    explanation:
+      'Step 1: Read Route 3 total (2,500) and the grand total (8,200). Step 2: Divide: 2,500 ÷ 8,200 = 0.30487... Step 3: Convert to percentage: 0.30487... × 100% ≈ 30.5%.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-053',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows daily commuter ridership (passengers) across four bus routes from Monday to Friday.\n\n| Route | Mon | Tue | Wed | Thu | Fri | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| Route 1 (Coastal) | 420 | 410 | 430 | 440 | 500 | 2,200 |\n| Route 2 (Highland) | 300 | 320 | 310 | 330 | 340 | 1,600 |\n| Route 3 (Market) | 510 | 480 | 490 | 500 | 520 | 2,500 |\n| Route 4 (Campus) | 370 | 390 | 400 | 380 | 360 | 1,900 |\n| Total | 1,600 | 1,600 | 1,630 | 1,650 | 1,720 | 8,200 |\n\nWhat is the median daily ridership on Route 1 (Coastal) from Monday to Friday?',
+    choices: ['410', '420', '440', '430'],
+    explanation:
+      'Step 1: List Route 1 daily counts: 420, 410, 430, 440, 500. Step 2: Sort in ascending order: 410, 420, 430, 440, 500. Step 3: Select the middle (3rd) value: 430 passengers.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-054',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows daily commuter ridership (passengers) across four bus routes from Monday to Friday.\n\n| Route | Mon | Tue | Wed | Thu | Fri | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| Route 1 (Coastal) | 420 | 410 | 430 | 440 | 500 | 2,200 |\n| Route 2 (Highland) | 300 | 320 | 310 | 330 | 340 | 1,600 |\n| Route 3 (Market) | 510 | 480 | 490 | 500 | 520 | 2,500 |\n| Route 4 (Campus) | 370 | 390 | 400 | 380 | 360 | 1,900 |\n| Total | 1,600 | 1,600 | 1,630 | 1,650 | 1,720 | 8,200 |\n\nOn Friday, Route 4 (Campus) carried what percentage of that day’s total ridership (rounded to one decimal place)?',
+    choices: ['19.8%', '20.9%', '22.4%', '23.1%'],
+    explanation:
+      'Step 1: Read Friday values: Route 4 = 360; Friday total = 1,720. Step 2: Divide: 360 ÷ 1,720 = 0.2093... Step 3: Convert to percentage: 0.2093 × 100% ≈ 20.9%.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-055',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows daily commuter ridership (passengers) across four bus routes from Monday to Friday.\n\n| Route | Mon | Tue | Wed | Thu | Fri | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| Route 1 (Coastal) | 420 | 410 | 430 | 440 | 500 | 2,200 |\n| Route 2 (Highland) | 300 | 320 | 310 | 330 | 340 | 1,600 |\n| Route 3 (Market) | 510 | 480 | 490 | 500 | 520 | 2,500 |\n| Route 4 (Campus) | 370 | 390 | 400 | 380 | 360 | 1,900 |\n| Total | 1,600 | 1,600 | 1,630 | 1,650 | 1,720 | 8,200 |\n\nWhat is the range of total daily ridership across the five weekdays?',
+    choices: ['120 passengers', '90 passengers', '100 passengers', '150 passengers'],
+    explanation:
+      'Step 1: Identify the highest daily total (Friday = 1,720) and lowest daily total (Monday/Tuesday = 1,600). Step 2: Subtract: 1,720 - 1,600 = 120 passengers.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-056',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows daily commuter ridership (passengers) across four bus routes from Monday to Friday.\n\n| Route | Mon | Tue | Wed | Thu | Fri | Total |\n| --- | --- | --- | --- | --- | --- | --- |\n| Route 1 (Coastal) | 420 | 410 | 430 | 440 | 500 | 2,200 |\n| Route 2 (Highland) | 300 | 320 | 310 | 330 | 340 | 1,600 |\n| Route 3 (Market) | 510 | 480 | 490 | 500 | 520 | 2,500 |\n| Route 4 (Campus) | 370 | 390 | 400 | 380 | 360 | 1,900 |\n| Total | 1,600 | 1,600 | 1,630 | 1,650 | 1,720 | 8,200 |\n\nWhat is the simplest ratio of Monday ridership on Route 2 (Highland) to Friday ridership on Route 1 (Coastal)?',
+    choices: ['2 : 5', '3 : 4', '3 : 5', '4 : 5'],
+    explanation:
+      'Step 1: Read both values: Route 2 Monday = 300; Route 1 Friday = 500. Step 2: Write 300 : 500 and divide both terms by their GCD (100): 3 : 5.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-057',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows six-month unit sales of office printers across five regions.\n\n| Region | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Region I | 28 | 35 | 32 | 40 | 42 | 48 | 225 |\n| Region II | 18 | 22 | 20 | 24 | 26 | 25 | 135 |\n| Region III | 45 | 42 | 48 | 50 | 55 | 60 | 300 |\n| Region IV | 30 | 31 | 35 | 36 | 38 | 40 | 210 |\n| Region V | 19 | 20 | 25 | 20 | 24 | 22 | 130 |\n| Total | 140 | 150 | 160 | 170 | 185 | 195 | 1,000 |\n\nExpressed as a decimal, what share of the overall 6-month total was sold in Region I?',
+    choices: ['0.135', '0.225', '0.210', '0.300'],
+    explanation:
+      'Step 1: Read Region I total (225) and overall grand total (1,000). Step 2: Divide part by whole: 225 ÷ 1,000 = 0.225.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-058',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows six-month unit sales of office printers across five regions.\n\n| Region | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Region I | 28 | 35 | 32 | 40 | 42 | 48 | 225 |\n| Region II | 18 | 22 | 20 | 24 | 26 | 25 | 135 |\n| Region III | 45 | 42 | 48 | 50 | 55 | 60 | 300 |\n| Region IV | 30 | 31 | 35 | 36 | 38 | 40 | 210 |\n| Region V | 19 | 20 | 25 | 20 | 24 | 22 | 130 |\n| Total | 140 | 150 | 160 | 170 | 185 | 195 | 1,000 |\n\nCombined sales of Region II and Region V represent what percentage of the grand total?',
+    choices: ['22.5%', '24.0%', '25.5%', '26.5%'],
+    explanation:
+      'Step 1: Add Region II (135) and Region V (130): 135 + 130 = 265 units. Step 2: Divide by grand total (1,000): 265 ÷ 1,000 = 0.265 = 26.5%.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-059',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows six-month unit sales of office printers across five regions.\n\n| Region | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Region I | 28 | 35 | 32 | 40 | 42 | 48 | 225 |\n| Region II | 18 | 22 | 20 | 24 | 26 | 25 | 135 |\n| Region III | 45 | 42 | 48 | 50 | 55 | 60 | 300 |\n| Region IV | 30 | 31 | 35 | 36 | 38 | 40 | 210 |\n| Region V | 19 | 20 | 25 | 20 | 24 | 22 | 130 |\n| Total | 140 | 150 | 160 | 170 | 185 | 195 | 1,000 |\n\nWhat is the average monthly unit sales in Region III over the six-month period?',
+    choices: ['50 units', '45 units', '52 units', '55 units'],
+    explanation:
+      'Step 1: Read Region III total: 45 + 42 + 48 + 50 + 55 + 60 = 300 units. Step 2: Divide by 6 months: 300 ÷ 6 = 50 units.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-060',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows six-month unit sales of office printers across five regions.\n\n| Region | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Region I | 28 | 35 | 32 | 40 | 42 | 48 | 225 |\n| Region II | 18 | 22 | 20 | 24 | 26 | 25 | 135 |\n| Region III | 45 | 42 | 48 | 50 | 55 | 60 | 300 |\n| Region IV | 30 | 31 | 35 | 36 | 38 | 40 | 210 |\n| Region V | 19 | 20 | 25 | 20 | 24 | 22 | 130 |\n| Total | 140 | 150 | 160 | 170 | 185 | 195 | 1,000 |\n\nIf Region IV sells 10% more units in July than it sold in June, how many units will it sell in July?',
+    choices: ['41 units', '42 units', '44 units', '48 units'],
+    explanation:
+      'Step 1: Read Region IV sales in June: 40 units. Step 2: Compute 10% of 40: 40 × 0.10 = 4 units. Step 3: Add to June sales: 40 + 4 = 44 units.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-061',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The table below shows six-month unit sales of office printers across five regions.\n\n| Region | Jan | Feb | Mar | Apr | May | Jun | Total |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Region I | 28 | 35 | 32 | 40 | 42 | 48 | 225 |\n| Region II | 18 | 22 | 20 | 24 | 26 | 25 | 135 |\n| Region III | 45 | 42 | 48 | 50 | 55 | 60 | 300 |\n| Region IV | 30 | 31 | 35 | 36 | 38 | 40 | 210 |\n| Region V | 19 | 20 | 25 | 20 | 24 | 22 | 130 |\n| Total | 140 | 150 | 160 | 170 | 185 | 195 | 1,000 |\n\nBy how many percentage points does Region III’s share of the grand total exceed Region V’s share?',
+    choices: ['13.0 percentage points', '15.0 percentage points', '16.5 percentage points', '17.0 percentage points'],
+    explanation:
+      'Step 1: Compute Region III share: 300 ÷ 1,000 = 30.0%. Step 2: Compute Region V share: 130 ÷ 1,000 = 13.0%. Step 3: Subtract: 30.0% - 13.0% = 17.0 percentage points.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-062',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows a barangay’s ₱20,000,000 annual development budget breakdown.\n\n[PIE_CHART: Barangay Annual Development Budget (₱20,000,000)]\n- Infrastructure: 40.0%\n- Health Services: 25.0%\n- Education Support: 15.0%\n- Livelihood Programs: 12.0%\n- Disaster Preparedness: 8.0%\n[/PIE_CHART]\n\nIf the barangay reduces its Health Services allocation by 20%, how much money will be saved?',
+    choices: ['₱1,000,000', '₱1,250,000', '₱2,000,000', '₱4,000,000'],
+    explanation:
+      'Step 1: Find the Health Services allocation: 25.0% × ₱20,000,000 = 0.25 × ₱20,000,000 = ₱5,000,000. Step 2: Compute 20% savings on that slice: 0.20 × ₱5,000,000 = ₱1,000,000.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-063',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows a barangay’s ₱20,000,000 annual development budget breakdown.\n\n[PIE_CHART: Barangay Annual Development Budget (₱20,000,000)]\n- Infrastructure: 40.0%\n- Health Services: 25.0%\n- Education Support: 15.0%\n- Livelihood Programs: 12.0%\n- Disaster Preparedness: 8.0%\n[/PIE_CHART]\n\nWhat is the central angle (in degrees) of the Infrastructure sector on the pie chart?',
+    choices: ['90°', '120°', '144°', '150°'],
+    explanation:
+      'Step 1: A full circle measures 360°. Step 2: Multiply the Infrastructure share (40.0% = 0.40) by 360°: 0.40 × 360° = 144°.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-064',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows a barangay’s ₱20,000,000 annual development budget breakdown.\n\n[PIE_CHART: Barangay Annual Development Budget (₱20,000,000)]\n- Infrastructure: 40.0%\n- Health Services: 25.0%\n- Education Support: 15.0%\n- Livelihood Programs: 12.0%\n- Disaster Preparedness: 8.0%\n[/PIE_CHART]\n\nHow much more money is allocated to Health Services than to Livelihood Programs?',
+    choices: ['₱2,400,000', '₱2,600,000', '₱3,000,000', '₱3,400,000'],
+    explanation:
+      'Step 1: Subtract the percentage shares: 25.0% - 12.0% = 13.0%. Step 2: Multiply by the total budget: 0.13 × ₱20,000,000 = ₱2,600,000 (check: ₱5,000,000 - ₱2,400,000 = ₱2,600,000).',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-065',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows a barangay’s ₱20,000,000 annual development budget breakdown.\n\n[PIE_CHART: Barangay Annual Development Budget (₱20,000,000)]\n- Infrastructure: 40.0%\n- Health Services: 25.0%\n- Education Support: 15.0%\n- Livelihood Programs: 12.0%\n- Disaster Preparedness: 8.0%\n[/PIE_CHART]\n\nWhat is the combined allocation for Education Support and Disaster Preparedness?',
+    choices: ['₱3,600,000', '₱4,000,000', '₱4,200,000', '₱4,600,000'],
+    explanation:
+      'Step 1: Add the two percentage shares: 15.0% + 8.0% = 23.0%. Step 2: Multiply by the total budget: 0.23 × ₱20,000,000 = ₱4,600,000.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-066',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows a barangay’s ₱20,000,000 annual development budget breakdown.\n\n[PIE_CHART: Barangay Annual Development Budget (₱20,000,000)]\n- Infrastructure: 40.0%\n- Health Services: 25.0%\n- Education Support: 15.0%\n- Livelihood Programs: 12.0%\n- Disaster Preparedness: 8.0%\n[/PIE_CHART]\n\nIf the Disaster Preparedness budget is increased by 25%, what will its new allocation be?',
+    choices: ['₱1,850,000', '₱2,000,000', '₱2,100,000', '₱2,400,000'],
+    explanation:
+      'Step 1: Find the current Disaster Preparedness budget: 0.08 × ₱20,000,000 = ₱1,600,000. Step 2: Add a 25% increase: ₱1,600,000 × 0.25 = ₱400,000. Step 3: Total new allocation: ₱1,600,000 + ₱400,000 = ₱2,000,000.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-067',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A cooperative prepared its ₱40,000,000 annual operating expense budget as shown in the pie chart below.\n\n[PIE_CHART: Cooperative Operating Expenses (₱40,000,000)]\n- Salaries and Wages: 45.0%\n- Raw Materials: 22.5%\n- Utilities: 15.0%\n- Logistics and Delivery: 10.0%\n- Administrative Fees: 7.5%\n[/PIE_CHART]\n\nIf the Utilities expense is cut by 15% next year, how much money will the cooperative save?',
+    choices: ['₱600,000', '₱750,000', '₱900,000', '₱1,200,000'],
+    explanation:
+      'Step 1: Calculate current Utilities expense: 0.15 × ₱40,000,000 = ₱6,000,000. Step 2: Compute the 15% cut: 0.15 × ₱6,000,000 = ₱900,000.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-068',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A cooperative prepared its ₱40,000,000 annual operating expense budget as shown in the pie chart below.\n\n[PIE_CHART: Cooperative Operating Expenses (₱40,000,000)]\n- Salaries and Wages: 45.0%\n- Raw Materials: 22.5%\n- Utilities: 15.0%\n- Logistics and Delivery: 10.0%\n- Administrative Fees: 7.5%\n[/PIE_CHART]\n\nWhat is the average monthly spending on Salaries and Wages?',
+    choices: ['₱1,500,000', '₱1,200,000', '₱1,800,000', '₱2,000,000'],
+    explanation:
+      'Step 1: Find annual Salaries and Wages: 0.45 × ₱40,000,000 = ₱18,000,000. Step 2: Divide by 12 months: ₱18,000,000 ÷ 12 = ₱1,500,000 per month.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-069',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A cooperative prepared its ₱40,000,000 annual operating expense budget as shown in the pie chart below.\n\n[PIE_CHART: Cooperative Operating Expenses (₱40,000,000)]\n- Salaries and Wages: 45.0%\n- Raw Materials: 22.5%\n- Utilities: 15.0%\n- Logistics and Delivery: 10.0%\n- Administrative Fees: 7.5%\n[/PIE_CHART]\n\nWhat is the simplest ratio of Raw Materials spending to Administrative Fees spending?',
+    choices: ['2 : 1', '5 : 2', '4 : 1', '3 : 1'],
+    explanation:
+      'Step 1: Compare the percentages directly: 22.5% : 7.5%. Step 2: Divide both sides by 7.5: (22.5 ÷ 7.5) : (7.5 ÷ 7.5) = 3 : 1.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-070',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A cooperative prepared its ₱40,000,000 annual operating expense budget as shown in the pie chart below.\n\n[PIE_CHART: Cooperative Operating Expenses (₱40,000,000)]\n- Salaries and Wages: 45.0%\n- Raw Materials: 22.5%\n- Utilities: 15.0%\n- Logistics and Delivery: 10.0%\n- Administrative Fees: 7.5%\n[/PIE_CHART]\n\nIf Logistics and Delivery is reduced by 10% and those savings are transferred to Raw Materials, what will the new Raw Materials budget be?',
+    choices: ['₱9,400,000', '₱9,040,000', '₱9,600,000', '₱9,900,000'],
+    explanation:
+      'Step 1: Find current Logistics and Delivery: 0.10 × ₱40,000,000 = ₱4,000,000. Step 2: Calculate 10% savings: 0.10 × ₱4,000,000 = ₱400,000. Step 3: Find current Raw Materials: 0.225 × ₱40,000,000 = ₱9,000,000. Step 4: Add the transfer: ₱9,000,000 + ₱400,000 = ₱9,400,000.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-071',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A cooperative prepared its ₱40,000,000 annual operating expense budget as shown in the pie chart below.\n\n[PIE_CHART: Cooperative Operating Expenses (₱40,000,000)]\n- Salaries and Wages: 45.0%\n- Raw Materials: 22.5%\n- Utilities: 15.0%\n- Logistics and Delivery: 10.0%\n- Administrative Fees: 7.5%\n[/PIE_CHART]\n\nWhat is the central angle of the Administrative Fees slice on the pie chart?',
+    choices: ['21.6°', '24.0°', '27.0°', '30.0°'],
+    explanation:
+      'Step 1: Convert 7.5% to a decimal: 7.5% = 0.075. Step 2: Multiply by 360°: 0.075 × 360° = 27.0°.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-072',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows the distribution of 12,000 cataloged books at a city library.\n\n[PIE_CHART: City Library Collection (12,000 Books)]\n- Fiction & Literature: 35.0%\n- Science & Technology: 20.0%\n- History & Social Studies: 18.0%\n- Reference & Law: 15.0%\n- Children’s Books: 12.0%\n[/PIE_CHART]\n\nHow many more books are in Fiction & Literature than in Science & Technology?',
+    choices: ['1,500 books', '1,800 books', '2,100 books', '2,400 books'],
+    explanation:
+      'Step 1: Subtract the percentage shares: 35.0% - 20.0% = 15.0%. Step 2: Multiply by the total collection: 0.15 × 12,000 = 1,800 books.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-073',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows the distribution of 12,000 cataloged books at a city library.\n\n[PIE_CHART: City Library Collection (12,000 Books)]\n- Fiction & Literature: 35.0%\n- Science & Technology: 20.0%\n- History & Social Studies: 18.0%\n- Reference & Law: 15.0%\n- Children’s Books: 12.0%\n[/PIE_CHART]\n\nIf 25% of the Reference & Law books are digitized and moved off-site, how many Reference & Law books remain on the shelves?',
+    choices: ['450 books', '900 books', '1,200 books', '1,350 books'],
+    explanation:
+      'Step 1: Find total Reference & Law books: 0.15 × 12,000 = 1,800 books. Step 2: Keep the remaining 75% (100% - 25%): 0.75 × 1,800 = 1,350 books.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-074',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows the distribution of 12,000 cataloged books at a city library.\n\n[PIE_CHART: City Library Collection (12,000 Books)]\n- Fiction & Literature: 35.0%\n- Science & Technology: 20.0%\n- History & Social Studies: 18.0%\n- Reference & Law: 15.0%\n- Children’s Books: 12.0%\n[/PIE_CHART]\n\nWhat is the combined central angle of Science & Technology and Children’s Books on the pie chart?',
+    choices: ['115.2°', '108.0°', '118.8°', '126.0°'],
+    explanation:
+      'Step 1: Add the two shares: 20.0% + 12.0% = 32.0%. Step 2: Multiply by 360°: 0.32 × 360° = 115.2°.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-075',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows the distribution of 12,000 cataloged books at a city library.\n\n[PIE_CHART: City Library Collection (12,000 Books)]\n- Fiction & Literature: 35.0%\n- Science & Technology: 20.0%\n- History & Social Studies: 18.0%\n- Reference & Law: 15.0%\n- Children’s Books: 12.0%\n[/PIE_CHART]\n\nWhat is the combined number of books in History & Social Studies and Children’s Books?',
+    choices: ['3,000 books', '3,360 books', '3,600 books', '3,960 books'],
+    explanation:
+      'Step 1: Add both percentages: 18.0% + 12.0% = 30.0%. Step 2: Multiply by 12,000 total books: 0.30 × 12,000 = 3,600 books.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-076',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'The pie chart below shows the distribution of 12,000 cataloged books at a city library.\n\n[PIE_CHART: City Library Collection (12,000 Books)]\n- Fiction & Literature: 35.0%\n- Science & Technology: 20.0%\n- History & Social Studies: 18.0%\n- Reference & Law: 15.0%\n- Children’s Books: 12.0%\n[/PIE_CHART]\n\nIf the library purchases 600 additional Science & Technology books, what will the new Science & Technology total be?',
+    choices: ['2,800 books', '3,000 books', '3,200 books', '3,400 books'],
+    explanation:
+      'Step 1: Compute current Science & Technology books: 0.20 × 12,000 = 2,400 books. Step 2: Add the 600 new books: 2,400 + 600 = 3,000 books.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-077',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A provincial hospital uses 250,000 kWh of electricity per month, distributed as shown in the pie chart below.\n\n[PIE_CHART: Monthly Hospital Energy Use (250,000 kWh)]\n- Air Conditioning: 48.0%\n- Medical Equipment: 24.0%\n- Lighting: 14.0%\n- Water Heating & Laundry: 8.0%\n- Office Electronics: 6.0%\n[/PIE_CHART]\n\nUpgrading to LED fixtures reduces Lighting energy use by 30%. How many kWh per month will be saved?',
+    choices: ['7,500 kWh', '8,400 kWh', '9,800 kWh', '10,500 kWh'],
+    explanation:
+      'Step 1: Compute monthly Lighting consumption: 0.14 × 250,000 = 35,000 kWh. Step 2: Calculate 30% savings: 0.30 × 35,000 = 10,500 kWh per month.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ana-078',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A provincial hospital uses 250,000 kWh of electricity per month, distributed as shown in the pie chart below.\n\n[PIE_CHART: Monthly Hospital Energy Use (250,000 kWh)]\n- Air Conditioning: 48.0%\n- Medical Equipment: 24.0%\n- Lighting: 14.0%\n- Water Heating & Laundry: 8.0%\n- Office Electronics: 6.0%\n[/PIE_CHART]\n\nIf electricity costs ₱10 per kWh, what is the hospital’s monthly electricity bill for Medical Equipment?',
+    choices: ['₱600,000', '₱480,000', '₱500,000', '₱720,000'],
+    explanation:
+      'Step 1: Find monthly Medical Equipment usage: 0.24 × 250,000 = 60,000 kWh. Step 2: Multiply by ₱10 per kWh: 60,000 × ₱10 = ₱600,000.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ana-079',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A provincial hospital uses 250,000 kWh of electricity per month, distributed as shown in the pie chart below.\n\n[PIE_CHART: Monthly Hospital Energy Use (250,000 kWh)]\n- Air Conditioning: 48.0%\n- Medical Equipment: 24.0%\n- Lighting: 14.0%\n- Water Heating & Laundry: 8.0%\n- Office Electronics: 6.0%\n[/PIE_CHART]\n\nWhat is the simplest ratio of Air Conditioning energy use to Office Electronics energy use?',
+    choices: ['6 : 1', '7 : 1', '8 : 1', '9 : 1'],
+    explanation:
+      'Step 1: Compare the percentages directly: 48.0% : 6.0%. Step 2: Divide both terms by 6: (48 ÷ 6) : (6 ÷ 6) = 8 : 1.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ana-080',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A provincial hospital uses 250,000 kWh of electricity per month, distributed as shown in the pie chart below.\n\n[PIE_CHART: Monthly Hospital Energy Use (250,000 kWh)]\n- Air Conditioning: 48.0%\n- Medical Equipment: 24.0%\n- Lighting: 14.0%\n- Water Heating & Laundry: 8.0%\n- Office Electronics: 6.0%\n[/PIE_CHART]\n\nWhat is the central angle of the Water Heating & Laundry sector on the pie chart?',
+    choices: ['24.0°', '28.8°', '30.6°', '32.4°'],
+    explanation:
+      'Step 1: Convert 8.0% to a decimal: 8.0% = 0.08. Step 2: Multiply by 360°: 0.08 × 360° = 28.8°.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ana-081',
+    level: 'pro',
+    subject: 'Analytical Ability',
+    topic: 'Data Interpretation',
+    question:
+      'A provincial hospital uses 250,000 kWh of electricity per month, distributed as shown in the pie chart below.\n\n[PIE_CHART: Monthly Hospital Energy Use (250,000 kWh)]\n- Air Conditioning: 48.0%\n- Medical Equipment: 24.0%\n- Lighting: 14.0%\n- Water Heating & Laundry: 8.0%\n- Office Electronics: 6.0%\n[/PIE_CHART]\n\nIf Air Conditioning usage is reduced by 12.5% (one-eighth), what will the hospital’s new total monthly consumption be?',
+    choices: ['220,000 kWh', '225,000 kWh', '230,000 kWh', '235,000 kWh'],
+    explanation:
+      'Step 1: Calculate current Air Conditioning usage: 0.48 × 250,000 = 120,000 kWh. Step 2: Find the 12.5% (1/8) reduction: 120,000 ÷ 8 = 15,000 kWh. Step 3: Subtract from the monthly total: 250,000 - 15,000 = 235,000 kWh.',
     correctIndex: 3,
   },
 ];

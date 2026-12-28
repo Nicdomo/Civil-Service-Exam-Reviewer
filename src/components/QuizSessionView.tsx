@@ -17,6 +17,7 @@ import {
 } from '../data/questions';
 import {ActiveSession} from '../types';
 import {choiceLetter, formatClock} from '../utils/scoring';
+import {QuestionText} from './QuestionText';
 
 interface QuizSessionViewProps {
   session: ActiveSession;
@@ -322,9 +323,9 @@ export function QuizSessionView({
             )}
           </div>
 
-          <h1 className="mt-5 max-w-[68ch] text-lg font-semibold leading-relaxed text-navy sm:text-xl">
-            {currentQuestion.question}
-          </h1>
+          <div className="mt-5 max-w-[68ch] text-lg font-semibold leading-relaxed text-navy sm:text-xl">
+            <QuestionText text={currentQuestion.question} />
+          </div>
 
           {/* Choices */}
           <div className="mt-7 space-y-3" role="radiogroup" aria-label="Answer choices">

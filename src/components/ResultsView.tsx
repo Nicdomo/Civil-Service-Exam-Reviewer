@@ -17,6 +17,7 @@ import {
   formatPercent,
   PASSING_PERCENT,
 } from '../utils/scoring';
+import {QuestionText} from './QuestionText';
 
 interface ResultsViewProps {
   attempt: ExamAttempt;
@@ -353,9 +354,9 @@ export function ResultsView({
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-base font-semibold leading-relaxed text-navy">
-                  {item.question}
-                </h3>
+                <div className="mt-3 text-base font-semibold leading-relaxed text-navy">
+                  <QuestionText text={item.question} compact />
+                </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="rounded-md border border-line bg-canvas px-3.5 py-2.5 text-xs">
