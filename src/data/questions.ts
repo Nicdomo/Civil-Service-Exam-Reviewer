@@ -6,10 +6,10 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * { id, level, subject, topic, question, choices, correctIndex, explanation }
  *
  * Distribution:
- * - 65 shared items ("both"): Verbal Ability (21), Numerical Ability (26), General Information (18)
+ * - 85 shared items ("both"): Verbal Ability (21), Numerical Ability (26), General Information (38)
  * - 33 Professional-exclusive items ("pro"): Analytical Ability (21), Numerical Ability (10), General Information (2)
  * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
- * Total: 126 questions (98 eligible for Professional, 93 eligible for Sub-Professional).
+ * Total: 146 questions (118 eligible for Professional, 113 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -1515,6 +1515,271 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     choices: ['meets', 'has met', 'was meeting', 'contain'],
     explanation:
       'Step 1: Apply the fraction agreement rule: when a fraction ("two-thirds") modifies a countable plural noun ("applications"), the verb takes the plural form. Step 2: Eliminate singular verbs: "meets", "has met", and "was meeting" are all singular. Step 3: Only "contain" is plural and fits the present time cue "currently".',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-022',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which provision of the 1987 Philippine Constitution mandates that "The State shall protect and advance the right of the people to a balanced and healthful ecology in accord with the rhythm and harmony of nature"?',
+    choices: [
+      'Article II, Section 16',
+      'Article III, Section 12',
+      'Article XII, Section 2',
+      'Article XIV, Section 1',
+    ],
+    explanation:
+      'Step 1: Distinguish the constitutional articles: Article II contains the Declaration of Principles and State Policies, Article III is the Bill of Rights, Article XII covers National Economy and Patrimony, and Article XIV covers Education. Step 2: The right to a balanced and healthful ecology is a State Policy anchored in Article II, Section 16.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-023',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which Philippine law is officially titled the "Ecological Solid Waste Management Act of 2000"?',
+    choices: ['R.A. 8749', 'R.A. 9003', 'R.A. 9275', 'R.A. 6969'],
+    explanation:
+      'Step 1: Match each landmark environmental statute to its scope: R.A. 6969 (toxic/hazardous wastes), R.A. 8749 (Clean Air), R.A. 9003 (Ecological Solid Waste Management), R.A. 9275 (Clean Water). Step 2: Therefore, R.A. 9003 (approved January 26, 2001) is the Ecological Solid Waste Management Act of 2000.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-024',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Under Section 20 of R.A. 9003, LGUs must divert at least 25% of all solid waste from disposal facilities through reuse, recycling, and composting. If a municipality generates 80 tons of solid waste per day, what is the minimum daily tonnage it must divert?',
+    choices: ['10 tons', '15 tons', '20 tons', '25 tons'],
+    explanation:
+      'Step 1: Identify total daily waste = 80 tons and minimum diversion rate = 25% (0.25). Step 2: Multiply: 80 × 0.25 = 80 ÷ 4 = 20 tons per day. Step 3: Check: 20 ÷ 80 = 0.25 = 25%.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-025',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Under Section 20 of R.A. 9003, after reaching the initial 25% waste diversion goal within 5 years of effectivity, how often must the solid waste diversion goals be increased thereafter?',
+    choices: ['Every 1 year', 'Every 2 years', 'Every 3 years', 'Every 5 years'],
+    explanation:
+      'Step 1: Recall the two time intervals in Section 20 of R.A. 9003: initial target = 25% within 5 years after effectivity. Step 2: Subsequent increases in diversion goals are mandated every 3 years thereafter.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-026',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'The Philippine Clean Air Act (R.A. 8749) was enacted in 1999, while the Philippine Clean Water Act (R.A. 9275) was enacted in 2004. How many calendar years apart were these two laws enacted?',
+    choices: ['5 years', '6 years', '7 years', '8 years'],
+    explanation:
+      'Step 1: Note the enactment years: R.A. 8749 = 1999; R.A. 9275 = 2004. Step 2: Subtract the earlier year from the later year: 2004 - 1999 = 5 years.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-027',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Under the Philippine Clean Air Act of 1999 (R.A. 8749), which waste-burning process emitting poisonous and toxic fumes is generally banned?',
+    choices: ['Composting', 'Incineration', 'Reforestation', 'Rainwater harvesting'],
+    explanation:
+      'Step 1: Evaluate each practice for toxic air emissions: composting, reforestation, and rainwater harvesting do not burn waste. Step 2: Section 20 of R.A. 8749 specifically bans incineration defined as the burning of municipal, biomedical, and hazardous waste that emits poisonous and toxic fumes.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-028',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which Philippine law enacted in 2004 provides for comprehensive water quality management across all water bodies in the country?',
+    choices: ['R.A. 6969', 'R.A. 7586', 'R.A. 8749', 'R.A. 9275'],
+    explanation:
+      'Step 1: Match each law to its year and domain: R.A. 6969 (1990, toxic substances), R.A. 7586 (1992, NIPAS protected areas), R.A. 8749 (1999, Clean Air), R.A. 9275 (2004, Clean Water). Step 2: R.A. 9275 is the Philippine Clean Water Act of 2004.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-029',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which law regulates, restricts, or prohibits the importation, manufacture, processing, sale, distribution, use, and disposal of chemical substances and hazardous or nuclear wastes in the Philippines?',
+    choices: ['R.A. 9003', 'R.A. 9147', 'R.A. 9275', 'R.A. 6969'],
+    explanation:
+      'Step 1: Eliminate solid waste (R.A. 9003), wildlife protection (R.A. 9147), and water quality (R.A. 9275). Step 2: R.A. 6969 is the Toxic Substances and Hazardous and Nuclear Wastes Control Act of 1990.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-030',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Under Presidential Decree No. 1586 (Philippine Environmental Impact Statement System), what document must a proponent secure before undertaking an environmentally critical project?',
+    choices: [
+      'Environmental Compliance Certificate (ECC)',
+      'Special Land Use Permit',
+      'Sanitary Operating License',
+      'Building Occupancy Permit',
+    ],
+    explanation:
+      'Step 1: P.D. 1586 establishes the Environmental Impact Statement (EIS) System to evaluate ecological effects before project execution. Step 2: Approval is issued by the DENR in the form of an Environmental Compliance Certificate (ECC).',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-031',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'The original NIPAS Act (R.A. 7586) was enacted on June 1, 1992, and the Expanded NIPAS Act (R.A. 11038) was signed on June 22, 2018. How many full years elapsed between the two laws?',
+    choices: ['24 years', '26 years', '28 years', '30 years'],
+    explanation:
+      'Step 1: Compare the month and day: June 22 is after June 1, so the full year anniversary in 2018 had already passed. Step 2: Subtract the years: 2018 - 1992 = 26 full years (plus 21 days).',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-032',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which Philippine law is dedicated to the conservation and protection of wildlife resources and their habitats?',
+    choices: ['R.A. 6969', 'R.A. 8749', 'R.A. 9147', 'R.A. 9512'],
+    explanation:
+      'Step 1: Match each statute: R.A. 6969 (toxic/hazardous wastes), R.A. 8749 (Clean Air), R.A. 9147 (Wildlife Resources Conservation and Protection), R.A. 9512 (Environmental Awareness and Education). Step 2: R.A. 9147 (approved July 30, 2001) protects wildlife resources.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-033',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which law mandates the integration of environmental awareness and education into school curricula at all levels in the Philippines?',
+    choices: ['R.A. 7586', 'R.A. 8749', 'R.A. 9003', 'R.A. 9512'],
+    explanation:
+      'Step 1: Rule out protected areas (R.A. 7586), air quality (R.A. 8749), and solid waste (R.A. 9003). Step 2: R.A. 9512, enacted on December 12, 2008, is the National Environmental Awareness and Education Act of 2008.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-034',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Republic Act No. 9729 (Climate Change Act of 2009) created which lead policy-making body to coordinate and monitor government climate change programs?',
+    choices: [
+      'Climate Change Commission',
+      'Philippine Atmospheric Council',
+      'National Forestry Board',
+      'Energy Conservation Authority',
+    ],
+    explanation:
+      'Step 1: Identify the statutory institution established under R.A. 9729 (approved October 23, 2009). Step 2: The law created the Climate Change Commission, attached to the Office of the President, as the sole policy-making body on climate change.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-035',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'A barangay collects 120 kg of solid waste per day and successfully diverts 30% through recycling and composting under R.A. 9003. How many kilograms still go to final disposal each day?',
+    choices: ['36 kg', '84 kg', '90 kg', '96 kg'],
+    explanation:
+      'Step 1: Compute waste diverted: 30% of 120 kg = 0.30 × 120 = 36 kg. Step 2: Subtract diverted waste from total waste: 120 - 36 = 84 kg remaining for disposal. (Check: 70% × 120 = 84 kg.)',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-036',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'In the ecological solid waste management hierarchy (Reduce, Reuse, Recycle), which action is the highest-priority strategy for minimizing waste?',
+    choices: ['Landfill disposal', 'Recycle', 'Reduce (source reduction)', 'Open burning'],
+    explanation:
+      'Step 1: Order the ecological waste hierarchy from most preferred to least preferred: (1) Reduce (preventing waste at the source), (2) Reuse, (3) Recycle/Compost, (4) Safe disposal. Step 2: Source reduction ("Reduce") avoids generating waste altogether and is the top priority.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-037',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Under Section 32 of R.A. 9003, at what level must a Materials Recovery Facility (MRF) be established to receive, sort, compost, and store recyclable waste?',
+    choices: [
+      'Only highly urbanized cities',
+      'Only national government offices',
+      'Only private manufacturing plants',
+      'Every barangay or cluster of barangays',
+    ],
+    explanation:
+      'Step 1: R.A. 9003 emphasizes decentralized waste recovery close to the source. Step 2: Section 32 mandates that a Materials Recovery Facility (MRF) be established in every barangay or cluster of barangays.',
+    correctIndex: 3,
+  },
+  {
+    id: 'gen-038',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which primary executive department is responsible for the conservation, management, development, and proper use of the Philippines’ environment and natural resources?',
+    choices: [
+      'Department of Environment and Natural Resources (DENR)',
+      'Department of Public Works and Highways (DPWH)',
+      'Department of the Interior and Local Government (DILG)',
+      'Department of Science and Technology (DOST)',
+    ],
+    explanation:
+      'Step 1: Match each agency to its core mandate: DPWH (infrastructure), DILG (local governance/safety), DOST (science/technology). Step 2: The DENR is the primary agency tasked with protecting the environment and natural resources.',
+    correctIndex: 0,
+  },
+  {
+    id: 'gen-039',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'A barangay reforestation drive plants 250 seedlings per hectare across 4 hectares. If 88% of the seedlings survive after one year, how many seedlings are alive?',
+    choices: ['760 seedlings', '880 seedlings', '900 seedlings', '920 seedlings'],
+    explanation:
+      'Step 1: Calculate total seedlings planted: 250 × 4 = 1,000 seedlings. Step 2: Apply the 88% survival rate: 0.88 × 1,000 = 880 seedlings surviving.',
+    correctIndex: 1,
+  },
+  {
+    id: 'gen-040',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Which greenhouse gas emitted primarily by burning fossil fuels (coal, oil, and natural gas) is the largest driver of human-induced global warming?',
+    choices: ['Nitrogen (N₂)', 'Oxygen (O₂)', 'Carbon dioxide (CO₂)', 'Argon (Ar)'],
+    explanation:
+      'Step 1: Separate non-greenhouse major atmospheric gases from heat-trapping greenhouse gases: N₂ (~78%), O₂ (~21%), and Ar (~0.9%) do not trap infrared radiation significantly. Step 2: Carbon dioxide (CO₂) is the primary long-lived greenhouse gas released by fossil fuel combustion.',
+    correctIndex: 2,
+  },
+  {
+    id: 'gen-041',
+    level: 'both',
+    subject: 'General Information',
+    topic: 'Environment Management and Protection',
+    question:
+      'Presidential Decree No. 1586 (Philippine Environmental Impact Statement System) was signed on June 11, 1978. As of June 11, 2026, how many years had passed since it was signed?',
+    choices: ['45 years', '46 years', '47 years', '48 years'],
+    explanation:
+      'Step 1: Verify that the month and day match (June 11 to June 11), so an exact whole-year difference applies. Step 2: Subtract the signing year from 2026: 2026 - 1978 = 48 years.',
     correctIndex: 3,
   },
 ];
