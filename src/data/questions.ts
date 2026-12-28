@@ -6,10 +6,10 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * { id, level, subject, topic, question, choices, correctIndex, explanation }
  *
  * Distribution:
- * - 45 shared items ("both"): Verbal Ability (1), Numerical Ability (26), General Information (18)
+ * - 65 shared items ("both"): Verbal Ability (21), Numerical Ability (26), General Information (18)
  * - 33 Professional-exclusive items ("pro"): Analytical Ability (21), Numerical Ability (10), General Information (2)
  * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
- * Total: 106 questions (78 eligible for Professional, 73 eligible for Sub-Professional).
+ * Total: 126 questions (98 eligible for Professional, 93 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -1275,6 +1275,246 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     ],
     explanation:
       'Step 1: All four surnames share the 5-letter prefix "Villa-". Step 2: Compare the 6th letter of each surname: "c" (Villacorta) < "m" (Villamor) < "n" (Villanueva) < "r" (Villareal). Step 3: Order: (1) Villacorta, (2) Villamor, (3) Villanueva, (4) Villareal. Therefore, Villareal, Paolo is fourth.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-002',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The stack of signed vouchers awaiting verification ___ placed inside the locked cabinet before closing time.',
+    choices: ['was', 'were', 'are', 'have been'],
+    explanation:
+      'Step 1: Strip the intervening phrase "of signed vouchers awaiting verification" to find the true subject: "stack" (singular). Step 2: Check the tense clue "before closing time" (past context). Step 3: Only "was" is both singular and past tense.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-003',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'Each of the municipal offices submitting quarterly reports ___ required to attach a certified summary sheet.',
+    choices: ['are', 'is', 'were', 'have been'],
+    explanation:
+      'Step 1: Identify the grammatical subject: the indefinite pronoun "Each" (always singular, even when followed by a plural noun like "offices"). Step 2: Match a singular present-tense verb. Step 3: Only "is" agrees with "Each".',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-004',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The auditor recommended that the treasurer ___ the bank reconciliation statement immediately.',
+    choices: ['submits', 'submitted', 'submit', 'submitting'],
+    explanation:
+      'Step 1: Recognize the mandative subjunctive triggered by "recommended that". Step 2: In a subjunctive "that"-clause expressing a recommendation, use the base (uninflected) verb form regardless of whether the subject ("the treasurer") is singular. Step 3: Therefore, "submit" is correct.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-005',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'Although the new online portal initially seemed ___, applicants quickly mastered it after a brief demonstration.',
+    choices: ['effortless', 'familiar', 'straightforward', 'daunting'],
+    explanation:
+      'Step 1: Spot the contrast signal "Although". Step 2: The second clause states that applicants "quickly mastered it", so the blank must mean intimidating or seemingly difficult. Step 3: "Effortless", "familiar", and "straightforward" agree rather than contrast; only "daunting" fits.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-006',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The committee selected the candidate ___ the panel judged most qualified for the policy analyst post.',
+    choices: ['whom', 'who', 'whose', 'which'],
+    explanation:
+      'Step 1: Isolate the subordinate clause: "the panel judged [___] most qualified". Step 2: Test subject vs. object case: "the panel judged him/her" (object position, not subject). Step 3: Use the objective relative pronoun "whom" for a person ("whose" shows possession; "which" refers to things).',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-007',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'If the unit had backed up its ledger earlier, the system outage ___ no permanent loss of records.',
+    choices: ['will cause', 'would have caused', 'would cause', 'had caused'],
+    explanation:
+      'Step 1: Identify the conditional structure: the "if"-clause uses past perfect ("had backed up"), signaling a third conditional (unreal past event). Step 2: The result clause must follow the pattern "would have + past participle". Step 3: "would have caused" is the only matching form.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-008',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The number of applicants taking the computerized examination ___ steadily over the past three years.',
+    choices: ['have risen', 'are rising', 'has risen', 'were rising'],
+    explanation:
+      'Step 1: Apply the rule distinguishing "the number of" (singular) from "a number of" (plural). Here the subject is "The number" (singular). Step 2: Match the time clue "over the past three years" (present perfect tense). Step 3: "has risen" is both singular and present perfect.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-009',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'Heavy monsoon rains flooded several access roads; ___, the barangay health team delivered the vaccines on schedule.',
+    choices: ['consequently', 'therefore', 'likewise', 'nevertheless'],
+    explanation:
+      'Step 1: Compare the two clauses: severe flooding (obstacle) vs. delivering vaccines on schedule (successful outcome). Step 2: Choose a transition that signals contrast/despite that. Step 3: "Consequently" and "therefore" show cause-and-effect, and "likewise" shows similarity; only "nevertheless" expresses contrast.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-010',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'All accredited suppliers must strictly comply ___ the technical specifications listed in the bidding documents.',
+    choices: ['with', 'to', 'for', 'on'],
+    explanation:
+      'Step 1: Identify the target verb: "comply". Step 2: Recall the standard English prepositional idiom: one complies "with" rules, laws, or specifications (whereas one adheres "to" them). Step 3: Therefore, "with" is correct.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-011',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'To preserve public trust, every hearing officer must remain ___ and base rulings solely on verified evidence.',
+    choices: ['partisan', 'impartial', 'arbitrary', 'hesitant'],
+    explanation:
+      'Step 1: Use the context clue "base rulings solely on verified evidence" (fair, unbiased). Step 2: Eliminate "partisan" (biased), "arbitrary" (random/unfair), and "hesitant" (unsure). Step 3: "Impartial" means unbiased and objective.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-012',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'By the time the regional director arrived for the inspection, the staff ___ all archived folders chronologically.',
+    choices: ['arrange', 'have arranged', 'had arranged', 'are arranging'],
+    explanation:
+      'Step 1: Establish the timeline of two past events: (a) the staff arranged the folders, and (b) the director arrived ("arrived", simple past). Step 2: The earlier completed action takes the past perfect tense ("had + past participle"). Step 3: Only "had arranged" is past perfect.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-013',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The revised handbook aims not only to clarify filing procedures ___ to shorten client waiting times.',
+    choices: ['and also', 'or else', 'nor yet', 'but also'],
+    explanation:
+      'Step 1: Identify the correlative conjunction started by "not only". Step 2: The standard correlative pair is "not only ... but also", linking two parallel infinitive phrases ("to clarify..." and "to shorten..."). Step 3: "but also" completes the pair accurately.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-014',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The project coordinator, along with four field engineers, ___ scheduled to inspect the bridge site tomorrow.',
+    choices: ['is', 'are', 'were', 'have been'],
+    explanation:
+      'Step 1: Phrases introduced by "along with", "together with", or "as well as" do not make a singular subject plural. Step 2: The true subject is "The project coordinator" (singular), with future-planned time cue "tomorrow". Step 3: Use the singular present verb "is".',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-015',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The amended zoning ordinance will directly ___ commercial permits issued near the coastal buffer zone.',
+    choices: ['effect', 'affect', 'affliction', 'effective'],
+    explanation:
+      'Step 1: After the modal verb "will directly", the blank requires a base verb meaning "to influence or have an impact on". Step 2: Distinguish "affect" (verb: to influence) from "effect" (usually a noun meaning result; as a verb it means to bring about/implement). Step 3: "affect" fits the meaning and grammar.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-016',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'Because the agenda was packed with urgent resolutions, the chairperson asked each speaker to deliver a ___ summary.',
+    choices: ['verbose', 'lengthy', 'concise', 'repetitive'],
+    explanation:
+      'Step 1: Identify the cause-and-effect clue: "packed with urgent resolutions" means time is limited. Step 2: Speakers therefore need to keep summaries brief and clear. Step 3: "Verbose", "lengthy", and "repetitive" all mean overly wordy; only "concise" means brief yet clear.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-017',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The agency updated ___ citizen’s charter so that frontline service steps are easier to follow.',
+    choices: ["it's", 'their', 'our', 'its'],
+    explanation:
+      'Step 1: Match the antecedent "The agency" (singular third-person entity) to a possessive determiner. Step 2: Eliminate "it\'s" (contraction of "it is"), "their" (plural), and "our" (first-person plural). Step 3: "its" (no apostrophe) is the correct singular possessive form.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-018',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'After working at the frontline help desk for five years, she is accustomed to ___ inquiries calmly.',
+    choices: ['handling', 'handle', 'handled', 'handles'],
+    explanation:
+      'Step 1: Check the expression "be accustomed to". Here "to" acts as a preposition rather than part of an infinitive. Step 2: Prepositions must be followed by a noun or a gerund (verb + -ing). Step 3: "handling" is the only gerund form.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-019',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'The computerized exam interface is slightly different ___ the traditional pen-and-paper test layout.',
+    choices: ['than', 'from', 'with', 'over'],
+    explanation:
+      'Step 1: Identify the adjective of comparison: "different". Step 2: In standard formal English usage tested on civil service exams, items are compared as "different from" another item. Step 3: "from" is the correct preposition.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-020',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'Because the procurement request lacked the required cost estimate, the finance division had to ___ approval pending completion.',
+    choices: ['accelerate', 'endorse', 'defer', 'expedite'],
+    explanation:
+      'Step 1: Analyze the cause-and-effect clue: the request "lacked the required cost estimate" ("pending completion"). Step 2: An incomplete request cannot be approved immediately, so approval must be postponed. Step 3: "Accelerate", "endorse", and "expedite" move it forward; only "defer" means postpone.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-021',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Sentence Completion',
+    question:
+      'Approximately two-thirds of the submitted applications currently ___ complete documentation for final review.',
+    choices: ['meets', 'has met', 'was meeting', 'contain'],
+    explanation:
+      'Step 1: Apply the fraction agreement rule: when a fraction ("two-thirds") modifies a countable plural noun ("applications"), the verb takes the plural form. Step 2: Eliminate singular verbs: "meets", "has met", and "was meeting" are all singular. Step 3: Only "contain" is plural and fits the present time cue "currently".',
     correctIndex: 3,
   },
 ];
