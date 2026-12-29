@@ -6,10 +6,10 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * { id, level, subject, topic, question, choices, correctIndex, explanation }
  *
  * Distribution:
- * - 145 shared items ("both"): Verbal Ability (41), Numerical Ability (26), General Information (78)
+ * - 165 shared items ("both"): Verbal Ability (61), Numerical Ability (26), General Information (78)
  * - 93 Professional-exclusive items ("pro"): Analytical Ability (81), Numerical Ability (10), General Information (2)
  * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
- * Total: 266 questions (238 eligible for Professional, 173 eligible for Sub-Professional).
+ * Total: 286 questions (258 eligible for Professional, 193 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -3280,6 +3280,251 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     choices: ['220,000 kWh', '225,000 kWh', '230,000 kWh', '235,000 kWh'],
     explanation:
       'Step 1: Calculate current Air Conditioning usage: 0.48 × 250,000 = 120,000 kWh. Step 2: Find the 12.5% (1/8) reduction: 120,000 ÷ 8 = 15,000 kWh. Step 3: Subtract from the monthly total: 250,000 - 15,000 = 235,000 kWh.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-042',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Pumasok siya ______ maaga upang makapaghanda ______ ulat para sa pulong ng komite.',
+    choices: ['ng – nang', 'nang – ng', 'nang – nang', 'ng – ng'],
+    explanation:
+      'Hakbang 1: Ang unang patlang ay sumasagot sa tanong na "paano/kailan pumasok?" kaya pang-abay na "nang" ang tama ("nang maaga"). Hakbang 2: Ang ikalawang patlang ay pananda ng tuwirang layon na pangngalang "ulat" kaya "ng" ang tama ("ng ulat").',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-043',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Naglakad sila ______ mabilis ______ dumating ang malakas na buhos ng ulan.',
+    choices: ['ng – ng', 'ng – nang', 'nang – nang', 'nang – ng'],
+    explanation:
+      'Hakbang 1: Sa unang patlang, ang "mabilis" ay naglalarawan sa kilos na "naglakad" (pang-abay na pamaraan) kaya "nang". Hakbang 2: Sa ikalawang patlang, ang salita ay katumbas ng "noong" (kailan dumating) kaya "nang" din ang wasto.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-044',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Sumama sa outreach program ang bagong empleyado, at inaasahang dadalo ______ ang kaniyang superbisor.',
+    choices: ['rin', 'din', 'raw', 'daw'],
+    explanation:
+      'Hakbang 1: Ang diwa ng pangungusap ay "also/pati" (hindi sabi-sabi), kaya pumili lamang sa "din" o "rin". Hakbang 2: Ang sinusundang salitang "dadalo" ay nagtatapos sa patinig na "o", kaya "rin" ang wastong anyo.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-045',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Ayon sa anunsiyo, ipagpapaliban ______ ang pagsusulit sa susunod na Linggo dahil sa bagyo.',
+    choices: ['rin', 'raw', 'din', 'daw'],
+    explanation:
+      'Hakbang 1: Ang pahayag ay impormasyong narinig o galing sa iba ("Ayon sa anunsiyo"), kaya "daw" o "raw" ang angkop. Hakbang 2: Ang sinusundang salitang "ipagpapaliban" ay nagtatapos sa katinig na "n", kaya "daw" ang tama.',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-046',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Maaari mo nang ilagay ang mga dokumento ______ sa ibabaw ng mesa ng kalihim.',
+    choices: ['dito', 'rito', 'roon', 'doon'],
+    explanation:
+      'Hakbang 1: Ang lugar na tinutukoy ay malapit sa nagsasalita (katumbas ng "here"), kaya "dito" o "rito". Hakbang 2: Dahil ang sinusundang salitang "dokumento" ay nagtatapos sa patinig na "o", ang pamantayang gamit ay "rito".',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-047',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: ______ ba tayong sapat na badyet para sa seminar? Oo, ______ pang natitirang pondo mula sa unang kwarter.',
+    choices: ['Mayroon – mayroon', 'May – may', 'May – mayroon', 'Mayroon – may'],
+    explanation:
+      'Hakbang 1: Kapag ang patlang ay sinusundan ng katagang gaya ng "ba" o "pa" (pang), "mayroon" ang dapat gamitin. Hakbang 2: Parehong sinusundan ng kataga ("ba" at "pang") ang dalawang patlang kaya "Mayroon – mayroon".',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-048',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: ______ bagong tuntunin ang opisina, kaya ______ ako dapat gawing pagbabago sa ulat.',
+    choices: ['Mayroon – may', 'Mayroon – mayroon', 'May – mayroon', 'May – may'],
+    explanation:
+      'Hakbang 1: Ang unang patlang ay sinusundan ng pariralang pangngalan ("bagong tuntunin"), kaya "May". Hakbang 2: Ang ikalawang patlang ay sinusundan ng panghalip panao ("ako"), kaya "mayroon".',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-049',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Tatanungin ko muna ang aking tagapayo ______ maaari ______ isumite ang papel nang maaga.',
+    choices: ['kong – kung', 'kong – kong', 'kung – kung', 'kung – kong'],
+    explanation:
+      'Hakbang 1: Ang unang patlang ay pangatnig na panubali (katumbas ng "if" / "whether"), kaya "kung". Hakbang 2: Ang ikalawang patlang ay panghalip na "ko" na may pang-angkop na "-ng", kaya "kong".',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-050',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Isara mo nang marahan ang ______ dahil nakaharang sa ______ ang malaking kahon ng papel.',
+    choices: ['pintuan – pinto', 'pinto – pintuan', 'pinto – pinto', 'pintuan – pintuan'],
+    explanation:
+      'Hakbang 1: Ang mismong bahaging isinasara o binubuksan ay ang "pinto". Hakbang 2: Ang espasyo o lagusang kinakabitan ng pinto na nahaharangan ng kahon ay ang "pintuan".',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-051',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Huwag kang magmadali sa pag-akyat sa ______ dahil may mga lumang baitang sa ______ ng gusali.',
+    choices: ['hagdan – hagdanan', 'hagdanan – hagdan', 'hagdan – hagdan', 'hagdanan – hagdanan'],
+    explanation:
+      'Hakbang 1: Ang mismong mga baitang na inaakyatan ay tinatawag na "hagdan". Hakbang 2: Ang bahagi ng gusali na kinalalagyan ng mga baitang ay ang "hagdanan".',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-052',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: ______ mo ng malinis na basahan ang natapong kape, saka mo ______ ng waks ang mesa.',
+    choices: ['Pahiran – pahirin', 'Pahirin – pahirin', 'Pahirin – pahiran', 'Pahiran – pahiran'],
+    explanation:
+      'Hakbang 1: Upang alisin o punasin ang natapong kape, gamitin ang "pahirin". Hakbang 2: Upang lagyan ng waks ang ibabaw ng mesa, gamitin ang "pahiran".',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-053',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Pakisuyong ______ mo ang bakuran at ______ ang mga tuyong dahon bago dumating ang mga bisita.',
+    choices: ['walisin – walisan', 'walisin – walisin', 'walisan – walisan', 'walisan – walisin'],
+    explanation:
+      'Hakbang 1: Ang "walisan" ay tumutukoy sa lugar na lilinisin ("ang bakuran"). Hakbang 2: Ang "walisin" ay tumutukoy sa mismong dumi o bagay na aalisin ("ang mga tuyong dahon").',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-054',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Nais naming ______ ang bagong sistema ng pag-file upang malaman kung mas mabilis ito kaysa luma.',
+    choices: ['subukan', 'subukin', 'subukanan', 'subok'],
+    explanation:
+      'Hakbang 1: Pag-ibahin ang kahulugan: "subukin" = suriin ang husay o bisa ng isang bagay; "subukan" = manmanan nang palihim. Hakbang 2: Dahil sinusuri ang bilis ng sistema ng pag-file, "subukin" ang tama.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-055',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Bago ka umalis ng tanggapan, ______ mo ng maikling paalala ang kapalit mo para sa susunod na turno.',
+    choices: ['iwanan', 'iwan', 'iniwan', 'iwanang'],
+    explanation:
+      'Hakbang 1: Ang "iwan" ay umalis nang hindi kasama ang isang tao o bagay. Hakbang 2: Ang "iwanan" ay magbigay o maglagay ng bagay ("maikling paalala") para sa isang tao ("ang kapalit mo"), kaya "iwanan" ang wasto.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-056',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Ayon sa siruhano, kailangang ______ agad ang apendiks ng pasyente upang hindi ito pumutok.',
+    choices: ['operahan', 'inoperahan', 'operahin', 'maoperahan'],
+    explanation:
+      'Hakbang 1: Ang "operahin" ay ginagamit kapag ang tuon ay tiyak na bahagi ng katawan o sakit ("ang apendiks"). Hakbang 2: Ang "operahan" ay ginagamit kapag ang tuon ay ang mismong tao o pasyente.',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-057',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: ______ mo ang payo ng iyong guro at ______ mo ang kaniyang dinaanan papunta sa silid-aklatan.',
+    choices: ['Sundan – sundin', 'Sundan – sundan', 'Sundin – sundin', 'Sundin – sundan'],
+    explanation:
+      'Hakbang 1: Sa pagtalima sa payo o tuntunin, gamitin ang "sundin" ("Sundin mo ang payo"). Hakbang 2: Sa pagsunod sa bakas o direksiyon ng dinaanan, gamitin ang "sundan" ("sundan mo ang kaniyang dinaanan").',
+    correctIndex: 3,
+  },
+  {
+    id: 'ver-058',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Dumating nang maaga ______ Bea at Carlo dala ang mga kopya ng kontrata na inihanda ______ Atty. Santos at Bb. Reyes.',
+    choices: ['sina – nila', 'sina – nina', 'sila – nila', 'sila – nina'],
+    explanation:
+      'Hakbang 1: Ang "sila" at "nila" ay mga panghalip panao na hindi dapat sinusundan ng tiyak na pangalan ng tao. Hakbang 2: Dahil parehong tiyak na pangalan ang sumusunod ("Bea at Carlo"; "Atty. Santos at Bb. Reyes"), "sina – nina" ang tama.',
+    correctIndex: 1,
+  },
+  {
+    id: 'ver-059',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Wala siyang ibang hangad ______ ang matulungan ang kaniyang mga magulang na makabangon sa kahirapan.',
+    choices: ['kundi', 'kung di', 'kungdi', 'kundiyan'],
+    explanation:
+      'Hakbang 1: Ang "kundi" ay iisang salitang pangatnig na nangangahulugang "maliban sa" o "kundi lamang". Hakbang 2: Ang "kung di" ay pinaikling "kung hindi" (if not), na hindi akma sa diwa ng pangungusap.',
+    correctIndex: 0,
+  },
+  {
+    id: 'ver-060',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: ______ mo ang alikabok sa estante at saka mo ______ ang salamin ng bintana.',
+    choices: ['Punasan – punasin', 'Punasin – punasin', 'Punasin – punasan', 'Punasan – punasan'],
+    explanation:
+      'Hakbang 1: Gamitin ang "punasin" kapag ang tinutukoy ay ang dumi o bagay na aalisin ("ang alikabok"). Hakbang 2: Gamitin ang "punasan" kapag ang tinutukoy ay ang ibabaw o bagay na lilinisin ("ang salamin ng bintana").',
+    correctIndex: 2,
+  },
+  {
+    id: 'ver-061',
+    level: 'both',
+    subject: 'Verbal Ability',
+    topic: 'Filipino',
+    question:
+      'Wastong gamit ng salita: Bilang bagong empleyadong ______, ayaw niyang ______ ang pagkakataong makapaglingkod sa bayan.',
+    choices: [
+      'tiga-Davao – bitawan',
+      'taga-Davao – bitawan',
+      'tiga-Davao – bitiwan',
+      'taga-Davao – bitiwan',
+    ],
+    explanation:
+      'Hakbang 1: Ang pamantayang unlapi para sa pinagmulang lugar ay "taga-" (hindi "tiga-"), kaya "taga-Davao". Hakbang 2: Ang "bitiwan" (mula sa "bitiw") ay nangangahulugang pakawalan o isuko (tulad ng pagkakataon); ang "bitawan" ay pook ng sabong.',
     correctIndex: 3,
   },
 ];

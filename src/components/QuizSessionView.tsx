@@ -18,6 +18,7 @@ import {
 import {ActiveSession} from '../types';
 import {choiceLetter, formatClock} from '../utils/scoring';
 import {QuestionText} from './QuestionText';
+import {QuestionNavigator} from './QuestionNavigator';
 
 interface QuizSessionViewProps {
   session: ActiveSession;
@@ -520,131 +521,16 @@ export function QuizSessionView({
         </section>
 
         {/* Right Navigator Rail (~33%) */}
-        <aside className="rounded-lg border border-line bg-surface p-5 sm:p-6 lg:col-span-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-navy">Question Navigator</h2>
-            <span className="font-mono text-xs tabular-nums text-ink-muted">
-              {answeredCount}/{session.questions.length} done
-            </span>
-          </div>
-
-          {/* Slim Progress Track */}
-          <div
-            aria-label="Session progress"
-            className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
-          >
-            <div
-              className="h-full rounded-full bg-action transition-transform duration-200 origin-left"
-              style={{transform: `scaleX(${progressRatio / 100})`}}
-            />
-          </div>
-
-          {/* Index Grid */}
-          <div className="mt-5 grid grid-cols-5 gap-2">
-            {session.questions.map((q, idx) => {
-              const current = idx === session.currentIndex;
-              const qAnswer = session.answers[q.id];
-              const qAnswered = typeof qAnswer === 'number';
-              const qFlagged = session.flaggedIds.includes(q.id);
-              const qCorrect = isPractice && qAnswered && qAnswer === q.correctIndex;
-              const qIncorrect = isPractice && qAnswered && qAnswer !== q.correctIndex;
-
-              let tileClass = 'border-line bg-canvas text-ink-muted hover:border-line-strong';
-              let statusText = 'unanswered';
-
-              if (qCorrect) {
-                tileClass = 'border-pass-line bg-pass-soft text-pass';
-                statusText = 'correct';
-              } else if (qIncorrect) {
-                tileClass = 'border-fail-line bg-fail-soft text-fail';
-                statusText = 'incorrect';
-              } else if (qAnswered) {
-                tileClass = 'border-navy/30 bg-navy-soft text-navy';
-                statusText = 'answered';
-              }
-
-              if (current) {
-                tileClass += ' ring-2 ring-navy ring-offset-1';
-              }
-
-              return (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => onJumpToIndex(idx)}
-                  aria-current={current ? 'step' : undefined}
-                  aria-label={`Question ${idx + 1}, ${statusText}${qFlagged ? ', flagged' : ''}`}
-                  className={`relative flex h-11 items-center justify-center rounded-md border font-mono text-sm font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${tileClass}`}
-                >
-                  {idx + 1}
-                  {!isPractice && qFlagged && (
-                    <Flag
-                      aria-hidden="true"
-                      className="absolute top-1 right-1 h-2.5 w-2.5 fill-gold text-gold"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Explicit Legend */}
-          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-line pt-4 text-xs text-ink-muted">
-            {isPractice ? (
-              <>
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-sm border border-pass-line bg-pass-soft" />
-                  <span>Correct</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-sm border border-fail-line bg-fail-soft" />
-                  <span>Incorrect</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-sm border border-navy/30 bg-navy-soft" />
-                  <span>Answered</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Flag className="h-3 w-3 fill-gold text-gold" aria-hidden="true" />
-                  <span>Flagged</span>
-                </div>
-              </>
-            )}
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-3 w-3 rounded-sm border border-line bg-canvas" />
-              <span>Unanswered</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-3 w-3 rounded-sm border border-navy ring-1 ring-navy" />
-              <span>Current</span>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-4">
-            <button
-              type="button"
-              onClick={handleRequestSubmit}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              {isPractice ? 'Finish & View Score' : 'Submit Exam'}
-            </button>
-
-            {isPractice && (
-              <button
-                type="button"
-                onClick={onResetSession}
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-line px-4 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset practice answers
-              </button>
-            )}
-          </div>
-        </aside>
+        <QuestionNavigator
+          session={session}
+          answeredCount={answeredCount}
+          unansweredCount={unansweredCount}
+          flaggedCount={flaggedCount}
+          progressRatio={progressRatio}
+          onJumpToIndex={onJumpToIndex}
+          onRequestSubmit={handleRequestSubmit}
+          onResetSession={onResetSession}
+        />
       </div>
     </div>
   );
