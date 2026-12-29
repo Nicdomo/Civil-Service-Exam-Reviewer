@@ -626,10 +626,10 @@ export default function App() {
               browser
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-medium text-ink-muted">Theme</span>
             <ThemeSwitcher theme={theme} onChange={handleThemeChange} variant="segmented" />
-          </div>
+          </div> */}
         </div>
       </footer>
 

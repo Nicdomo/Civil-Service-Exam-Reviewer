@@ -157,9 +157,6 @@ export function OverviewView({
             <div className="mt-8">
               <div className="flex w-full items-center justify-between lg:max-w-md">
                 <span className="text-xs font-semibold text-navy">Select Exam Level</span>
-                <span className="font-mono text-xs tabular-nums text-ink-muted">
-                  {eligibleQuestions.length} items ready
-                </span>
               </div>
 
               <div
@@ -188,9 +185,6 @@ export function OverviewView({
                 })}
               </div>
 
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
-                {LEVEL_DESCRIPTIONS[level]}
-              </p>
             </div>
           </div>
 
@@ -448,7 +442,7 @@ export function OverviewView({
                 className="mt-1.5 inline-flex items-center gap-1 self-start text-xs font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
               >
                 Set exam date
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                {/* <ArrowRight className="h-3 w-3" aria-hidden="true" /> */}
               </button>
             </>
           )}
@@ -457,7 +451,7 @@ export function OverviewView({
 
       {/* Secondary Quick Stats Line */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 text-xs text-ink-muted">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
+        {/* <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
           <span>
             Bank: <strong className="text-navy">{eligibleQuestions.length}</strong> / {SAMPLE_QUESTIONS.length}
           </span>
@@ -470,9 +464,9 @@ export function OverviewView({
           <span>
             Badges: <strong className="text-navy">{unlockedBadgeCount}/12</strong>
           </span>
-        </div>
+        </div> */}
 
-        <div className="flex items-center gap-4">
+        {/* <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onOpenProgress}
@@ -489,7 +483,7 @@ export function OverviewView({
               History ({attempts.length})
             </button>
           )}
-        </div>
+        </div> */}
       </div>
 
       {/* Mistake Review Queue Banner */}
@@ -523,7 +517,7 @@ export function OverviewView({
             className="inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:self-auto sm:py-2 sm:text-xs"
           >
             Review Mistakes
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            {/* <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> */}
           </button>
         </section>
       )}
@@ -535,19 +529,18 @@ export function OverviewView({
             <p className="text-xs font-semibold text-gold">01. Self-Paced Review</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Practice Mode</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Drill all {eligibleQuestions.length} items or one topic with instant explanations,
-              combos, and live XP.
+              Answer the questions at your own pace with instant explanations.
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-            <span className="text-xs text-ink-muted">Untimed · Live XP &amp; combos</span>
+            {/* <span className="text-xs text-ink-muted">Untimed · Live XP &amp; combos</span> */}
             <button
               type="button"
               onClick={() => onStartPractice(null)}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-navy transition-colors hover:text-gold whitespace-nowrap"
             >
               Begin practice
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {/* <ArrowRight className="h-4 w-4" aria-hidden="true" /> */}
             </button>
           </div>
         </div>
@@ -557,19 +550,18 @@ export function OverviewView({
             <p className="text-xs font-semibold text-gold">02. Exam Simulation</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Timed Mock Exam</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Answer under a real timer with no hints, then unlock a full 80.00% breakdown and XP
-              rewards on submit.
+              Answer the exam under a configurable time limit. Explanations are revealed after submission.
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-            <span className="text-xs text-ink-muted">Custom timer · Big bonus on 80%+</span>
+            {/* <span className="text-xs text-ink-muted">Custom timer · Big bonus on 80%+</span> */}
             <button
               type="button"
               onClick={onOpenMockSetup}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-navy transition-colors hover:text-gold whitespace-nowrap"
             >
-              Set duration
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Begin mock exam
+              {/* <ArrowRight className="h-4 w-4" aria-hidden="true" /> */}
             </button>
           </div>
         </div>
@@ -582,13 +574,13 @@ export function OverviewView({
             <h2 className="font-display text-2xl font-semibold text-navy">
               Subject Coverage — {LEVEL_LABELS[level]}
             </h2>
-            <p className="mt-1 text-sm text-ink-muted">
+            {/* <p className="mt-1 text-sm text-ink-muted">
               Includes {officialSpec.exclusiveSubject}. Reach 80.00%+ on a topic to master it.
-            </p>
+            </p> */}
           </div>
-          <p className="font-mono text-xs tabular-nums text-ink-muted">
+          {/* <p className="font-mono text-xs tabular-nums text-ink-muted">
             {subjects.length} subjects · {eligibleQuestions.length} items
-          </p>
+          </p> */}
         </div>
 
         <div className="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
@@ -648,7 +640,7 @@ export function OverviewView({
                       className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-md border border-line px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap sm:self-auto"
                     >
                       Practice subject
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {/* <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> */}
                     </button>
                   </div>
 
@@ -675,10 +667,10 @@ export function OverviewView({
                             <span className="text-xs font-semibold leading-snug text-navy">
                               {topic}
                             </span>
-                            <ArrowRight
+                            {/* <ArrowRight
                               className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy"
                               aria-hidden="true"
-                            />
+                            /> */}
                           </div>
 
                           <div>

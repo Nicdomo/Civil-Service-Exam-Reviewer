@@ -137,7 +137,7 @@ export function MockSetupView({
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <label htmlFor="mock-duration-input" className="text-sm font-semibold text-navy">
-              Timer Duration (minutes)
+              Timer Duration
             </label>
             <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-ink-muted">
               <Clock className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
@@ -175,9 +175,11 @@ export function MockSetupView({
           </div>
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label htmlFor="mock-duration-input" className="text-xs font-medium text-ink-muted">
-              Or enter custom duration:
-            </label>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <label htmlFor="mock-duration-input" className="text-sm font-semibold text-navy">
+                Custom Duration (minutes)
+              </label>
+            </div>
             <div className="flex items-center gap-2">
               <input
                 id="mock-duration-input"
@@ -191,7 +193,6 @@ export function MockSetupView({
                 aria-invalid={error !== null}
                 className="w-24 rounded-md border border-line-strong bg-surface px-3 py-2 font-mono text-sm tabular-nums text-navy focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-navy/20"
               />
-              <span className="text-xs text-ink-muted">minutes (1–180)</span>
             </div>
           </div>
 

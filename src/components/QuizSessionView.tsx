@@ -610,7 +610,7 @@ export function QuizSessionView({
                   className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
                 >
                   Next question
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {/* <ArrowRight className="h-4 w-4" aria-hidden="true" /> */}
                 </button>
               ) : (
                 <button

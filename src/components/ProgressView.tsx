@@ -356,7 +356,7 @@ export function ProgressView({
           className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] sm:w-auto sm:py-2"
         >
           Keep Studying
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {/* <ArrowRight className="h-4 w-4" aria-hidden="true" /> */}
         </button>
       </div>
 
@@ -464,7 +464,7 @@ export function ProgressView({
                     className="mt-3 inline-flex items-center gap-1 self-start text-[11px] font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
                   >
                     {pillar.actionLabel}
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    {/* <ArrowRight className="h-3 w-3" aria-hidden="true" /> */}
                   </button>
                 )}
               </div>
@@ -586,7 +586,7 @@ export function ProgressView({
                       className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:py-1.5"
                     >
                       Practice subject
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {/* <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> */}
                     </button>
                   </div>
                 </div>
@@ -665,7 +665,7 @@ export function ProgressView({
                                 className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[34px] sm:flex-initial"
                               >
                                 Practice
-                                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                                {/* <ArrowRight className="h-3 w-3" aria-hidden="true" /> */}
                               </button>
                             </div>
                           </div>
@@ -923,7 +923,7 @@ export function ProgressView({
               className="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:py-2 sm:text-xs"
             >
               Drill All Mistakes
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {/* <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> */}
             </button>
           )}
         </div>
@@ -954,10 +954,10 @@ export function ProgressView({
                   <span className="font-mono text-xs font-bold tabular-nums text-warn">
                     {group.count}
                   </span>
-                  <ArrowRight
+                  {/* <ArrowRight
                     className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
                     aria-hidden="true"
-                  />
+                  /> */}
                 </div>
               </button>
             ))}
