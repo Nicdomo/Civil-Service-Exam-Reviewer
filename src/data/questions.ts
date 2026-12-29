@@ -3535,9 +3535,8 @@ export const LEVEL_LABELS: Record<ExamLevel, string> = {
 };
 
 export const LEVEL_DESCRIPTIONS: Record<ExamLevel, string> = {
-  pro: 'Covers second-level and first-level eligibility, including Analytical Ability alongside Verbal, Numerical, and General Information.',
-  subpro:
-    'Covers first-level clerical and trades eligibility, including Clerical Ability alongside Verbal, Numerical, and General Information.',
+  pro: 'First- & second-level eligibility, including Analytical Ability.',
+  subpro: 'First-level clerical eligibility, including Clerical Ability.',
 };
 
 export const OFFICIAL_LEVEL_SPECS: Record<
@@ -3567,11 +3566,13 @@ export const SUBJECT_ORDER = [
 export function getQuestionsForLevel(
   level: ExamLevel,
   subjectFilter: string | null = null,
+  topicFilter: string | null = null,
 ): ReviewerQuestion[] {
   return SAMPLE_QUESTIONS.filter((question) => {
     const matchesLevel = question.level === 'both' || question.level === level;
     const matchesSubject = subjectFilter === null || question.subject === subjectFilter;
-    return matchesLevel && matchesSubject;
+    const matchesTopic = topicFilter === null || question.topic === topicFilter;
+    return matchesLevel && matchesSubject && matchesTopic;
   });
 }
 
@@ -3587,6 +3588,19 @@ export function getSubjectsForLevel(level: ExamLevel): {subject: string; count: 
       return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
     })
     .map(([subject, count]) => ({subject, count}));
+}
+
+export function getTopicsForSubject(
+  level: ExamLevel,
+  subject: string,
+): {topic: string; count: number}[] {
+  const counts = new Map<string, number>();
+  for (const question of getQuestionsForLevel(level, subject)) {
+    counts.set(question.topic, (counts.get(question.topic) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([topic, count]) => ({topic, count}));
 }
 
 export function formatLevelTag(level: ReviewerQuestion['level']): string {

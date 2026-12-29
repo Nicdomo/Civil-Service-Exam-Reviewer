@@ -3,6 +3,7 @@ import {ArrowRight, BookOpen, CheckCircle2, Clock, Scale} from 'lucide-react';
 import {
   getQuestionsForLevel,
   getSubjectsForLevel,
+  getTopicsForSubject,
   LEVEL_DESCRIPTIONS,
   LEVEL_LABELS,
   OFFICIAL_LEVEL_SPECS,
@@ -17,7 +18,7 @@ interface OverviewViewProps {
   level: ExamLevel;
   attempts: ExamAttempt[];
   onLevelChange: (level: ExamLevel) => void;
-  onStartPractice: (subjectFilter?: string | null) => void;
+  onStartPractice: (subjectFilter?: string | null, topicFilter?: string | null) => void;
   onOpenMockSetup: () => void;
   onOpenHistory: () => void;
 }
@@ -61,9 +62,8 @@ export function OverviewView({
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted">
-              Switch between Professional and Sub-Professional tracks, drill questions with
-              instant explanations, or simulate exam pressure with a customizable countdown timer
-              graded against the strict 80.00% passing mark.
+              Practice with instant explanations or take a timed mock exam graded at the strict
+              80.00% passing mark.
             </p>
 
             {/* Level Selector */}
@@ -224,9 +224,8 @@ export function OverviewView({
             <p className="text-xs font-semibold text-gold">01. Self-Paced Review</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Practice Mode</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Work through all {eligibleQuestions.length} {LEVEL_LABELS[level]} questions or isolate
-              a single subject. Selecting an answer immediately shows whether you are right alongside
-              the full explanation.
+              Drill all {eligibleQuestions.length} items or focus on one subject or topic with
+              instant explanations.
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
@@ -247,9 +246,8 @@ export function OverviewView({
             <p className="text-xs font-semibold text-gold">02. Exam Simulation</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Timed Mock Exam</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Choose your preferred time limit before starting. Answers remain editable without
-              feedback until you submit or time expires, followed by a subject-by-subject 80.00%
-              pass breakdown.
+              Set your timer, answer without hints, and get a subject-by-subject 80.00% breakdown
+              on submit.
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
@@ -274,8 +272,7 @@ export function OverviewView({
               Subject Coverage — {LEVEL_LABELS[level]}
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Includes {officialSpec.exclusiveSubject} exclusively for the {LEVEL_LABELS[level]}{' '}
-              track. Click any subject to start focused practice.
+              Includes {officialSpec.exclusiveSubject}. Pick a subject or topic to practice.
             </p>
           </div>
           <p className="text-xs font-mono tabular-nums text-ink-muted">
@@ -287,6 +284,7 @@ export function OverviewView({
           <div className="divide-y divide-line">
             {subjects.map(({subject, count}) => {
               const isExclusive = subject === officialSpec.exclusiveSubject;
+              const topics = getTopicsForSubject(level, subject);
               const subjectResponses = levelAttempts.flatMap((a) =>
                 a.responses.filter((r) => r.subject === subject),
               );
@@ -299,40 +297,87 @@ export function OverviewView({
               return (
                 <div
                   key={subject}
-                  className="flex flex-col justify-between gap-4 px-5 py-4 transition-colors hover:bg-canvas sm:flex-row sm:items-center sm:px-6"
+                  className="px-5 py-5 transition-colors hover:bg-canvas/50 sm:px-6"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-sm font-semibold text-navy">{subject}</span>
-                      <span className="text-xs text-ink-muted">
-                        <span aria-hidden="true">· </span>
-                        {isExclusive ? `${LEVEL_LABELS[level]} only` : 'Core subject'}
-                      </span>
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-sm font-semibold text-navy">{subject}</span>
+                        <span className="text-xs text-ink-muted">
+                          <span aria-hidden="true">· </span>
+                          {isExclusive ? `${LEVEL_LABELS[level]} only` : 'Core subject'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs font-mono tabular-nums text-ink-muted">
+                        {count} {count === 1 ? 'sample question' : 'sample questions'}
+                        <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
+                          ·
+                        </span>
+                        {topics.length} {topics.length === 1 ? 'topic' : 'topics'}
+                        {latestPct !== null && (
+                          <>
+                            <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className={latestPct >= 80 ? 'text-pass' : 'text-fail'}>
+                              {formatPercent(latestPct)} cumulative accuracy ({subjectCorrect}/
+                              {subjectResponses.length})
+                            </span>
+                          </>
+                        )}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs font-mono tabular-nums text-ink-muted">
-                      {count} {count === 1 ? 'sample question' : 'sample questions'}
-                      {latestPct !== null && (
-                        <>
-                          <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-                            ·
-                          </span>
-                          <span className={latestPct >= 80 ? 'text-pass' : 'text-fail'}>
-                            {formatPercent(latestPct)} cumulative accuracy ({subjectCorrect}/
-                            {subjectResponses.length})
-                          </span>
-                        </>
-                      )}
-                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => onStartPractice(subject, null)}
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-md border border-line px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap sm:self-auto"
+                    >
+                      Practice subject
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onStartPractice(subject)}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-md border border-line px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap sm:self-auto"
-                  >
-                    Practice subject
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  {/* Topic Drill List */}
+                  <div className="mt-4 border-t border-line/70 pt-3.5">
+                    <div className="flex flex-wrap gap-2">
+                      {topics.map(({topic, count: topicCount}) => {
+                        const topicResponses = subjectResponses.filter((r) => r.topic === topic);
+                        const topicCorrect = topicResponses.filter((r) => r.isCorrect).length;
+                        const topicPct =
+                          topicResponses.length > 0
+                            ? (topicCorrect / topicResponses.length) * 100
+                            : null;
+
+                        return (
+                          <button
+                            key={`${subject}-${topic}`}
+                            type="button"
+                            onClick={() => onStartPractice(subject, topic)}
+                            className="group inline-flex min-h-[36px] items-center gap-2 rounded-md border border-line bg-canvas px-3 py-1.5 text-left text-xs transition-colors hover:border-navy hover:bg-navy-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                          >
+                            <span className="font-medium text-navy">{topic}</span>
+                            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                              {topicCount}
+                            </span>
+                            {topicPct !== null && (
+                              <span
+                                className={`font-mono text-[11px] font-medium tabular-nums ${
+                                  topicPct >= 80 ? 'text-pass' : 'text-fail'
+                                }`}
+                              >
+                                · {Math.round(topicPct)}%
+                              </span>
+                            )}
+                            <ArrowRight
+                              className="h-3 w-3 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -341,10 +386,7 @@ export function OverviewView({
 
         <p className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-          <span>
-            Official CSC rule: the 80.00% passing grade applies strictly without rounding (e.g.,
-            79.99% does not pass).
-          </span>
+          <span>CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails).</span>
         </p>
       </section>
     </div>

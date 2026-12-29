@@ -45,6 +45,7 @@ export interface ExamAttempt {
   mode: ExamMode;
   level: ExamLevel;
   subjectFilter: string | null;
+  topicFilter?: string | null;
   totalQuestions: number;
   correctCount: number;
   answeredCount: number;
@@ -67,6 +68,7 @@ export interface ActiveSession {
   mode: ExamMode;
   level: ExamLevel;
   subjectFilter: string | null;
+  topicFilter?: string | null;
   questions: ReviewerQuestion[];
   answers: Record<string, number>;
   flaggedIds: string[];

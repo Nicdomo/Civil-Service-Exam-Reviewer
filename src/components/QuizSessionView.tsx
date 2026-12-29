@@ -13,6 +13,7 @@ import {
 import {
   formatLevelTag,
   getSubjectsForLevel,
+  getTopicsForSubject,
   LEVEL_LABELS,
 } from '../data/questions';
 import {ActiveSession} from '../types';
@@ -27,6 +28,7 @@ interface QuizSessionViewProps {
   onToggleFlag: (questionId: string) => void;
   onJumpToIndex: (index: number) => void;
   onChangePracticeSubject: (subject: string | null) => void;
+  onChangePracticeTopic: (topic: string | null) => void;
   onResetSession: () => void;
   onSubmitSession: () => void;
   onExitSession: () => void;
@@ -39,6 +41,7 @@ export function QuizSessionView({
   onToggleFlag,
   onJumpToIndex,
   onChangePracticeSubject,
+  onChangePracticeTopic,
   onResetSession,
   onSubmitSession,
   onExitSession,
@@ -49,6 +52,9 @@ export function QuizSessionView({
   const isPractice = session.mode === 'practice';
   const currentQuestion = session.questions[session.currentIndex];
   const subjects = getSubjectsForLevel(session.level);
+  const activeTopics = session.subjectFilter
+    ? getTopicsForSubject(session.level, session.subjectFilter)
+    : [];
 
   const answeredCount = session.questions.filter(
     (q) => typeof session.answers[q.id] === 'number',
@@ -176,6 +182,14 @@ export function QuizSessionView({
                 <span className="font-normal text-ink-muted">{session.subjectFilter}</span>
               </>
             )}
+            {isPractice && session.topicFilter && (
+              <>
+                <span className="mx-2 font-normal text-line-strong" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-normal text-ink-muted">{session.topicFilter}</span>
+              </>
+            )}
           </p>
           <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
             Question {session.currentIndex + 1} of {session.questions.length}
@@ -252,37 +266,76 @@ export function QuizSessionView({
         </div>
       )}
 
-      {/* Practice Subject Filter Bar */}
+      {/* Practice Subject & Topic Filter Bar */}
       {isPractice && (
-        <div className="mt-6 flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onChangePracticeSubject(null)}
-            className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              session.subjectFilter === null
-                ? 'border-action bg-action text-action-fg'
-                : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
-            }`}
-          >
-            All Subjects
-          </button>
-          {subjects.map(({subject}) => {
-            const active = session.subjectFilter === subject;
-            return (
+        <div className="mt-6 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onChangePracticeSubject(null)}
+              className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                session.subjectFilter === null
+                  ? 'border-action bg-action text-action-fg'
+                  : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
+              }`}
+            >
+              All Subjects
+            </button>
+            {subjects.map(({subject}) => {
+              const active = session.subjectFilter === subject;
+              return (
+                <button
+                  key={subject}
+                  type="button"
+                  onClick={() => onChangePracticeSubject(subject)}
+                  className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'border-action bg-action text-action-fg'
+                      : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
+                  }`}
+                >
+                  {subject}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeTopics.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5">
+              <span className="mr-1 text-xs font-medium text-ink-muted">Topics:</span>
               <button
-                key={subject}
                 type="button"
-                onClick={() => onChangePracticeSubject(subject)}
-                className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'border-action bg-action text-action-fg'
-                    : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
+                onClick={() => onChangePracticeTopic(null)}
+                className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  !session.topicFilter
+                    ? 'border-navy/50 bg-navy-soft text-navy'
+                    : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-navy'
                 }`}
               >
-                {subject}
+                All topics
               </button>
-            );
-          })}
+              {activeTopics.map(({topic, count}) => {
+                const active = session.topicFilter === topic;
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    onClick={() => onChangePracticeTopic(topic)}
+                    className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      active
+                        ? 'border-navy/50 bg-navy-soft text-navy'
+                        : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-navy'
+                    }`}
+                  >
+                    {topic}
+                    <span className="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

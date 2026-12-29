@@ -229,6 +229,12 @@ export function HistoryView({
                             {attempt.subjectFilter}
                           </span>
                         )}
+                        {attempt.topicFilter && (
+                          <span className="text-ink-muted">
+                            <span aria-hidden="true">· </span>
+                            {attempt.topicFilter}
+                          </span>
+                        )}
                       </div>
 
                       <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">

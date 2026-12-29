@@ -77,6 +77,7 @@ export function buildExamAttempt(
     mode: session.mode,
     level: session.level,
     subjectFilter: session.subjectFilter,
+    topicFilter: session.topicFilter ?? null,
     totalQuestions,
     correctCount,
     answeredCount,

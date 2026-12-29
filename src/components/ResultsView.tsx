@@ -80,6 +80,14 @@ export function ResultsView({
                   <span>{attempt.subjectFilter}</span>
                 </>
               )}
+              {attempt.topicFilter && (
+                <>
+                  <span className="mx-2 text-line-strong" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{attempt.topicFilter}</span>
+                </>
+              )}
               <span className="mx-2 text-line-strong" aria-hidden="true">
                 ·
               </span>

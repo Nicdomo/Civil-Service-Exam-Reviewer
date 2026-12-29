@@ -126,17 +126,22 @@ export default function App() {
   }, [activeSession?.mode, activeSession?.startedAt, finalizeSession, view]);
 
   const startPracticeSession = useCallback(
-    (subjectFilter: string | null = null, overrideLevel?: ExamLevel) => {
+    (
+      subjectFilter: string | null = null,
+      overrideLevel?: ExamLevel,
+      topicFilter: string | null = null,
+    ) => {
       const targetLevel = overrideLevel ?? level;
       if (overrideLevel && overrideLevel !== level) {
         setLevel(overrideLevel);
         persistPrefs(overrideLevel, mockDurationMinutes, theme);
       }
-      const questions = getQuestionsForLevel(targetLevel, subjectFilter);
+      const questions = getQuestionsForLevel(targetLevel, subjectFilter, topicFilter);
       setActiveSession({
         mode: 'practice',
         level: targetLevel,
         subjectFilter,
+        topicFilter,
         questions,
         answers: {},
         flaggedIds: [],
@@ -161,6 +166,7 @@ export default function App() {
         mode: 'mock',
         level,
         subjectFilter: null,
+        topicFilter: null,
         questions,
         answers: {},
         flaggedIds: [],
@@ -240,10 +246,27 @@ export default function App() {
   const handleChangePracticeSubject = useCallback((subject: string | null) => {
     setActiveSession((prev) => {
       if (!prev || prev.mode !== 'practice') return prev;
-      const questions = getQuestionsForLevel(prev.level, subject);
+      const questions = getQuestionsForLevel(prev.level, subject, null);
       return {
         ...prev,
         subjectFilter: subject,
+        topicFilter: null,
+        questions,
+        answers: {},
+        flaggedIds: [],
+        currentIndex: 0,
+        startedAt: Date.now(),
+      };
+    });
+  }, []);
+
+  const handleChangePracticeTopic = useCallback((topic: string | null) => {
+    setActiveSession((prev) => {
+      if (!prev || prev.mode !== 'practice' || !prev.subjectFilter) return prev;
+      const questions = getQuestionsForLevel(prev.level, prev.subjectFilter, topic);
+      return {
+        ...prev,
+        topicFilter: topic,
         questions,
         answers: {},
         flaggedIds: [],
@@ -291,7 +314,11 @@ export default function App() {
       setView('mock-setup');
       window.scrollTo({top: 0, behavior: 'smooth'});
     } else {
-      startPracticeSession(inspectedAttempt.subjectFilter, inspectedAttempt.level);
+      startPracticeSession(
+        inspectedAttempt.subjectFilter,
+        inspectedAttempt.level,
+        inspectedAttempt.topicFilter ?? null,
+      );
     }
   }, [inspectedAttempt, startPracticeSession]);
 
@@ -311,7 +338,9 @@ export default function App() {
             level={level}
             attempts={attempts}
             onLevelChange={handleLevelChange}
-            onStartPractice={(subjectFilter) => startPracticeSession(subjectFilter ?? null)}
+            onStartPractice={(subjectFilter, topicFilter) =>
+              startPracticeSession(subjectFilter ?? null, undefined, topicFilter ?? null)
+            }
             onOpenMockSetup={() => handleNavigate('mock-setup')}
             onOpenHistory={() => handleNavigate('history')}
           />
@@ -335,6 +364,7 @@ export default function App() {
             onToggleFlag={handleToggleFlag}
             onJumpToIndex={handleJumpToIndex}
             onChangePracticeSubject={handleChangePracticeSubject}
+            onChangePracticeTopic={handleChangePracticeTopic}
             onResetSession={handleResetSession}
             onSubmitSession={handleSubmitSession}
             onExitSession={() => handleNavigate('overview')}
