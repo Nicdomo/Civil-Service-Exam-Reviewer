@@ -29,6 +29,7 @@ import {
   createInitialGamificationState,
 } from './utils/gamification';
 import {buildExamAttempt} from './utils/scoring';
+import {prepareSessionQuestions} from './utils/shuffle';
 import {
   loadAttempts,
   loadGamification,
@@ -202,7 +203,9 @@ export default function App() {
         setLevel(overrideLevel);
         persistPrefs(overrideLevel, mockDurationMinutes, theme);
       }
-      const questions = getQuestionsForLevel(targetLevel, subjectFilter, topicFilter);
+      const questions = prepareSessionQuestions(
+        getQuestionsForLevel(targetLevel, subjectFilter, topicFilter),
+      );
       resetSessionFeedback();
       setActiveSession({
         mode: 'practice',
@@ -255,7 +258,7 @@ export default function App() {
         subjectFilter,
         topicFilter,
         isMistakeReview: true,
-        questions,
+        questions: prepareSessionQuestions(questions),
         answers: {},
         flaggedIds: [],
         currentIndex: 0,
@@ -273,7 +276,7 @@ export default function App() {
     (durationMinutes: number) => {
       setMockDurationMinutes(durationMinutes);
       persistPrefs(level, durationMinutes, theme);
-      const questions = getQuestionsForLevel(level);
+      const questions = prepareSessionQuestions(getQuestionsForLevel(level));
       const durationSeconds = durationMinutes * 60;
       resetSessionFeedback();
       setActiveSession({
@@ -400,7 +403,7 @@ export default function App() {
       resetSessionFeedback();
       setActiveSession((prev) => {
         if (!prev || prev.mode !== 'practice') return prev;
-        const questions = getQuestionsForLevel(prev.level, subject, null);
+        const questions = prepareSessionQuestions(getQuestionsForLevel(prev.level, subject, null));
         return {
           ...prev,
           subjectFilter: subject,
@@ -422,7 +425,9 @@ export default function App() {
       resetSessionFeedback();
       setActiveSession((prev) => {
         if (!prev || prev.mode !== 'practice' || !prev.subjectFilter) return prev;
-        const questions = getQuestionsForLevel(prev.level, prev.subjectFilter, topic);
+        const questions = prepareSessionQuestions(
+          getQuestionsForLevel(prev.level, prev.subjectFilter, topic),
+        );
         return {
           ...prev,
           topicFilter: topic,
@@ -444,6 +449,7 @@ export default function App() {
       if (!prev) return prev;
       return {
         ...prev,
+        questions: prepareSessionQuestions(prev.questions),
         answers: {},
         flaggedIds: [],
         currentIndex: 0,
