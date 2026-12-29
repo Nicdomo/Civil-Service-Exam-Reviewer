@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   CalendarDays,
@@ -29,7 +30,7 @@ import {
   getTopicMastery,
   MASTERY_THRESHOLD,
 } from '../utils/gamification';
-import {formatPercent} from '../utils/scoring';
+import {getBlueprintTotal, getSubjectQuota} from '../utils/blueprint';
 
 const HERO_IMAGE_SRC = '/src/assets/images/hero_civic_study_desk_1798482032455.jpg';
 
@@ -585,21 +586,16 @@ export function OverviewView({
 
         <div className="mt-5 overflow-hidden rounded-lg border border-line bg-surface">
           <div className="divide-y divide-line">
-            {subjects.map(({subject, count}) => {
+            {subjects.map(({subject}) => {
               const isExclusive = subject === officialSpec.exclusiveSubject;
               const topics = getTopicsForSubject(level, subject);
-              const subjectResponses = levelAttempts.flatMap((a) =>
-                a.responses.filter((r) => r.subject === subject),
-              );
-              const subjectCorrect = subjectResponses.filter((r) => r.isCorrect).length;
-              const latestPct =
-                subjectResponses.length > 0
-                  ? (subjectCorrect / subjectResponses.length) * 100
-                  : null;
-
-              const masteredInSubject = topics.filter(
-                ({topic}) => getTopicMastery(gamification, level, subject, topic).status === 'mastered',
-              ).length;
+              const blueprintTotal = getBlueprintTotal(level);
+              const subjectQuota = getSubjectQuota(level, subject);
+              const weightPct = Math.round((subjectQuota / Math.max(1, blueprintTotal)) * 100);
+              const subjectReadiness = readiness.subjects.find((s) => s.subject === subject);
+              const isSubjectMastered = subjectReadiness?.status === 'ready';
+              const isSubjectNew = !subjectReadiness || subjectReadiness.status === 'new';
+              const isSubjectBelow80 = subjectReadiness?.status === 'needs-work';
 
               return (
                 <div
@@ -608,29 +604,33 @@ export function OverviewView({
                 >
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <span className="text-sm font-semibold text-navy">{subject}</span>
                         <span className="text-xs text-ink-muted">
                           <span aria-hidden="true">· </span>
                           {isExclusive ? `${LEVEL_LABELS[level]} only` : 'Core subject'}
                         </span>
+                        {!isSubjectNew && (
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-medium ${
+                              isSubjectMastered
+                                ? 'text-pass'
+                                : isSubjectBelow80
+                                  ? 'text-fail'
+                                  : 'text-gold'
+                            }`}
+                          >
+                            {isSubjectMastered ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            )}
+                            {isSubjectMastered ? 'Mastered' : 'Needs work'}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-                        {count} {count === 1 ? 'item' : 'items'}
-                        <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-                          ·
-                        </span>
-                        {masteredInSubject}/{topics.length} mastered
-                        {latestPct !== null && (
-                          <>
-                            <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className={latestPct >= MASTERY_THRESHOLD ? 'text-pass' : 'text-fail'}>
-                              {formatPercent(latestPct)} accuracy
-                            </span>
-                          </>
-                        )}
+                        {subjectQuota} of {blueprintTotal} items · {weightPct}%
                       </p>
                     </div>
 
@@ -644,80 +644,30 @@ export function OverviewView({
                     </button>
                   </div>
 
-                  {/* Topic Mastery Cards Grid */}
+                  {/* Topic Links Grid */}
                   <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-line/70 pt-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {topics.map(({topic, count: topicCount}) => {
+                    {topics.map(({topic}) => {
                       const mastery = getTopicMastery(gamification, level, subject, topic);
-                      const pct = mastery.accuracyPct ?? 0;
                       const isMastered = mastery.status === 'mastered';
-                      const isNew = mastery.status === 'new';
 
                       return (
                         <button
                           key={`${subject}-${topic}`}
                           type="button"
                           onClick={() => onStartPractice(subject, topic)}
-                          className={`group flex flex-col justify-between gap-2.5 rounded-md border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                          className={`group flex min-h-[44px] items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                             isMastered
                               ? 'border-pass-line/90 bg-pass-soft/35 hover:border-pass'
                               : 'border-line bg-canvas hover:border-navy hover:bg-navy-soft/40'
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="text-xs font-semibold leading-snug text-navy">
-                              {topic}
-                            </span>
-                            {/* <ArrowRight
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy"
-                              aria-hidden="true"
-                            /> */}
-                          </div>
-
-                          <div>
-                            <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span
-                                className={`font-medium ${
-                                  isMastered
-                                    ? 'text-pass'
-                                    : isNew
-                                      ? 'text-ink-muted'
-                                      : 'text-gold'
-                                }`}
-                              >
-                                {isMastered
-                                  ? 'Mastered'
-                                  : isNew
-                                    ? 'New'
-                                    : 'In progress'}
-                              </span>
-                              <span className="font-mono tabular-nums text-ink-muted">
-                                {isNew
-                                  ? `${topicCount} items`
-                                  : `${Math.round(pct)}% · ${mastery.attemptedItems}/${topicCount}`}
-                              </span>
-                            </div>
-
-                            <div className="relative mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
-                              <div
-                                className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${
-                                  isMastered
-                                    ? 'bg-pass'
-                                    : isNew
-                                      ? 'bg-transparent'
-                                      : pct >= MASTERY_THRESHOLD
-                                        ? 'bg-gold'
-                                        : 'bg-fail'
-                                }`}
-                                style={{transform: `scaleX(${isNew ? 0 : Math.min(1, Math.max(0.03, pct / 100))})`}}
-                              />
-                              <span
-                                aria-hidden="true"
-                                title="80% mastery threshold"
-                                className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold/80"
-                                style={{left: `${MASTERY_THRESHOLD}%`}}
-                              />
-                            </div>
-                          </div>
+                          <span className="text-xs font-semibold leading-snug text-navy">
+                            {topic}
+                          </span>
+                          {/* <ArrowRight
+                            className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy"
+                            aria-hidden="true"
+                          /> */}
                         </button>
                       );
                     })}
