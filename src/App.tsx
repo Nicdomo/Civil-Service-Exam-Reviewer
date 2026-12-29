@@ -553,6 +553,7 @@ export default function App() {
         {view === 'progress' && (
           <ProgressView
             level={level}
+            attempts={attempts}
             gamification={gamification}
             onUpdateDailyGoal={handleUpdateDailyGoal}
             onUpdateTargetExamDate={handleUpdateTargetExamDate}
@@ -562,6 +563,7 @@ export default function App() {
             onStartPractice={(subjectFilter, topicFilter) =>
               startPracticeSession(subjectFilter ?? null, undefined, topicFilter ?? null)
             }
+            onOpenMockSetup={() => handleNavigate('mock-setup')}
             onResetGamification={handleResetGamification}
           />
         )}

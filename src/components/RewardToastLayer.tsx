@@ -6,7 +6,6 @@ import {
   Shield,
   Sparkles,
   Target,
-  Trophy,
   X,
   Zap,
 } from 'lucide-react';
@@ -24,13 +23,6 @@ function getToastStyles(kind: RewardToastKind): {
   celebratory: boolean;
 } {
   switch (kind) {
-    case 'rank-up':
-      return {
-        shell: 'border-gold bg-surface text-navy shadow-lg',
-        iconWrap: 'bg-gold-soft text-gold',
-        xpText: 'text-gold',
-        celebratory: true,
-      };
     case 'badge':
       return {
         shell: 'border-gold bg-surface text-navy shadow-lg',
@@ -86,8 +78,6 @@ function getToastStyles(kind: RewardToastKind): {
 function ToastIcon({kind}: {kind: RewardToastKind}) {
   const cls = 'h-4 w-4';
   switch (kind) {
-    case 'rank-up':
-      return <Trophy className={cls} aria-hidden="true" />;
     case 'badge':
       return <Award className={cls} aria-hidden="true" />;
     case 'daily-goal':

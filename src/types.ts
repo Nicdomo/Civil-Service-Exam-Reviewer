@@ -81,11 +81,60 @@ export interface ActiveSession {
   remainingSeconds: number | null;
 }
 
-export interface RankTier {
-  id: string;
-  title: string;
-  minXp: number;
-  tagline: string;
+export type ReadinessTierId = 'getting-started' | 'building' | 'almost-ready' | 'ready';
+
+export interface ReadinessPillar {
+  id: 'accuracy' | 'coverage' | 'mocks' | 'mistakes';
+  label: string;
+  score: number;
+  maxScore: number;
+  detail: string;
+  actionLabel?: string;
+}
+
+export interface TopicReadinessInfo {
+  topic: string;
+  subject: string;
+  totalItems: number;
+  attemptedItems: number;
+  correctItems: number;
+  accuracyPct: number | null;
+  mistakeCount: number;
+  status: 'new' | 'needs-work' | 'on-track' | 'mastered';
+}
+
+export interface SubjectReadinessInfo {
+  subject: string;
+  totalItems: number;
+  attemptedItems: number;
+  correctItems: number;
+  accuracyPct: number | null;
+  coveragePct: number;
+  confidence: number;
+  mistakeCount: number;
+  masteredTopics: number;
+  totalTopics: number;
+  status: 'new' | 'needs-work' | 'on-track' | 'ready';
+  topics: TopicReadinessInfo[];
+}
+
+export interface ExamReadinessSummary {
+  overallPct: number;
+  tierId: ReadinessTierId;
+  tierLabel: string;
+  tierTagline: string;
+  guardrailSubjects: string[];
+  isCappedByGuardrail: boolean;
+  totalEligibleItems: number;
+  attemptedItems: number;
+  correctItems: number;
+  recentMockAvgPct: number | null;
+  mockCount: number;
+  trackMistakeCount: number;
+  masteredTopicsCount: number;
+  totalTopicsCount: number;
+  pillars: ReadinessPillar[];
+  subjects: SubjectReadinessInfo[];
 }
 
 export type BadgeId =
@@ -138,7 +187,6 @@ export type RewardToastKind =
   | 'mistake-cleared'
   | 'daily-goal'
   | 'topic-mastered'
-  | 'rank-up'
   | 'badge'
   | 'shield';
 
@@ -159,9 +207,6 @@ export interface ExamRewardsSummary {
   mistakesClearedCount: number;
   mistakesAddedCount: number;
   bestSessionCombo: number;
-  previousRankTitle: string;
-  newRankTitle: string;
-  rankedUp: boolean;
   newlyMasteredTopics: string[];
   newlyUnlockedBadges: BadgeId[];
 }

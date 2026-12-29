@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Scale,
   ShieldCheck,
-  Trophy,
+  Target,
 } from 'lucide-react';
 import {
   getQuestionsForLevel,
@@ -22,10 +22,10 @@ import {
 } from '../data/questions';
 import {ExamAttempt, ExamLevel, GamificationState} from '../types';
 import {
+  computeExamReadiness,
   getDateKey,
   getEffectiveStreak,
   getExamCountdownInfo,
-  getRankInfo,
   getTopicMastery,
   MASTERY_THRESHOLD,
 } from '../utils/gamification';
@@ -120,7 +120,7 @@ export function OverviewView({
   const goalComplete = todayCount >= gamification.dailyGoal;
 
   const streakInfo = getEffectiveStreak(gamification, todayKey);
-  const rankInfo = getRankInfo(gamification.totalXp);
+  const readiness = computeExamReadiness(level, gamification, attempts);
   const countdown = getExamCountdownInfo(gamification.targetExamDate);
 
   const eligibleIdSet = new Set(eligibleQuestions.map((q) => q.id));
@@ -326,35 +326,63 @@ export function OverviewView({
           <DailyGoalRing count={todayCount} goal={gamification.dailyGoal} />
         </button>
 
-        {/* 3. Rank & XP */}
+        {/* 3. Exam Readiness */}
         <button
           type="button"
           onClick={onOpenProgress}
           className="flex flex-col justify-between p-5 text-left transition-colors hover:bg-canvas/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">Rank &amp; XP</span>
-            <Trophy className="h-4 w-4 text-gold" aria-hidden="true" />
+            <span className="text-xs font-medium text-ink-muted">Exam Readiness</span>
+            <Target
+              className={`h-4 w-4 ${
+                readiness.tierId === 'ready' ? 'text-pass' : 'text-gold'
+              }`}
+              aria-hidden="true"
+            />
           </div>
           <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span className="font-display text-xl font-semibold text-navy">
-              {rankInfo.current.title}
+            <span className="font-mono text-2xl font-semibold tabular-nums text-navy">
+              {Math.round(readiness.overallPct)}%
             </span>
-            <span className="font-mono text-xs font-semibold tabular-nums text-gold">
-              {gamification.totalXp.toLocaleString()} XP
+            <span
+              className={`text-xs font-semibold ${
+                readiness.tierId === 'ready'
+                  ? 'text-pass'
+                  : readiness.tierId === 'almost-ready'
+                    ? 'text-gold'
+                    : 'text-ink-muted'
+              }`}
+            >
+              {readiness.tierLabel}
             </span>
           </div>
           <div className="mt-2.5">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
               <div
-                className="h-full w-full origin-left rounded-full bg-gold transition-transform duration-500 ease-out"
-                style={{transform: `scaleX(${Math.max(0.02, rankInfo.progressPct / 100)})`}}
+                className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${
+                  readiness.tierId === 'ready' ? 'bg-pass' : 'bg-gold'
+                }`}
+                style={{
+                  transform: `scaleX(${
+                    readiness.overallPct === 0
+                      ? 0
+                      : Math.max(0.02, readiness.overallPct / 100)
+                  })`,
+                }}
+              />
+              <span
+                aria-hidden="true"
+                title="80.00% readiness target"
+                className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-navy/45"
+                style={{left: `${MASTERY_THRESHOLD}%`}}
               />
             </div>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              {rankInfo.next
-                ? `${rankInfo.xpNeededForNext.toLocaleString()} XP to ${rankInfo.next.title}`
-                : 'Top public service rank'}
+            <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-ink-muted">
+              <span>{readiness.masteredTopicsCount}/{readiness.totalTopicsCount} topics</span>
+              <span className="font-mono tabular-nums text-gold">
+                {gamification.totalXp.toLocaleString()} XP
+              </span>
             </p>
           </div>
         </button>

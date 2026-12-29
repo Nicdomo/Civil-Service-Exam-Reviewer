@@ -1,9 +1,12 @@
-import {useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
+  Clock,
   Flame,
   Lock,
   RotateCcw,
@@ -11,60 +14,271 @@ import {
   Sparkles,
   Target,
   Trash2,
-  Trophy,
+  Zap,
 } from 'lucide-react';
 import {LEVEL_LABELS, SAMPLE_QUESTIONS} from '../data/questions';
-import {ExamLevel, GamificationState} from '../types';
+import {
+  ExamAttempt,
+  ExamLevel,
+  GamificationState,
+  ReadinessPillar,
+  SubjectReadinessInfo,
+  TopicReadinessInfo,
+} from '../types';
 import {
   BADGE_DEFINITIONS,
-  getAllTopicsForLevel,
+  computeExamReadiness,
   getBadgeProgress,
   getDateKey,
   getEffectiveStreak,
   getExamCountdownInfo,
-  getRankInfo,
   getRecentDateKeys,
-  RANK_TIERS,
+  MASTERY_THRESHOLD,
 } from '../utils/gamification';
 import {BadgeIcon} from './BadgeIcon';
 
 interface ProgressViewProps {
   level: ExamLevel;
+  attempts: ExamAttempt[];
   gamification: GamificationState;
   onUpdateDailyGoal: (goal: number) => void;
   onUpdateTargetExamDate: (date: string | null) => void;
   onStartMistakeReview: (subjectFilter?: string | null, topicFilter?: string | null) => void;
   onStartPractice: (subjectFilter?: string | null, topicFilter?: string | null) => void;
+  onOpenMockSetup: () => void;
   onResetGamification: () => void;
 }
 
 const GOAL_PRESETS = [10, 20, 30, 50];
 
+function ReadinessGauge({
+  pct,
+  tierId,
+  tierLabel,
+}: {
+  pct: number;
+  tierId: 'getting-started' | 'building' | 'almost-ready' | 'ready';
+  tierLabel: string;
+}) {
+  const clamped = Math.min(100, Math.max(0, pct));
+  const radius = 66;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - clamped / 100);
+  const strokeColor =
+    tierId === 'ready'
+      ? 'var(--theme-pass)'
+      : tierId === 'almost-ready'
+        ? 'var(--theme-gold)'
+        : tierId === 'building'
+          ? 'var(--theme-warn)'
+          : 'var(--theme-line-strong)';
+
+  // Position of the 80% benchmark tick on the circle (rotated -90deg so 0% is at top)
+  const tickAngle = (MASTERY_THRESHOLD / 100) * 2 * Math.PI - Math.PI / 2;
+  const tickInner = radius - 10;
+  const tickOuter = radius + 10;
+  const tx1 = 80 + tickInner * Math.cos(tickAngle);
+  const ty1 = 80 + tickInner * Math.sin(tickAngle);
+  const tx2 = 80 + tickOuter * Math.cos(tickAngle);
+  const ty2 = 80 + tickOuter * Math.sin(tickAngle);
+
+  return (
+    <div className="relative flex h-44 w-44 shrink-0 items-center justify-center sm:h-48 sm:w-48">
+      <svg
+        viewBox="0 0 160 160"
+        className="h-full w-full"
+        role="img"
+        aria-label={`Exam readiness ${Math.round(clamped)} percent — ${tierLabel}`}
+      >
+        <circle
+          cx="80"
+          cy="80"
+          r={radius}
+          fill="none"
+          stroke="var(--theme-surface-muted)"
+          strokeWidth="12"
+        />
+        <circle
+          cx="80"
+          cy="80"
+          r={radius}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          transform="rotate(-90 80 80)"
+          className="transition-[stroke-dashoffset] duration-700 ease-out"
+        />
+        {/* 80% benchmark tick */}
+        <line
+          x1={tx1}
+          y1={ty1}
+          x2={tx2}
+          y2={ty2}
+          stroke="var(--theme-navy)"
+          strokeOpacity="0.45"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="font-mono text-4xl font-bold tracking-tight tabular-nums text-navy">
+          {Math.round(clamped)}%
+        </span>
+        <span className="mt-0.5 text-[11px] font-medium text-ink-muted">Readiness</span>
+      </div>
+    </div>
+  );
+}
+
+function getSubjectStatusMeta(status: SubjectReadinessInfo['status']): {
+  label: string;
+  textClass: string;
+  barClass: string;
+  icon: 'ready' | 'on-track' | 'needs-work' | 'new';
+} {
+  switch (status) {
+    case 'ready':
+      return {
+        label: 'Ready (80%+)',
+        textClass: 'text-pass',
+        barClass: 'bg-pass',
+        icon: 'ready',
+      };
+    case 'on-track':
+      return {
+        label: 'On track',
+        textClass: 'text-gold',
+        barClass: 'bg-pass',
+        icon: 'on-track',
+      };
+    case 'needs-work':
+      return {
+        label: 'Needs work',
+        textClass: 'text-fail',
+        barClass: 'bg-fail',
+        icon: 'needs-work',
+      };
+    default:
+      return {
+        label: 'Not started',
+        textClass: 'text-ink-muted',
+        barClass: 'bg-transparent',
+        icon: 'new',
+      };
+  }
+}
+
+function getTopicStatusMeta(status: TopicReadinessInfo['status']): {
+  label: string;
+  textClass: string;
+  barClass: string;
+} {
+  switch (status) {
+    case 'mastered':
+      return {label: 'Mastered', textClass: 'text-pass', barClass: 'bg-pass'};
+    case 'on-track':
+      return {label: 'On track', textClass: 'text-gold', barClass: 'bg-pass'};
+    case 'needs-work':
+      return {label: 'Needs work', textClass: 'text-fail', barClass: 'bg-fail'};
+    default:
+      return {label: 'Not started', textClass: 'text-ink-muted', barClass: 'bg-transparent'};
+  }
+}
+
+function StatusGlyph({kind}: {kind: 'ready' | 'on-track' | 'needs-work' | 'new'}) {
+  if (kind === 'ready') {
+    return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-pass" aria-hidden="true" />;
+  }
+  if (kind === 'needs-work') {
+    return <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-fail" aria-hidden="true" />;
+  }
+  if (kind === 'on-track') {
+    return <Target className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />;
+  }
+  return <Clock className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />;
+}
+
 export function ProgressView({
   level,
+  attempts,
   gamification,
   onUpdateDailyGoal,
   onUpdateTargetExamDate,
   onStartMistakeReview,
   onStartPractice,
+  onOpenMockSetup,
   onResetGamification,
 }: ProgressViewProps) {
   const [customGoal, setCustomGoal] = useState(String(gamification.dailyGoal));
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const readiness = useMemo(
+    () => computeExamReadiness(level, gamification, attempts),
+    [attempts, gamification, level],
+  );
+
+  // Pick a helpful default expanded subject (weakest started subject, else first subject)
+  const defaultExpandedSubject = useMemo(() => {
+    const needingWork = readiness.subjects
+      .filter((s) => s.status === 'needs-work')
+      .sort((a, b) => (a.accuracyPct ?? 0) - (b.accuracyPct ?? 0));
+    if (needingWork.length > 0) return needingWork[0].subject;
+    const withMistakes = readiness.subjects
+      .filter((s) => s.mistakeCount > 0)
+      .sort((a, b) => b.mistakeCount - a.mistakeCount);
+    if (withMistakes.length > 0) return withMistakes[0].subject;
+    return readiness.subjects[0]?.subject ?? null;
+  }, [readiness.subjects]);
+
+  const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(() =>
+    defaultExpandedSubject ? new Set([defaultExpandedSubject]) : new Set(),
+  );
+
+  const breakdownRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setExpandedSubjects(defaultExpandedSubject ? new Set([defaultExpandedSubject]) : new Set());
+  }, [level, defaultExpandedSubject]);
+
+  const toggleSubject = (subject: string) => {
+    setExpandedSubjects((prev) => {
+      const next = new Set(prev);
+      if (next.has(subject)) {
+        next.delete(subject);
+      } else {
+        next.add(subject);
+      }
+      return next;
+    });
+  };
+
+  const allExpanded =
+    readiness.subjects.length > 0 &&
+    readiness.subjects.every((s) => expandedSubjects.has(s.subject));
+
+  const toggleExpandAll = () => {
+    if (allExpanded) {
+      setExpandedSubjects(new Set());
+    } else {
+      setExpandedSubjects(new Set(readiness.subjects.map((s) => s.subject)));
+    }
+  };
+
   const todayKey = getDateKey();
   const todayCount = gamification.dailyCountsByDate[todayKey] ?? 0;
   const streakInfo = getEffectiveStreak(gamification, todayKey);
-  const rankInfo = getRankInfo(gamification.totalXp);
   const recentDays = getRecentDateKeys(7);
   const countdown = getExamCountdownInfo(gamification.targetExamDate);
-  const trackTopics = getAllTopicsForLevel(level, gamification);
-  const unmasteredTopics = trackTopics.totalTopics - trackTopics.masteredCount;
+  const unmasteredTopics = readiness.totalTopicsCount - readiness.masteredTopicsCount;
 
-  // Group queued mistakes by subject & topic
+  // Group queued mistakes across the bank by subject & topic
   const mistakeGroupsMap = new Map<
     string,
-    {subject: string; topic: string; count: number; levels: Set<string>}
+    {subject: string; topic: string; count: number}
   >();
   const questionById = new Map(SAMPLE_QUESTIONS.map((q) => [q.id, q]));
   let totalValidMistakes = 0;
@@ -77,13 +291,11 @@ export function ProgressView({
     const existing = mistakeGroupsMap.get(key);
     if (existing) {
       existing.count += 1;
-      existing.levels.add(q.level);
     } else {
       mistakeGroupsMap.set(key, {
         subject: q.subject,
         topic: q.topic,
         count: 1,
-        levels: new Set([q.level]),
       });
     }
   }
@@ -93,13 +305,12 @@ export function ProgressView({
 
   const suggestedPace = (() => {
     if (!countdown || countdown.isPast || countdown.daysLeft <= 0) return null;
-    const remainingItems = trackTopics.items.reduce(
-      (sum, t) => sum + Math.max(0, t.totalItems - t.attemptedItems),
-      0,
+    const remainingItems = Math.max(
+      readiness.totalEligibleItems - readiness.attemptedItems,
+      readiness.trackMistakeCount,
     );
-    const itemsToReview = Math.max(remainingItems, totalValidMistakes);
-    if (itemsToReview === 0) return null;
-    return Math.max(5, Math.ceil(itemsToReview / countdown.daysLeft));
+    if (remainingItems === 0) return null;
+    return Math.max(5, Math.ceil(remainingItems / countdown.daysLeft));
   })();
 
   const handleApplyCustomGoal = () => {
@@ -110,128 +321,367 @@ export function ProgressView({
     onUpdateDailyGoal(clamped);
   };
 
+  const handlePillarAction = (pillarId: ReadinessPillar['id']) => {
+    if (pillarId === 'accuracy') {
+      onStartPractice(null, null);
+    } else if (pillarId === 'coverage') {
+      breakdownRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    } else if (pillarId === 'mocks') {
+      onOpenMockSetup();
+    } else if (pillarId === 'mistakes') {
+      onStartMistakeReview(null, null);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
       {/* Page Heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold text-gold">Study Momentum · {LEVEL_LABELS[level]}</p>
+          <p className="text-xs font-semibold text-gold">
+            Exam Readiness · {LEVEL_LABELS[level]}
+          </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
-            Progress &amp; Milestones
+            Progress &amp; Readiness
           </h1>
           <p className="mt-2 max-w-xl text-sm text-ink-muted">
-            Track your XP rank, daily streaks, exam countdown, mistake queue, and earned badges.
+            Measured against the strict 80.00% Civil Service Exam mark across accuracy, coverage,
+            timed mocks, and cleared mistakes.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => onStartPractice(null, null)}
-          className="inline-flex min-h-[42px] items-center justify-center gap-2 self-start rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:self-auto"
+          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] sm:w-auto sm:py-2"
         >
           Keep Studying
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Rank Hero Panel */}
+      {/* Exam Readiness Hero Panel */}
       <section className="mt-8 rounded-lg border border-line bg-surface p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <p className="text-xs font-semibold text-gold">Current Public Service Rank</p>
-            <div className="mt-2 flex flex-wrap items-baseline gap-4">
-              <h2 className="font-display text-4xl font-semibold tracking-tight text-navy sm:text-5xl">
-                {rankInfo.current.title}
-              </h2>
-              <span className="font-mono text-2xl font-bold tabular-nums text-gold">
-                {gamification.totalXp.toLocaleString()} XP
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-ink-muted">{rankInfo.current.tagline}</p>
-          </div>
+        <div className="flex flex-col items-center gap-7 lg:flex-row lg:items-center lg:gap-10">
+          <ReadinessGauge
+            pct={readiness.overallPct}
+            tierId={readiness.tierId}
+            tierLabel={readiness.tierLabel}
+          />
 
-          <div className="grid grid-cols-3 gap-5 border-t border-line pt-5 lg:border-t-0 lg:pt-0">
-            <div>
-              <p className="text-xs text-ink-muted">Best Combo</p>
-              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-navy">
-                {gamification.bestCombo}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-muted">Mastered</p>
-              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-navy">
-                {trackTopics.masteredCount}/{trackTopics.totalTopics}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-muted">Badges</p>
-              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-navy">
-                {unlockedCount}/{BADGE_DEFINITIONS.length}
-              </p>
+          <div className="w-full min-w-0 flex-1 text-center lg:text-left">
+            <p className="text-xs font-semibold text-gold">
+              {LEVEL_LABELS[level]} Readiness Verdict
+            </p>
+            <h2 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+              {readiness.tierLabel}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted mx-auto lg:mx-0">
+              {readiness.tierTagline}
+            </p>
+
+            {readiness.isCappedByGuardrail && (
+              <div
+                role="note"
+                className="mt-4 inline-flex items-start gap-2 rounded-md border border-warn-line bg-warn-soft px-3.5 py-2.5 text-left text-xs text-navy"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
+                <span>
+                  Guardrail active: every subject needs at least 5 items at 80.00%+ before reaching{' '}
+                  <strong>Exam Ready</strong>.
+                </span>
+              </div>
+            )}
+
+            {/* Supporting Quiet Metrics */}
+            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
+              <div>
+                <p className="text-[11px] text-ink-muted">Total XP</p>
+                <p className="mt-1 inline-flex items-center gap-1 font-mono text-lg font-semibold tabular-nums text-gold">
+                  <Zap className="h-4 w-4" aria-hidden="true" />
+                  {gamification.totalXp.toLocaleString()}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-ink-muted">Topics Mastered</p>
+                <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-navy">
+                  {readiness.masteredTopicsCount}/{readiness.totalTopicsCount}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-ink-muted">Best Combo</p>
+                <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-navy">
+                  {gamification.bestCombo}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-ink-muted">Badges</p>
+                <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-navy">
+                  {unlockedCount}/{BADGE_DEFINITIONS.length}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Progress Bar to Next Rank */}
-        <div className="mt-7">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-navy">
-              {rankInfo.next
-                ? `Next rank: ${rankInfo.next.title}`
-                : 'Highest rank unlocked'}
-            </span>
-            <span className="font-mono tabular-nums text-ink-muted">
-              {rankInfo.next
-                ? `${rankInfo.xpNeededForNext.toLocaleString()} XP needed (${rankInfo.next.minXp.toLocaleString()} XP)`
-                : 'All 8 tiers achieved'}
-            </span>
-          </div>
-          <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-surface-muted">
-            <div
-              className="h-full w-full origin-left rounded-full bg-gold transition-transform duration-500 ease-out"
-              style={{transform: `scaleX(${Math.max(0.02, rankInfo.progressPct / 100)})`}}
-            />
-          </div>
-        </div>
-
-        {/* Compact Rank Ladder */}
-        <div className="mt-7 grid grid-cols-2 gap-2 border-t border-line pt-6 sm:grid-cols-4 lg:grid-cols-8">
-          {RANK_TIERS.map((tier) => {
-            const reached = gamification.totalXp >= tier.minXp;
-            const isCurrent = rankInfo.current.id === tier.id;
+        {/* 4-Pillar Score Breakdown */}
+        <div className="mt-7 grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
+          {readiness.pillars.map((pillar) => {
+            const ratio = pillar.maxScore > 0 ? pillar.score / pillar.maxScore : 0;
+            const complete = ratio >= 0.8;
             return (
               <div
-                key={tier.id}
-                className={`rounded-md border px-2.5 py-2 text-center transition-colors ${
-                  isCurrent
-                    ? 'border-gold bg-gold-soft/70 text-navy'
-                    : reached
-                      ? 'border-line-strong bg-canvas text-navy'
-                      : 'border-line/70 bg-surface text-ink-muted opacity-70'
-                }`}
+                key={pillar.id}
+                className="flex flex-col justify-between rounded-md border border-line bg-canvas p-4"
               >
-                <div className="flex items-center justify-center gap-1">
-                  {reached ? (
-                    <Trophy
-                      className={`h-3 w-3 shrink-0 ${isCurrent ? 'text-gold' : 'text-pass'}`}
-                      aria-hidden="true"
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-xs font-semibold text-navy">{pillar.label}</span>
+                    <span className="font-mono text-xs font-semibold tabular-nums text-navy">
+                      {pillar.score.toFixed(1)}
+                      <span className="font-normal text-ink-muted">/{pillar.maxScore}</span>
+                    </span>
+                  </div>
+
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                    <div
+                      className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${
+                        complete ? 'bg-pass' : 'bg-gold'
+                      }`}
+                      style={{
+                        transform: `scaleX(${pillar.score === 0 ? 0 : Math.max(0.03, ratio)})`,
+                      }}
                     />
-                  ) : (
-                    <Lock className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
-                  )}
-                  <span className="truncate text-[11px] font-semibold">{tier.title}</span>
+                  </div>
+
+                  <p className="mt-2 text-[11px] leading-snug text-ink-muted">{pillar.detail}</p>
                 </div>
-                <p className="mt-0.5 font-mono text-[10px] tabular-nums text-ink-muted">
-                  {tier.minXp.toLocaleString()} XP
-                </p>
+
+                {pillar.actionLabel && (
+                  <button
+                    type="button"
+                    onClick={() => handlePillarAction(pillar.id)}
+                    className="mt-3 inline-flex items-center gap-1 self-start text-[11px] font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
+                  >
+                    {pillar.actionLabel}
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
               </div>
             );
           })}
         </div>
       </section>
 
+      {/* Expandable Subject & Topic Progress Breakdown */}
+      <section ref={breakdownRef} className="mt-10 scroll-mt-20">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-navy">
+              Subject &amp; Topic Breakdown
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Expand any subject to inspect topic mastery against the 80.00% benchmark.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleExpandAll}
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 self-start rounded-md border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:self-auto"
+          >
+            {allExpanded ? 'Collapse all' : 'Expand all'}
+          </button>
+        </div>
+
+        <div className="mt-5 space-y-3">
+          {readiness.subjects.map((subject) => {
+            const isExpanded = expandedSubjects.has(subject.subject);
+            const meta = getSubjectStatusMeta(subject.status);
+            const subjectPct = subject.accuracyPct ?? 0;
+
+            return (
+              <article
+                key={subject.subject}
+                className="overflow-hidden rounded-lg border border-line bg-surface"
+              >
+                {/* Subject Accordion Header */}
+                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => toggleSubject(subject.subject)}
+                    className="group flex flex-1 items-start gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                  >
+                    <ChevronDown
+                      className={`mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${
+                        isExpanded ? 'rotate-180 text-navy' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <h3 className="text-base font-semibold text-navy group-hover:text-gold transition-colors">
+                          {subject.subject}
+                        </h3>
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-medium ${meta.textClass}`}
+                        >
+                          <StatusGlyph kind={meta.icon} />
+                          {meta.label}
+                        </span>
+                      </div>
+
+                      <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
+                        {subject.attemptedItems}/{subject.totalItems} items tried
+                        <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
+                          ·
+                        </span>
+                        {subject.masteredTopics}/{subject.totalTopics} topics mastered
+                        {subject.mistakeCount > 0 && (
+                          <>
+                            <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="font-sans font-medium text-warn">
+                              {subject.mistakeCount}{' '}
+                              {subject.mistakeCount === 1 ? 'mistake' : 'mistakes'} queued
+                            </span>
+                          </>
+                        )}
+                      </p>
+
+                      {/* Subject Accuracy Track with 80% Gold Benchmark */}
+                      <div className="mt-3 flex items-center gap-3">
+                        <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                          <div
+                            className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${meta.barClass}`}
+                            style={{
+                              transform: `scaleX(${
+                                subject.attemptedItems === 0
+                                  ? 0
+                                  : Math.min(1, Math.max(0.03, subjectPct / 100))
+                              })`,
+                            }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            title="80.00% passing benchmark"
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold"
+                            style={{left: `${MASTERY_THRESHOLD}%`}}
+                          />
+                        </div>
+                        <span className="w-12 shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-navy">
+                          {subject.accuracyPct !== null ? `${Math.round(subjectPct)}%` : '—'}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+
+                  <div className="flex shrink-0 items-center gap-2 sm:pl-2">
+                    <button
+                      type="button"
+                      onClick={() => onStartPractice(subject.subject, null)}
+                      className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:py-1.5"
+                    >
+                      Practice subject
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Expanded Topic List */}
+                {isExpanded && (
+                  <div className="border-t border-line bg-canvas/55 px-5 py-4 sm:px-6">
+                    <div className="divide-y divide-line/80">
+                      {subject.topics.map((topic) => {
+                        const tMeta = getTopicStatusMeta(topic.status);
+                        const topicPct = topic.accuracyPct ?? 0;
+
+                        return (
+                          <div
+                            key={`${subject.subject}-${topic.topic}`}
+                            className="flex flex-col gap-3 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-5"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                  <span className="text-sm font-semibold text-navy">
+                                    {topic.topic}
+                                  </span>
+                                  <span className={`text-[11px] font-medium ${tMeta.textClass}`}>
+                                    {tMeta.label}
+                                  </span>
+                                </div>
+
+                                <span className="font-mono text-xs tabular-nums text-ink-muted">
+                                  {topic.attemptedItems === 0
+                                    ? `${topic.totalItems} items`
+                                    : `${topic.correctItems}/${topic.attemptedItems} right · ${topic.attemptedItems}/${topic.totalItems} tried`}
+                                </span>
+                              </div>
+
+                              <div className="mt-2 flex items-center gap-3">
+                                <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                                  <div
+                                    className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${tMeta.barClass}`}
+                                    style={{
+                                      transform: `scaleX(${
+                                        topic.attemptedItems === 0
+                                          ? 0
+                                          : Math.min(1, Math.max(0.03, topicPct / 100))
+                                      })`,
+                                    }}
+                                  />
+                                  <span
+                                    aria-hidden="true"
+                                    title="80.00% mastery threshold"
+                                    className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold/85"
+                                    style={{left: `${MASTERY_THRESHOLD}%`}}
+                                  />
+                                </div>
+                                <span className="w-10 shrink-0 text-right font-mono text-[11px] font-semibold tabular-nums text-navy">
+                                  {topic.accuracyPct !== null ? `${Math.round(topicPct)}%` : '—'}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              {topic.mistakeCount > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onStartMistakeReview(subject.subject, topic.topic)
+                                  }
+                                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border border-warn-line bg-warn-soft px-3 py-1.5 text-xs font-medium text-warn transition-colors hover:border-warn whitespace-nowrap sm:min-h-[34px] sm:flex-initial"
+                                >
+                                  Clear {topic.mistakeCount}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => onStartPractice(subject.subject, topic.topic)}
+                                className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[34px] sm:flex-initial"
+                              >
+                                Practice
+                                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Streak + Daily Goal & Target Exam Countdown */}
-      <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Streak & Daily Goal Card */}
         <div className="rounded-lg border border-line bg-surface p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -432,7 +882,7 @@ export function ProgressView({
             <div className="flex items-center justify-between gap-2">
               <span className="text-ink-muted">Unmastered topics ({LEVEL_LABELS[level]})</span>
               <span className="font-mono font-semibold tabular-nums text-navy">
-                {unmasteredTopics} / {trackTopics.totalTopics}
+                {unmasteredTopics} / {readiness.totalTopicsCount}
               </span>
             </div>
             {suggestedPace !== null && (
@@ -461,7 +911,8 @@ export function ProgressView({
               </span>
             </div>
             <p className="mt-1 text-xs text-ink-muted">
-              Cleared mistakes count toward the Mistake Sweeper badge and earn +15 XP each.
+              Cleared mistakes lift your Readiness score, earn +15 XP, and count toward Mistake
+              Sweeper.
             </p>
           </div>
 
@@ -469,7 +920,7 @@ export function ProgressView({
             <button
               type="button"
               onClick={() => onStartMistakeReview(null, null)}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-md bg-action px-4 py-2 text-xs font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:self-auto"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:py-2 sm:text-xs"
             >
               Drill All Mistakes
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -608,8 +1059,8 @@ export function ProgressView({
         {!confirmReset ? (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-xs text-ink-muted">
-              Gamification data (XP, streaks, badges, and mistake queue) is stored locally in this
-              browser separately from your Attempt History.
+              Progress data (XP, streaks, readiness outcomes, badges, and mistake queue) is saved
+              locally in this browser separately from your Attempt History.
             </p>
             <button
               type="button"

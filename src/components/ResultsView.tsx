@@ -205,11 +205,7 @@ export function ResultsView({
               <div>
                 <p className="text-xs font-semibold text-gold">Exam Rewards Summary</p>
                 <h2 className="font-display text-2xl font-semibold text-navy">
-                  {attempt.rewardsSummary.rankedUp
-                    ? `Ranked up to ${attempt.rewardsSummary.newRankTitle}!`
-                    : attempt.passed
-                      ? 'Passed & rewarded!'
-                      : 'Progress banked!'}
+                  {attempt.passed ? 'Passed & rewarded!' : 'Progress banked!'}
                 </h2>
               </div>
             </div>

@@ -4,12 +4,16 @@ import {
   BadgeId,
   ExamAttempt,
   ExamLevel,
+  ExamReadinessSummary,
   ExamRewardsSummary,
   GamificationState,
-  RankTier,
+  ReadinessPillar,
+  ReadinessTierId,
   ReviewerQuestion,
   RewardToast,
+  SubjectReadinessInfo,
   TopicMasteryInfo,
+  TopicReadinessInfo,
 } from '../types';
 
 export const DEFAULT_DAILY_GOAL = 20;
@@ -29,16 +33,7 @@ export const XP_VALUES = {
   mockPassBonus: 100,
 };
 
-export const RANK_TIERS: RankTier[] = [
-  {id: 'aspirant', title: 'Aspirant', minXp: 0, tagline: 'Starting your public service journey'},
-  {id: 'cadet', title: 'Cadet', minXp: 150, tagline: 'Building consistent study momentum'},
-  {id: 'clerk', title: 'Clerk', minXp: 400, tagline: 'Sharp on fundamentals and daily drills'},
-  {id: 'analyst', title: 'Analyst', minXp: 800, tagline: 'Reading patterns with confidence'},
-  {id: 'officer', title: 'Officer', minXp: 1400, tagline: 'Steady under timed exam pressure'},
-  {id: 'specialist', title: 'Specialist', minXp: 2200, tagline: 'Commanding core subjects at 80%+'},
-  {id: 'director', title: 'Director', minXp: 3400, tagline: 'Leading the pack in readiness'},
-  {id: 'lingkod-bayan', title: 'Lingkod Bayan', minXp: 5000, tagline: 'Ready to serve with excellence'},
-];
+export const MIN_SUBJECT_SAMPLE = 5;
 
 export const BADGE_DEFINITIONS: BadgeDefinition[] = [
   {id: 'first-step', title: 'First Step', description: 'Answer your first question', target: 1},
@@ -127,38 +122,244 @@ export function createInitialGamificationState(): GamificationState {
   };
 }
 
-export function getRankInfo(totalXp: number): {
-  current: RankTier;
-  next: RankTier | null;
-  progressPct: number;
-  xpIntoTier: number;
-  xpNeededForNext: number;
-} {
-  let currentIndex = 0;
-  for (let i = 0; i < RANK_TIERS.length; i += 1) {
-    if (totalXp >= RANK_TIERS[i].minXp) {
-      currentIndex = i;
+export function computeExamReadiness(
+  level: ExamLevel,
+  state: GamificationState,
+  attempts: ExamAttempt[],
+): ExamReadinessSummary {
+  const subjectEntries = getSubjectsForLevel(level);
+  const mistakeSet = new Set(state.mistakeIds);
+
+  let totalEligibleItems = 0;
+  let totalAttemptedItems = 0;
+  let totalCorrectItems = 0;
+  let trackMistakeCount = 0;
+  let masteredTopicsCount = 0;
+  let totalTopicsCount = 0;
+  let sumWeightedSubjectAccuracy = 0;
+
+  const subjects: SubjectReadinessInfo[] = subjectEntries.map(({subject}) => {
+    const topicEntries = getTopicsForSubject(level, subject);
+    let subjectTotal = 0;
+    let subjectAttempted = 0;
+    let subjectCorrect = 0;
+    let subjectMistakes = 0;
+    let subjectMasteredTopics = 0;
+
+    const topics: TopicReadinessInfo[] = topicEntries.map(({topic}) => {
+      const qs = getQuestionsForLevel(level, subject, topic);
+      let attempted = 0;
+      let correct = 0;
+      let mistakes = 0;
+
+      for (const q of qs) {
+        if (Object.prototype.hasOwnProperty.call(state.questionOutcomes, q.id)) {
+          attempted += 1;
+          if (state.questionOutcomes[q.id]) {
+            correct += 1;
+          }
+        }
+        if (mistakeSet.has(q.id)) {
+          mistakes += 1;
+        }
+      }
+
+      const acc = attempted > 0 ? (correct / attempted) * 100 : null;
+      const minRequired = Math.min(MIN_MASTERY_ATTEMPTS, qs.length);
+      let status: TopicReadinessInfo['status'] = 'new';
+      if (attempted === 0) {
+        status = 'new';
+      } else if (attempted >= minRequired && acc !== null && acc >= MASTERY_THRESHOLD) {
+        status = 'mastered';
+        subjectMasteredTopics += 1;
+      } else if (acc !== null && acc >= MASTERY_THRESHOLD) {
+        status = 'on-track';
+      } else {
+        status = 'needs-work';
+      }
+
+      subjectTotal += qs.length;
+      subjectAttempted += attempted;
+      subjectCorrect += correct;
+      subjectMistakes += mistakes;
+
+      return {
+        topic,
+        subject,
+        totalItems: qs.length,
+        attemptedItems: attempted,
+        correctItems: correct,
+        accuracyPct: acc,
+        mistakeCount: mistakes,
+        status,
+      };
+    });
+
+    const subjectAcc = subjectAttempted > 0 ? (subjectCorrect / subjectAttempted) * 100 : null;
+    const coveragePct = subjectTotal > 0 ? (subjectAttempted / subjectTotal) * 100 : 0;
+    const minSubSample = Math.min(MIN_SUBJECT_SAMPLE, subjectTotal);
+    const confidence = minSubSample > 0 ? Math.min(1, subjectAttempted / minSubSample) : 0;
+    const weightedAcc = (subjectAcc ?? 0) * confidence;
+    sumWeightedSubjectAccuracy += weightedAcc;
+
+    let subjectStatus: SubjectReadinessInfo['status'] = 'new';
+    if (subjectAttempted === 0) {
+      subjectStatus = 'new';
+    } else if (
+      subjectAttempted >= minSubSample &&
+      subjectAcc !== null &&
+      subjectAcc >= MASTERY_THRESHOLD
+    ) {
+      subjectStatus = 'ready';
+    } else if (subjectAcc !== null && subjectAcc >= MASTERY_THRESHOLD) {
+      subjectStatus = 'on-track';
+    } else {
+      subjectStatus = 'needs-work';
     }
-  }
-  const current = RANK_TIERS[currentIndex];
-  const next = currentIndex < RANK_TIERS.length - 1 ? RANK_TIERS[currentIndex + 1] : null;
-  if (!next) {
+
+    totalEligibleItems += subjectTotal;
+    totalAttemptedItems += subjectAttempted;
+    totalCorrectItems += subjectCorrect;
+    trackMistakeCount += subjectMistakes;
+    masteredTopicsCount += subjectMasteredTopics;
+    totalTopicsCount += topics.length;
+
     return {
-      current,
-      next: null,
-      progressPct: 100,
-      xpIntoTier: totalXp - current.minXp,
-      xpNeededForNext: 0,
+      subject,
+      totalItems: subjectTotal,
+      attemptedItems: subjectAttempted,
+      correctItems: subjectCorrect,
+      accuracyPct: subjectAcc,
+      coveragePct,
+      confidence,
+      mistakeCount: subjectMistakes,
+      masteredTopics: subjectMasteredTopics,
+      totalTopics: topics.length,
+      status: subjectStatus,
+      topics,
     };
+  });
+
+  // Pillar 1: Subject Accuracy vs 80.00% (45 pts, confidence-dampened per subject)
+  const avgWeightedSubjectAcc =
+    subjects.length > 0 ? sumWeightedSubjectAccuracy / subjects.length : 0;
+  const accuracyScore = (avgWeightedSubjectAcc / 100) * 45;
+
+  // Pillar 2: Question Bank Coverage (25 pts)
+  const coverageRatio = totalEligibleItems > 0 ? totalAttemptedItems / totalEligibleItems : 0;
+  const coverageScore = coverageRatio * 25;
+
+  // Pillar 3: Timed Mock Exam Proof (20 pts — avg of latest up to 3 mocks on active track)
+  const levelMocks = attempts
+    .filter((a) => a.mode === 'mock' && a.level === level)
+    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
+    .slice(0, 3);
+  const recentMockAvgPct =
+    levelMocks.length > 0
+      ? levelMocks.reduce((sum, m) => sum + m.percentage, 0) / levelMocks.length
+      : null;
+  const mockScore = recentMockAvgPct !== null ? (recentMockAvgPct / 100) * 20 : 0;
+
+  // Pillar 4: Mistake Clearance & Stability (10 pts)
+  const mistakeScore =
+    totalAttemptedItems === 0
+      ? 0
+      : Math.max(0, 1 - trackMistakeCount / Math.max(10, totalAttemptedItems)) * 10;
+
+  const overallPct = Math.min(
+    100,
+    Math.max(0, Math.round((accuracyScore + coverageScore + mockScore + mistakeScore) * 10) / 10),
+  );
+
+  // Weak-subject guardrail: must hit 80%+ with >=5 items in EVERY subject to be labeled Exam Ready
+  const guardrailSubjects = subjects.filter((s) => s.status !== 'ready').map((s) => s.subject);
+  const isCappedByGuardrail = overallPct >= 80 && guardrailSubjects.length > 0;
+
+  let tierId: ReadinessTierId = 'getting-started';
+  let tierLabel = 'Getting Started';
+  let tierTagline = 'Start drilling across every subject to build your baseline.';
+
+  if (overallPct >= 80 && !isCappedByGuardrail) {
+    tierId = 'ready';
+    tierLabel = 'Exam Ready';
+    tierTagline = 'Strong accuracy across all subjects, coverage, and timed mocks.';
+  } else if (overallPct >= 65) {
+    tierId = 'almost-ready';
+    tierLabel = 'Almost Ready';
+    tierTagline = isCappedByGuardrail
+      ? `Bring ${guardrailSubjects.join(', ')} to 80.00%+ to unlock Exam Ready.`
+      : 'Tighten weak topics and log a strong timed mock exam.';
+  } else if (overallPct >= 40) {
+    tierId = 'building';
+    tierLabel = 'Building Foundation';
+    tierTagline = 'Consistent momentum—expand coverage toward the 80.00% mark.';
   }
-  const span = next.minXp - current.minXp;
-  const into = Math.max(0, totalXp - current.minXp);
+
+  const pillars: ReadinessPillar[] = [
+    {
+      id: 'accuracy',
+      label: 'Subject Accuracy',
+      score: Math.round(accuracyScore * 10) / 10,
+      maxScore: 45,
+      detail:
+        totalAttemptedItems > 0
+          ? `${avgWeightedSubjectAcc.toFixed(1)}% weighted avg across ${subjects.length} subjects`
+          : 'Answer at least 5 items per subject',
+      actionLabel: totalAttemptedItems === 0 ? 'Start practice' : undefined,
+    },
+    {
+      id: 'coverage',
+      label: 'Bank Coverage',
+      score: Math.round(coverageScore * 10) / 10,
+      maxScore: 25,
+      detail: `${totalAttemptedItems} of ${totalEligibleItems} unique items tried`,
+      actionLabel: totalAttemptedItems < totalEligibleItems ? 'Explore topics' : undefined,
+    },
+    {
+      id: 'mocks',
+      label: 'Timed Mock Proof',
+      score: Math.round(mockScore * 10) / 10,
+      maxScore: 20,
+      detail:
+        recentMockAvgPct !== null
+          ? `${recentMockAvgPct.toFixed(1)}% avg across last ${levelMocks.length} ${
+              levelMocks.length === 1 ? 'mock' : 'mocks'
+            }`
+          : 'Complete a timed Mock Exam to unlock',
+      actionLabel: levelMocks.length === 0 ? 'Take mock exam' : undefined,
+    },
+    {
+      id: 'mistakes',
+      label: 'Mistake Clearance',
+      score: Math.round(mistakeScore * 10) / 10,
+      maxScore: 10,
+      detail:
+        totalAttemptedItems === 0
+          ? 'No answers recorded yet'
+          : trackMistakeCount === 0
+            ? 'Zero missed items waiting'
+            : `${trackMistakeCount} missed ${trackMistakeCount === 1 ? 'item' : 'items'} in queue`,
+      actionLabel: trackMistakeCount > 0 ? 'Review mistakes' : undefined,
+    },
+  ];
+
   return {
-    current,
-    next,
-    progressPct: Math.min(100, (into / span) * 100),
-    xpIntoTier: into,
-    xpNeededForNext: next.minXp - totalXp,
+    overallPct,
+    tierId,
+    tierLabel,
+    tierTagline,
+    guardrailSubjects,
+    isCappedByGuardrail,
+    totalEligibleItems,
+    attemptedItems: totalAttemptedItems,
+    correctItems: totalCorrectItems,
+    recentMockAvgPct,
+    mockCount: levelMocks.length,
+    trackMistakeCount,
+    masteredTopicsCount,
+    totalTopicsCount,
+    pillars,
+    subjects,
   };
 }
 
@@ -376,7 +577,6 @@ export function applyPracticeAnswerOutcome(
   const toasts: RewardToast[] = [];
   const todayKey = getDateKey();
   const isoNow = new Date().toISOString();
-  const prevRank = getRankInfo(prev.totalXp).current;
 
   let next = advanceStreak(prev, todayKey, toasts);
 
@@ -488,17 +688,6 @@ export function applyPracticeAnswerOutcome(
     }
   }
 
-  // Check Rank Up
-  const nextRank = getRankInfo(next.totalXp).current;
-  if (nextRank.minXp > prevRank.minXp) {
-    toasts.push({
-      id: makeToastId('rank'),
-      kind: 'rank-up',
-      title: `Rank Up: ${nextRank.title}!`,
-      detail: nextRank.tagline,
-    });
-  }
-
   // Check Badges
   const {nextUnlocked, newIds} = evaluateNewBadges(next, level, isoNow);
   if (newIds.length > 0) {
@@ -536,7 +725,6 @@ export function applyMockExamRewards(
   const toasts: RewardToast[] = [];
   const todayKey = getDateKey();
   const isoNow = new Date().toISOString();
-  const prevRank = getRankInfo(prev.totalXp).current;
 
   let next = advanceStreak(prev, todayKey, toasts);
 
@@ -628,20 +816,9 @@ export function applyMockExamRewards(
     totalXp: next.totalXp + topicBonusXp,
   };
 
-  const newRank = getRankInfo(next.totalXp).current;
-  const rankedUp = newRank.minXp > prevRank.minXp;
-
   const {nextUnlocked, newIds} = evaluateNewBadges(next, attempt.level, isoNow);
   next = {...next, unlockedBadges: nextUnlocked};
 
-  if (rankedUp) {
-    toasts.push({
-      id: makeToastId('rank'),
-      kind: 'rank-up',
-      title: `Rank Up: ${newRank.title}!`,
-      detail: newRank.tagline,
-    });
-  }
   for (const bId of newIds) {
     const def = getBadgeById(bId);
     if (def) {
@@ -666,9 +843,6 @@ export function applyMockExamRewards(
       mistakesClearedCount,
       mistakesAddedCount,
       bestSessionCombo,
-      previousRankTitle: prevRank.title,
-      newRankTitle: newRank.title,
-      rankedUp,
       newlyMasteredTopics,
       newlyUnlockedBadges: newIds,
     },
