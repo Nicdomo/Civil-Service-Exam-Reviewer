@@ -112,18 +112,18 @@ export function HistoryView({
             Complete a Practice Mode session or timed Mock Exam and your scores, timing, and subject
             breakdowns will appear here automatically.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
             <button
               type="button"
               onClick={onStartPractice}
-              className="inline-flex min-h-[42px] items-center rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg hover:bg-action-hover"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-action px-5 py-2.5 text-sm font-medium text-action-fg hover:bg-action-hover sm:min-h-[42px] sm:w-auto sm:py-2"
             >
               Start Practice Mode
             </button>
             <button
               type="button"
               onClick={onOpenMockSetup}
-              className="inline-flex min-h-[42px] items-center rounded-md border border-line-strong bg-surface px-5 py-2 text-sm font-medium text-navy hover:bg-canvas"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-navy hover:bg-canvas sm:min-h-[42px] sm:w-auto sm:py-2"
             >
               Configure Mock Exam
             </button>
@@ -157,9 +157,9 @@ export function HistoryView({
           </div>
 
           {/* Filters */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-muted p-1">
+          <div className="mt-6">
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+              <div className="grid w-full grid-cols-3 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-flex sm:w-auto sm:items-center">
                 {(['all', 'pro', 'subpro'] as const).map((val) => {
                   const active = levelFilter === val;
                   return (
@@ -167,7 +167,7 @@ export function HistoryView({
                       key={val}
                       type="button"
                       onClick={() => setLevelFilter(val)}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`inline-flex min-h-[38px] w-full min-w-0 items-center justify-center rounded-md px-1.5 py-1.5 text-center text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-[34px] sm:w-auto sm:px-3 sm:py-1 sm:text-xs ${
                         active
                           ? 'bg-surface text-navy shadow-xs ring-1 ring-line'
                           : 'text-ink-muted hover:text-navy'
@@ -179,7 +179,7 @@ export function HistoryView({
                 })}
               </div>
 
-              <div className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-muted p-1">
+              <div className="grid w-full grid-cols-3 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-flex sm:w-auto sm:items-center">
                 {(['all', 'mock', 'practice'] as const).map((val) => {
                   const active = modeFilter === val;
                   return (
@@ -187,7 +187,7 @@ export function HistoryView({
                       key={val}
                       type="button"
                       onClick={() => setModeFilter(val)}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`inline-flex min-h-[38px] w-full min-w-0 items-center justify-center rounded-md px-1.5 py-1.5 text-center text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-[34px] sm:w-auto sm:px-3 sm:py-1 sm:text-xs ${
                         active
                           ? 'bg-surface text-navy shadow-xs ring-1 ring-line'
                           : 'text-ink-muted hover:text-navy'
@@ -217,7 +217,11 @@ export function HistoryView({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                         <span className="font-semibold text-navy">
-                          {attempt.mode === 'mock' ? 'Timed Mock Exam' : 'Practice Session'}
+                          {attempt.isMistakeReview
+                            ? 'Mistake Review'
+                            : attempt.mode === 'mock'
+                              ? 'Timed Mock Exam'
+                              : 'Practice Session'}
                         </span>
                         <span className="text-ink-muted">
                           <span aria-hidden="true">· </span>
@@ -233,6 +237,11 @@ export function HistoryView({
                           <span className="text-ink-muted">
                             <span aria-hidden="true">· </span>
                             {attempt.topicFilter}
+                          </span>
+                        )}
+                        {attempt.rewardsSummary && (
+                          <span className="font-mono text-xs font-semibold tabular-nums text-gold">
+                            <span aria-hidden="true">· </span>+{attempt.rewardsSummary.totalXpEarned} XP
                           </span>
                         )}
                       </div>

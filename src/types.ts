@@ -1,7 +1,7 @@
 export type QuestionLevel = 'pro' | 'subpro' | 'both';
 export type ExamLevel = 'pro' | 'subpro';
 export type ExamMode = 'practice' | 'mock';
-export type AppView = 'overview' | 'mock-setup' | 'session' | 'results' | 'history';
+export type AppView = 'overview' | 'mock-setup' | 'session' | 'results' | 'history' | 'progress';
 export type AppTheme = 'civic' | 'paper' | 'dark';
 
 /**
@@ -46,6 +46,8 @@ export interface ExamAttempt {
   level: ExamLevel;
   subjectFilter: string | null;
   topicFilter?: string | null;
+  isMistakeReview?: boolean;
+  rewardsSummary?: ExamRewardsSummary;
   totalQuestions: number;
   correctCount: number;
   answeredCount: number;
@@ -69,6 +71,7 @@ export interface ActiveSession {
   level: ExamLevel;
   subjectFilter: string | null;
   topicFilter?: string | null;
+  isMistakeReview?: boolean;
   questions: ReviewerQuestion[];
   answers: Record<string, number>;
   flaggedIds: string[];
@@ -76,4 +79,99 @@ export interface ActiveSession {
   startedAt: number;
   configuredDurationSeconds: number | null;
   remainingSeconds: number | null;
+}
+
+export interface RankTier {
+  id: string;
+  title: string;
+  minXp: number;
+  tagline: string;
+}
+
+export type BadgeId =
+  | 'first-step'
+  | 'warming-up'
+  | 'streak-3'
+  | 'streak-7'
+  | 'streak-14'
+  | 'combo-5'
+  | 'combo-10'
+  | 'mistake-sweeper'
+  | 'topic-master'
+  | 'halfway-scholar'
+  | 'mock-finisher'
+  | 'pass-club';
+
+export interface BadgeDefinition {
+  id: BadgeId;
+  title: string;
+  description: string;
+  target: number;
+}
+
+export interface GamificationState {
+  version: number;
+  totalXp: number;
+  currentCombo: number;
+  bestCombo: number;
+  dailyGoal: number;
+  dailyCountsByDate: Record<string, number>;
+  dailyGoalBonusClaimedDates: string[];
+  currentStreak: number;
+  longestStreak: number;
+  lastActiveDate: string | null;
+  streakShields: number;
+  shieldEarnedAtStreak: number;
+  targetExamDate: string | null;
+  mistakeIds: string[];
+  mistakesClearedTotal: number;
+  questionOutcomes: Record<string, boolean>;
+  masteredTopics: string[];
+  unlockedBadges: Record<string, string>;
+  mockExamsCompleted: number;
+  mockExamsPassed: number;
+}
+
+export type RewardToastKind =
+  | 'xp'
+  | 'combo'
+  | 'mistake-cleared'
+  | 'daily-goal'
+  | 'topic-mastered'
+  | 'rank-up'
+  | 'badge'
+  | 'shield';
+
+export interface RewardToast {
+  id: string;
+  kind: RewardToastKind;
+  title: string;
+  detail?: string;
+  xpAmount?: number;
+}
+
+export interface ExamRewardsSummary {
+  totalXpEarned: number;
+  baseXp: number;
+  correctXp: number;
+  passingBonusXp: number;
+  dailyGoalBonusXp: number;
+  mistakesClearedCount: number;
+  mistakesAddedCount: number;
+  bestSessionCombo: number;
+  previousRankTitle: string;
+  newRankTitle: string;
+  rankedUp: boolean;
+  newlyMasteredTopics: string[];
+  newlyUnlockedBadges: BadgeId[];
+}
+
+export interface TopicMasteryInfo {
+  topic: string;
+  subject: string;
+  totalItems: number;
+  attemptedItems: number;
+  correctItems: number;
+  accuracyPct: number | null;
+  status: 'new' | 'in-progress' | 'mastered';
 }

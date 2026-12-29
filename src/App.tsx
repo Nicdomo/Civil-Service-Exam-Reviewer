@@ -8,21 +8,39 @@ import {Header} from './components/Header';
 import {HistoryView} from './components/HistoryView';
 import {MockSetupView} from './components/MockSetupView';
 import {OverviewView} from './components/OverviewView';
-import {QuizSessionView} from './components/QuizSessionView';
+import {ProgressView} from './components/ProgressView';
+import {QuizSessionView, XpFeedback} from './components/QuizSessionView';
 import {ResultsView} from './components/ResultsView';
+import {RewardToastLayer} from './components/RewardToastLayer';
 import {ThemeSwitcher} from './components/ThemeSwitcher';
-import {getQuestionsForLevel} from './data/questions';
-import {ActiveSession, AppTheme, AppView, ExamAttempt, ExamLevel} from './types';
+import {getQuestionsForLevel, SAMPLE_QUESTIONS} from './data/questions';
+import {
+  ActiveSession,
+  AppTheme,
+  AppView,
+  ExamAttempt,
+  ExamLevel,
+  GamificationState,
+  RewardToast,
+} from './types';
+import {
+  applyMockExamRewards,
+  applyPracticeAnswerOutcome,
+  createInitialGamificationState,
+} from './utils/gamification';
 import {buildExamAttempt} from './utils/scoring';
 import {
   loadAttempts,
+  loadGamification,
   loadPreferences,
   saveAttempts,
+  saveGamification,
   savePreferences,
 } from './utils/storage';
 
 export default function App() {
   const initialPrefs = loadPreferences();
+  const initialAttempts = loadAttempts();
 
   const [view, setView] = useState<AppView>('overview');
   const [level, setLevel] = useState<ExamLevel>(initialPrefs.level);
@@ -30,13 +48,48 @@ export default function App() {
     initialPrefs.mockDurationMinutes,
   );
   const [theme, setTheme] = useState<AppTheme>(initialPrefs.theme);
-  const [attempts, setAttempts] = useState<ExamAttempt[]>(() => loadAttempts());
+  const [attempts, setAttempts] = useState<ExamAttempt[]>(initialAttempts);
+  const [gamification, setGamification] = useState<GamificationState>(() =>
+    loadGamification(initialAttempts),
+  );
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
   const [inspectedAttempt, setInspectedAttempt] = useState<ExamAttempt | null>(null);
   const [inspectedFromHistory, setInspectedFromHistory] = useState(false);
 
+  const [toasts, setToasts] = useState<RewardToast[]>([]);
+  const [sessionCombo, setSessionCombo] = useState(0);
+  const [lastXpFeedback, setLastXpFeedback] = useState<XpFeedback | null>(null);
+
   const sessionRef = useRef<ActiveSession | null>(null);
   sessionRef.current = activeSession;
+
+  const gamificationRef = useRef<GamificationState>(gamification);
+  gamificationRef.current = gamification;
+
+  // Guard against farming XP/combos/daily counts via "Retry question" within the same session
+  const awardedIdsRef = useRef<Set<string>>(new Set());
+  const feedbackSeqRef = useRef(0);
+
+  const pushToasts = useCallback((items: RewardToast[]) => {
+    if (items.length === 0) return;
+    setToasts((prev) => [...prev, ...items].slice(-8));
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const commitGamification = useCallback((next: GamificationState) => {
+    gamificationRef.current = next;
+    setGamification(next);
+    saveGamification(next);
+  }, []);
+
+  const resetSessionFeedback = useCallback(() => {
+    awardedIdsRef.current = new Set();
+    setSessionCombo(0);
+    setLastXpFeedback(null);
+  }, []);
 
   const persistPrefs = useCallback(
     (nextLevel: ExamLevel, nextDuration: number, nextTheme: AppTheme) => {
@@ -82,19 +135,32 @@ export default function App() {
 
   const finalizeSession = useCallback(
     (session: ActiveSession, timedOut: boolean) => {
-      const attempt = buildExamAttempt(session, timedOut);
+      let attempt = buildExamAttempt(session, timedOut);
+
+      if (session.mode === 'mock') {
+        const {nextState, summary, toasts: mockToasts} = applyMockExamRewards(
+          gamificationRef.current,
+          attempt,
+        );
+        attempt = {...attempt, rewardsSummary: summary};
+        commitGamification(nextState);
+        pushToasts(mockToasts);
+      }
+
+      sessionRef.current = null;
       setAttempts((prev) => {
         const updated = [attempt, ...prev];
         saveAttempts(updated);
         return updated;
       });
       setActiveSession(null);
+      resetSessionFeedback();
       setInspectedAttempt(attempt);
       setInspectedFromHistory(false);
       setView('results');
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [],
+    [commitGamification, pushToasts, resetSessionFeedback],
   );
 
   // Accurate Mock Exam countdown timer with automatic submission on timeout
@@ -137,11 +203,13 @@ export default function App() {
         persistPrefs(overrideLevel, mockDurationMinutes, theme);
       }
       const questions = getQuestionsForLevel(targetLevel, subjectFilter, topicFilter);
+      resetSessionFeedback();
       setActiveSession({
         mode: 'practice',
         level: targetLevel,
         subjectFilter,
         topicFilter,
+        isMistakeReview: false,
         questions,
         answers: {},
         flaggedIds: [],
@@ -153,7 +221,52 @@ export default function App() {
       setView('session');
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [level, mockDurationMinutes, persistPrefs, theme],
+    [level, mockDurationMinutes, persistPrefs, resetSessionFeedback, theme],
+  );
+
+  const startMistakeReviewSession = useCallback(
+    (subjectFilter: string | null = null, topicFilter: string | null = null) => {
+      const mistakeSet = new Set(gamificationRef.current.mistakeIds);
+      let questions = SAMPLE_QUESTIONS.filter((q) => {
+        if (!mistakeSet.has(q.id)) return false;
+        if (subjectFilter && q.subject !== subjectFilter) return false;
+        if (topicFilter && q.topic !== topicFilter) return false;
+        return true;
+      });
+
+      // Prefer active level mistakes when opening the general Mistake Review Queue
+      if (!subjectFilter && !topicFilter) {
+        const levelSpecific = questions.filter((q) => q.level === 'both' || q.level === level);
+        if (levelSpecific.length > 0) {
+          questions = levelSpecific;
+        }
+      }
+
+      if (questions.length === 0) {
+        setView('progress');
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        return;
+      }
+
+      resetSessionFeedback();
+      setActiveSession({
+        mode: 'practice',
+        level,
+        subjectFilter,
+        topicFilter,
+        isMistakeReview: true,
+        questions,
+        answers: {},
+        flaggedIds: [],
+        currentIndex: 0,
+        startedAt: Date.now(),
+        configuredDurationSeconds: null,
+        remainingSeconds: null,
+      });
+      setView('session');
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    },
+    [level, resetSessionFeedback],
   );
 
   const startMockSession = useCallback(
@@ -162,11 +275,13 @@ export default function App() {
       persistPrefs(level, durationMinutes, theme);
       const questions = getQuestionsForLevel(level);
       const durationSeconds = durationMinutes * 60;
+      resetSessionFeedback();
       setActiveSession({
         mode: 'mock',
         level,
         subjectFilter: null,
         topicFilter: null,
+        isMistakeReview: false,
         questions,
         answers: {},
         flaggedIds: [],
@@ -178,37 +293,74 @@ export default function App() {
       setView('session');
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [level, persistPrefs, theme],
+    [level, persistPrefs, resetSessionFeedback, theme],
   );
 
   const handleNavigate = useCallback(
-    (target: 'overview' | 'practice' | 'mock-setup' | 'history') => {
+    (target: 'overview' | 'practice' | 'mock-setup' | 'progress' | 'history') => {
       if (target === 'practice') {
         startPracticeSession(null);
         return;
       }
-      setActiveSession((prev) => (target === 'overview' || target === 'history' || target === 'mock-setup' ? null : prev));
+      resetSessionFeedback();
+      setActiveSession(null);
       setView(target);
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [startPracticeSession],
+    [resetSessionFeedback, startPracticeSession],
   );
 
-  const handleSelectAnswer = useCallback((questionId: string, choiceIndex: number) => {
-    setActiveSession((prev) => {
-      if (!prev) return prev;
-      if (prev.mode === 'practice' && typeof prev.answers[questionId] === 'number') {
-        return prev;
+  const handleSelectAnswer = useCallback(
+    (questionId: string, choiceIndex: number) => {
+      const current = sessionRef.current;
+      if (!current) return;
+      if (current.mode === 'practice' && typeof current.answers[questionId] === 'number') {
+        return;
       }
-      return {
-        ...prev,
-        answers: {
-          ...prev.answers,
-          [questionId]: choiceIndex,
-        },
-      };
-    });
-  }, []);
+
+      setActiveSession((prev) => {
+        if (!prev) return prev;
+        if (prev.mode === 'practice' && typeof prev.answers[questionId] === 'number') {
+          return prev;
+        }
+        return {
+          ...prev,
+          answers: {
+            ...prev.answers,
+            [questionId]: choiceIndex,
+          },
+        };
+      });
+
+      if (current.mode === 'practice' && !awardedIdsRef.current.has(questionId)) {
+        const question = current.questions.find((q) => q.id === questionId);
+        if (question) {
+          awardedIdsRef.current.add(questionId);
+          const isCorrect = choiceIndex === question.correctIndex;
+          const outcome = applyPracticeAnswerOutcome(
+            gamificationRef.current,
+            question,
+            isCorrect,
+            current.level,
+            Boolean(current.isMistakeReview),
+          );
+          commitGamification(outcome.nextState);
+          setSessionCombo(isCorrect ? outcome.comboCount : 0);
+          feedbackSeqRef.current += 1;
+          setLastXpFeedback({
+            id: feedbackSeqRef.current,
+            questionId,
+            xp: outcome.xpEarned,
+            isCorrect,
+            combo: outcome.comboCount,
+            mistakeCleared: outcome.mistakeCleared,
+          });
+          pushToasts(outcome.toasts);
+        }
+      }
+    },
+    [commitGamification, pushToasts],
+  );
 
   const handleClearAnswer = useCallback((questionId: string) => {
     setActiveSession((prev) => {
@@ -243,40 +395,51 @@ export default function App() {
     });
   }, []);
 
-  const handleChangePracticeSubject = useCallback((subject: string | null) => {
-    setActiveSession((prev) => {
-      if (!prev || prev.mode !== 'practice') return prev;
-      const questions = getQuestionsForLevel(prev.level, subject, null);
-      return {
-        ...prev,
-        subjectFilter: subject,
-        topicFilter: null,
-        questions,
-        answers: {},
-        flaggedIds: [],
-        currentIndex: 0,
-        startedAt: Date.now(),
-      };
-    });
-  }, []);
+  const handleChangePracticeSubject = useCallback(
+    (subject: string | null) => {
+      resetSessionFeedback();
+      setActiveSession((prev) => {
+        if (!prev || prev.mode !== 'practice') return prev;
+        const questions = getQuestionsForLevel(prev.level, subject, null);
+        return {
+          ...prev,
+          subjectFilter: subject,
+          topicFilter: null,
+          isMistakeReview: false,
+          questions,
+          answers: {},
+          flaggedIds: [],
+          currentIndex: 0,
+          startedAt: Date.now(),
+        };
+      });
+    },
+    [resetSessionFeedback],
+  );
 
-  const handleChangePracticeTopic = useCallback((topic: string | null) => {
-    setActiveSession((prev) => {
-      if (!prev || prev.mode !== 'practice' || !prev.subjectFilter) return prev;
-      const questions = getQuestionsForLevel(prev.level, prev.subjectFilter, topic);
-      return {
-        ...prev,
-        topicFilter: topic,
-        questions,
-        answers: {},
-        flaggedIds: [],
-        currentIndex: 0,
-        startedAt: Date.now(),
-      };
-    });
-  }, []);
+  const handleChangePracticeTopic = useCallback(
+    (topic: string | null) => {
+      resetSessionFeedback();
+      setActiveSession((prev) => {
+        if (!prev || prev.mode !== 'practice' || !prev.subjectFilter) return prev;
+        const questions = getQuestionsForLevel(prev.level, prev.subjectFilter, topic);
+        return {
+          ...prev,
+          topicFilter: topic,
+          isMistakeReview: false,
+          questions,
+          answers: {},
+          flaggedIds: [],
+          currentIndex: 0,
+          startedAt: Date.now(),
+        };
+      });
+    },
+    [resetSessionFeedback],
+  );
 
   const handleResetSession = useCallback(() => {
+    resetSessionFeedback();
     setActiveSession((prev) => {
       if (!prev) return prev;
       return {
@@ -287,7 +450,7 @@ export default function App() {
         startedAt: Date.now(),
       };
     });
-  }, []);
+  }, [resetSessionFeedback]);
 
   const handleSubmitSession = useCallback(() => {
     if (!activeSession) return;
@@ -306,8 +469,37 @@ export default function App() {
     saveAttempts([]);
   }, []);
 
+  const handleUpdateDailyGoal = useCallback(
+    (goal: number) => {
+      const clamped = Math.max(5, Math.min(200, Math.round(goal)));
+      commitGamification({...gamificationRef.current, dailyGoal: clamped});
+    },
+    [commitGamification],
+  );
+
+  const handleUpdateTargetExamDate = useCallback(
+    (date: string | null) => {
+      commitGamification({...gamificationRef.current, targetExamDate: date});
+    },
+    [commitGamification],
+  );
+
+  const handleResetGamification = useCallback(() => {
+    const fresh = createInitialGamificationState();
+    commitGamification(fresh);
+    setToasts([]);
+    resetSessionFeedback();
+  }, [commitGamification, resetSessionFeedback]);
+
   const handleRetakeFromResults = useCallback(() => {
     if (!inspectedAttempt) return;
+    if (inspectedAttempt.isMistakeReview) {
+      startMistakeReviewSession(
+        inspectedAttempt.subjectFilter,
+        inspectedAttempt.topicFilter ?? null,
+      );
+      return;
+    }
     if (inspectedAttempt.mode === 'mock') {
       setLevel(inspectedAttempt.level);
       setActiveSession(null);
@@ -320,7 +512,7 @@ export default function App() {
         inspectedAttempt.topicFilter ?? null,
       );
     }
-  }, [inspectedAttempt, startPracticeSession]);
+  }, [inspectedAttempt, startMistakeReviewSession, startPracticeSession]);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -337,12 +529,34 @@ export default function App() {
           <OverviewView
             level={level}
             attempts={attempts}
+            gamification={gamification}
             onLevelChange={handleLevelChange}
             onStartPractice={(subjectFilter, topicFilter) =>
               startPracticeSession(subjectFilter ?? null, undefined, topicFilter ?? null)
             }
+            onStartMistakeReview={(subjectFilter, topicFilter) =>
+              startMistakeReviewSession(subjectFilter ?? null, topicFilter ?? null)
+            }
+            onUpdateTargetExamDate={handleUpdateTargetExamDate}
             onOpenMockSetup={() => handleNavigate('mock-setup')}
             onOpenHistory={() => handleNavigate('history')}
+            onOpenProgress={() => handleNavigate('progress')}
+          />
+        )}
+
+        {view === 'progress' && (
+          <ProgressView
+            level={level}
+            gamification={gamification}
+            onUpdateDailyGoal={handleUpdateDailyGoal}
+            onUpdateTargetExamDate={handleUpdateTargetExamDate}
+            onStartMistakeReview={(subjectFilter, topicFilter) =>
+              startMistakeReviewSession(subjectFilter ?? null, topicFilter ?? null)
+            }
+            onStartPractice={(subjectFilter, topicFilter) =>
+              startPracticeSession(subjectFilter ?? null, undefined, topicFilter ?? null)
+            }
+            onResetGamification={handleResetGamification}
           />
         )}
 
@@ -359,6 +573,8 @@ export default function App() {
         {view === 'session' && activeSession && (
           <QuizSessionView
             session={activeSession}
+            sessionCombo={sessionCombo}
+            lastXpFeedback={lastXpFeedback}
             onSelectAnswer={handleSelectAnswer}
             onClearAnswer={handleClearAnswer}
             onToggleFlag={handleToggleFlag}
@@ -398,7 +614,8 @@ export default function App() {
           <div>
             <p className="font-display text-sm font-medium text-navy">Lingkod Reviewer</p>
             <p className="mt-0.5">
-              Career Service Examination prep · Scores and theme saved locally in this browser
+              Career Service Examination prep · Progress, scores, and theme saved locally in this
+              browser
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -407,6 +624,8 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <RewardToastLayer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }

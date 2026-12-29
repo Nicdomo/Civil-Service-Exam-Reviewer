@@ -3,18 +3,21 @@ import {Menu, X} from 'lucide-react';
 import {AppTheme, AppView} from '../types';
 import {ThemeSwitcher} from './ThemeSwitcher';
 
+type HeaderNavTarget = 'overview' | 'practice' | 'mock-setup' | 'progress' | 'history';
+
 interface HeaderProps {
   activeView: AppView;
   sessionMode: 'practice' | 'mock' | null;
   theme: AppTheme;
   onThemeChange: (theme: AppTheme) => void;
-  onNavigate: (target: 'overview' | 'practice' | 'mock-setup' | 'history') => void;
+  onNavigate: (target: HeaderNavTarget) => void;
 }
 
-const NAV_ITEMS: {id: 'overview' | 'practice' | 'mock-setup' | 'history'; label: string}[] = [
+const NAV_ITEMS: {id: HeaderNavTarget; label: string}[] = [
   {id: 'overview', label: 'Overview'},
   {id: 'practice', label: 'Practice'},
   {id: 'mock-setup', label: 'Mock Exam'},
+  {id: 'progress', label: 'Progress'},
   {id: 'history', label: 'History'},
 ];
 
@@ -27,16 +30,17 @@ export function Header({
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isNavActive = (id: 'overview' | 'practice' | 'mock-setup' | 'history') => {
+  const isNavActive = (id: HeaderNavTarget) => {
     if (id === 'overview') return activeView === 'overview';
     if (id === 'practice') return activeView === 'session' && sessionMode === 'practice';
     if (id === 'mock-setup') {
       return activeView === 'mock-setup' || (activeView === 'session' && sessionMode === 'mock');
     }
+    if (id === 'progress') return activeView === 'progress';
     return activeView === 'history' || activeView === 'results';
   };
 
-  const handleSelect = (id: 'overview' | 'practice' | 'mock-setup' | 'history') => {
+  const handleSelect = (id: HeaderNavTarget) => {
     setMobileOpen(false);
     onNavigate(id);
   };

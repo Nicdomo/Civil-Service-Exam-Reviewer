@@ -1,5 +1,16 @@
 import {useState} from 'react';
-import {ArrowRight, BookOpen, CheckCircle2, Clock, Scale} from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Flame,
+  RotateCcw,
+  Scale,
+  ShieldCheck,
+  Trophy,
+} from 'lucide-react';
 import {
   getQuestionsForLevel,
   getSubjectsForLevel,
@@ -9,7 +20,15 @@ import {
   OFFICIAL_LEVEL_SPECS,
   SAMPLE_QUESTIONS,
 } from '../data/questions';
-import {ExamAttempt, ExamLevel} from '../types';
+import {ExamAttempt, ExamLevel, GamificationState} from '../types';
+import {
+  getDateKey,
+  getEffectiveStreak,
+  getExamCountdownInfo,
+  getRankInfo,
+  getTopicMastery,
+  MASTERY_THRESHOLD,
+} from '../utils/gamification';
 import {formatPercent} from '../utils/scoring';
 
 const HERO_IMAGE_SRC = '/src/assets/images/hero_civic_study_desk_1798482032455.jpg';
@@ -17,21 +36,73 @@ const HERO_IMAGE_SRC = '/src/assets/images/hero_civic_study_desk_1798482032455.j
 interface OverviewViewProps {
   level: ExamLevel;
   attempts: ExamAttempt[];
+  gamification: GamificationState;
   onLevelChange: (level: ExamLevel) => void;
   onStartPractice: (subjectFilter?: string | null, topicFilter?: string | null) => void;
+  onStartMistakeReview: (subjectFilter?: string | null, topicFilter?: string | null) => void;
+  onUpdateTargetExamDate: (date: string | null) => void;
   onOpenMockSetup: () => void;
   onOpenHistory: () => void;
+  onOpenProgress: () => void;
+}
+
+function DailyGoalRing({count, goal}: {count: number; goal: number}) {
+  const safeGoal = Math.max(1, goal);
+  const ratio = Math.min(1, count / safeGoal);
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - ratio);
+  const reached = count >= safeGoal;
+
+  return (
+    <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+      <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+        <circle
+          cx="28"
+          cy="28"
+          r={radius}
+          fill="none"
+          stroke="var(--theme-surface-muted)"
+          strokeWidth="5"
+        />
+        <circle
+          cx="28"
+          cy="28"
+          r={radius}
+          fill="none"
+          stroke={reached ? 'var(--theme-pass)' : 'var(--theme-gold)'}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          className="transition-[stroke-dashoffset] duration-500 ease-out"
+        />
+      </svg>
+      <span
+        className={`absolute font-mono text-[11px] font-semibold tabular-nums ${
+          reached ? 'text-pass' : 'text-navy'
+        }`}
+      >
+        {Math.round(ratio * 100)}%
+      </span>
+    </div>
+  );
 }
 
 export function OverviewView({
   level,
   attempts,
+  gamification,
   onLevelChange,
   onStartPractice,
+  onStartMistakeReview,
+  onUpdateTargetExamDate,
   onOpenMockSetup,
   onOpenHistory,
+  onOpenProgress,
 }: OverviewViewProps) {
   const [imageError, setImageError] = useState(false);
+  const [editingDate, setEditingDate] = useState(false);
 
   const eligibleQuestions = getQuestionsForLevel(level);
   const subjects = getSubjectsForLevel(level);
@@ -42,6 +113,22 @@ export function OverviewView({
     levelAttempts.length > 0
       ? levelAttempts.reduce((best, cur) => (cur.percentage > best.percentage ? cur : best))
       : null;
+
+  const todayKey = getDateKey();
+  const todayCount = gamification.dailyCountsByDate[todayKey] ?? 0;
+  const remainingToday = Math.max(0, gamification.dailyGoal - todayCount);
+  const goalComplete = todayCount >= gamification.dailyGoal;
+
+  const streakInfo = getEffectiveStreak(gamification, todayKey);
+  const rankInfo = getRankInfo(gamification.totalXp);
+  const countdown = getExamCountdownInfo(gamification.targetExamDate);
+
+  const eligibleIdSet = new Set(eligibleQuestions.map((q) => q.id));
+  const levelMistakeCount = gamification.mistakeIds.filter((id) => eligibleIdSet.has(id)).length;
+  const totalMistakeCount = gamification.mistakeIds.length;
+  const displayMistakeCount = levelMistakeCount > 0 ? levelMistakeCount : totalMistakeCount;
+
+  const unlockedBadgeCount = Object.keys(gamification.unlockedBadges).length;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -68,17 +155,17 @@ export function OverviewView({
 
             {/* Level Selector */}
             <div className="mt-8">
-              <div className="flex items-center justify-between max-w-md">
+              <div className="flex w-full items-center justify-between lg:max-w-md">
                 <span className="text-xs font-semibold text-navy">Select Exam Level</span>
-                <span className="text-xs font-mono tabular-nums text-ink-muted">
-                  {eligibleQuestions.length} sample items ready
+                <span className="font-mono text-xs tabular-nums text-ink-muted">
+                  {eligibleQuestions.length} items ready
                 </span>
               </div>
 
               <div
                 role="tablist"
                 aria-label="Exam level selection"
-                className="mt-2.5 grid max-w-md grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1"
+                className="mt-2.5 grid w-full grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1 lg:max-w-md"
               >
                 {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
                   const active = level === item;
@@ -107,11 +194,11 @@ export function OverviewView({
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
             <button
               type="button"
               onClick={() => onStartPractice(null)}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap lg:min-h-[44px] lg:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Start Practice Mode
@@ -120,7 +207,7 @@ export function OverviewView({
             <button
               type="button"
               onClick={onOpenMockSetup}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap lg:min-h-[44px] lg:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <Clock className="h-4 w-4 text-gold" aria-hidden="true" />
               Configure Mock Exam
@@ -169,67 +256,263 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Full-Width 4-Column Summary Strip */}
+      {/* Study Momentum Strip */}
       <section
-        aria-label="Reviewer summary"
-        className="mt-10 grid grid-cols-2 divide-y divide-line rounded-lg border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        aria-label="Study momentum"
+        className="mt-10 grid grid-cols-1 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0"
       >
-        <div className="p-5 sm:p-6">
-          <p className="text-xs font-medium text-ink-muted">Eligible Sample Items</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-navy">
-            {eligibleQuestions.length}
-            <span className="ml-1.5 text-sm font-normal text-ink-muted">
-              / {SAMPLE_QUESTIONS.length} total
+        {/* 1. Day Streak */}
+        <button
+          type="button"
+          onClick={onOpenProgress}
+          className="group flex flex-col justify-between p-5 text-left transition-colors hover:bg-canvas/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-ink-muted">Day Streak</span>
+            <Flame
+              className={`h-4 w-4 ${
+                streakInfo.streak > 0
+                  ? streakInfo.activeToday
+                    ? 'animate-flame-bounce text-warn'
+                    : 'text-gold'
+                  : 'text-line-strong'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="mt-2.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-semibold tabular-nums text-navy">
+              {streakInfo.streak}
             </span>
+            <span className="text-xs font-medium text-ink-muted">
+              {streakInfo.streak === 1 ? 'day' : 'days'}
+            </span>
+          </div>
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs">
+            {streakInfo.activeToday ? (
+              <span className="font-medium text-pass">Active today</span>
+            ) : streakInfo.atRisk ? (
+              <span className="font-medium text-warn">Study today to keep it</span>
+            ) : (
+              <span className="text-ink-muted">Answer 1 item to start</span>
+            )}
+            {gamification.streakShields > 0 && (
+              <span className="ml-auto inline-flex items-center gap-1 font-mono text-[11px] text-ink-muted">
+                <ShieldCheck className="h-3 w-3 text-gold" aria-hidden="true" />
+                {gamification.streakShields}
+              </span>
+            )}
           </p>
-        </div>
+        </button>
 
-        <div className="border-l border-line p-5 sm:border-l-0 sm:p-6">
-          <p className="text-xs font-medium text-ink-muted">Passing Standard</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-navy">
-            80.00%
-          </p>
-        </div>
-
-        <div className="p-5 sm:p-6">
-          <p className="text-xs font-medium text-ink-muted">Best {LEVEL_LABELS[level]} Score</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-navy">
-            {bestAttempt ? formatPercent(bestAttempt.percentage) : '—'}
-          </p>
-        </div>
-
-        <div className="border-l border-line p-5 sm:border-l-0 sm:p-6">
-          <p className="text-xs font-medium text-ink-muted">Saved Attempts</p>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <p className="font-mono text-2xl font-semibold tabular-nums text-navy">
-              {attempts.length}
+        {/* 2. Today's Goal */}
+        <button
+          type="button"
+          onClick={onOpenProgress}
+          className="flex items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-canvas/70 sm:border-l sm:border-line lg:border-l-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+        >
+          <div className="min-w-0">
+            <span className="text-xs font-medium text-ink-muted">Today&apos;s Goal</span>
+            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-navy">
+              {todayCount}
+              <span className="ml-1 text-sm font-normal text-ink-muted">
+                / {gamification.dailyGoal}
+              </span>
             </p>
-            {attempts.length > 0 && (
+            <p className={`mt-1.5 text-xs ${goalComplete ? 'font-medium text-pass' : 'text-ink-muted'}`}>
+              {goalComplete ? 'Goal hit! +50 XP bonus' : `${remainingToday} left today`}
+            </p>
+          </div>
+          <DailyGoalRing count={todayCount} goal={gamification.dailyGoal} />
+        </button>
+
+        {/* 3. Rank & XP */}
+        <button
+          type="button"
+          onClick={onOpenProgress}
+          className="flex flex-col justify-between p-5 text-left transition-colors hover:bg-canvas/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-ink-muted">Rank &amp; XP</span>
+            <Trophy className="h-4 w-4 text-gold" aria-hidden="true" />
+          </div>
+          <div className="mt-2 flex items-baseline justify-between gap-2">
+            <span className="font-display text-xl font-semibold text-navy">
+              {rankInfo.current.title}
+            </span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-gold">
+              {gamification.totalXp.toLocaleString()} XP
+            </span>
+          </div>
+          <div className="mt-2.5">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+              <div
+                className="h-full w-full origin-left rounded-full bg-gold transition-transform duration-500 ease-out"
+                style={{transform: `scaleX(${Math.max(0.02, rankInfo.progressPct / 100)})`}}
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-ink-muted">
+              {rankInfo.next
+                ? `${rankInfo.xpNeededForNext.toLocaleString()} XP to ${rankInfo.next.title}`
+                : 'Top public service rank'}
+            </p>
+          </div>
+        </button>
+
+        {/* 4. Exam Countdown */}
+        <div className="flex flex-col justify-between p-5 sm:border-l sm:border-line lg:border-l-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-ink-muted">Exam Countdown</span>
+            <CalendarDays className="h-4 w-4 text-gold" aria-hidden="true" />
+          </div>
+
+          {editingDate ? (
+            <div className="mt-2.5 space-y-2">
+              <input
+                type="date"
+                value={gamification.targetExamDate ?? ''}
+                onChange={(e) => {
+                  onUpdateTargetExamDate(e.target.value || null);
+                  setEditingDate(false);
+                }}
+                aria-label="Target exam date"
+                className="min-h-[36px] w-full rounded-md border border-line-strong bg-canvas px-2.5 py-1 text-xs font-medium text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              />
               <button
                 type="button"
-                onClick={onOpenHistory}
-                className="text-xs font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy whitespace-nowrap"
+                onClick={() => setEditingDate(false)}
+                className="text-xs font-medium text-ink-muted hover:text-navy"
               >
-                View history
+                Cancel
               </button>
-            )}
-          </div>
+            </div>
+          ) : countdown ? (
+            <>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="font-mono text-2xl font-semibold tabular-nums text-navy">
+                  {countdown.isToday ? 'Today' : Math.abs(countdown.daysLeft)}
+                </span>
+                {!countdown.isToday && (
+                  <span className="text-xs font-medium text-ink-muted">
+                    {countdown.isPast ? 'days past' : countdown.daysLeft === 1 ? 'day left' : 'days left'}
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                <span className="font-mono tabular-nums text-ink-muted">
+                  {gamification.targetExamDate}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditingDate(true)}
+                  className="font-medium text-navy underline decoration-line-strong underline-offset-4 hover:decoration-navy"
+                >
+                  Change
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 font-display text-lg font-semibold text-navy">No date set</p>
+              <button
+                type="button"
+                onClick={() => setEditingDate(true)}
+                className="mt-1.5 inline-flex items-center gap-1 self-start text-xs font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
+              >
+                Set exam date
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
       </section>
 
+      {/* Secondary Quick Stats Line */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 text-xs text-ink-muted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
+          <span>
+            Bank: <strong className="text-navy">{eligibleQuestions.length}</strong> / {SAMPLE_QUESTIONS.length}
+          </span>
+          <span>
+            Best ({LEVEL_LABELS[level]}):{' '}
+            <strong className="text-navy">
+              {bestAttempt ? formatPercent(bestAttempt.percentage) : '—'}
+            </strong>
+          </span>
+          <span>
+            Badges: <strong className="text-navy">{unlockedBadgeCount}/12</strong>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={onOpenProgress}
+            className="font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
+          >
+            View progress &amp; badges
+          </button>
+          {attempts.length > 0 && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
+            >
+              History ({attempts.length})
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mistake Review Queue Banner */}
+      {displayMistakeCount > 0 && (
+        <section
+          aria-label="Mistake review queue"
+          className="mt-6 flex flex-col justify-between gap-4 rounded-lg border border-warn-line bg-warn-soft/75 px-5 py-4 sm:flex-row sm:items-center sm:px-6"
+        >
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface text-warn ring-1 ring-warn-line">
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-navy">
+                Mistake Review Queue
+                <span className="ml-2 font-mono text-xs font-semibold tabular-nums text-warn">
+                  {levelMistakeCount > 0
+                    ? `${levelMistakeCount} to clear`
+                    : `${totalMistakeCount} from other level`}
+                </span>
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Retake missed items to clear them from your queue and earn bonus XP.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onStartMistakeReview(null, null)}
+            className="inline-flex min-h-[46px] w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:self-auto sm:py-2 sm:text-xs"
+          >
+            Review Mistakes
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </section>
+      )}
+
       {/* Study Modes Comparison */}
-      <section className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <section className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="flex flex-col justify-between rounded-lg border border-line bg-surface p-6 sm:p-7">
           <div>
             <p className="text-xs font-semibold text-gold">01. Self-Paced Review</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Practice Mode</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Drill all {eligibleQuestions.length} items or focus on one subject or topic with
-              instant explanations.
+              Drill all {eligibleQuestions.length} items or one topic with instant explanations,
+              combos, and live XP.
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-            <span className="text-xs text-ink-muted">Untimed · Instant explanations</span>
+            <span className="text-xs text-ink-muted">Untimed · Live XP &amp; combos</span>
             <button
               type="button"
               onClick={() => onStartPractice(null)}
@@ -246,12 +529,12 @@ export function OverviewView({
             <p className="text-xs font-semibold text-gold">02. Exam Simulation</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-navy">Timed Mock Exam</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              Set your timer, answer without hints, and get a subject-by-subject 80.00% breakdown
-              on submit.
+              Answer under a real timer with no hints, then unlock a full 80.00% breakdown and XP
+              rewards on submit.
             </p>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-            <span className="text-xs text-ink-muted">Custom timer · Flag &amp; review</span>
+            <span className="text-xs text-ink-muted">Custom timer · Big bonus on 80%+</span>
             <button
               type="button"
               onClick={onOpenMockSetup}
@@ -264,7 +547,7 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* Subject Coverage Table */}
+      {/* Subject Coverage Table with Topic Mastery */}
       <section className="mt-12">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
@@ -272,11 +555,11 @@ export function OverviewView({
               Subject Coverage — {LEVEL_LABELS[level]}
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Includes {officialSpec.exclusiveSubject}. Pick a subject or topic to practice.
+              Includes {officialSpec.exclusiveSubject}. Reach 80.00%+ on a topic to master it.
             </p>
           </div>
-          <p className="text-xs font-mono tabular-nums text-ink-muted">
-            {subjects.length} subjects · {eligibleQuestions.length} sample items
+          <p className="font-mono text-xs tabular-nums text-ink-muted">
+            {subjects.length} subjects · {eligibleQuestions.length} items
           </p>
         </div>
 
@@ -294,6 +577,10 @@ export function OverviewView({
                   ? (subjectCorrect / subjectResponses.length) * 100
                   : null;
 
+              const masteredInSubject = topics.filter(
+                ({topic}) => getTopicMastery(gamification, level, subject, topic).status === 'mastered',
+              ).length;
+
               return (
                 <div
                   key={subject}
@@ -308,20 +595,19 @@ export function OverviewView({
                           {isExclusive ? `${LEVEL_LABELS[level]} only` : 'Core subject'}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs font-mono tabular-nums text-ink-muted">
-                        {count} {count === 1 ? 'sample question' : 'sample questions'}
+                      <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
+                        {count} {count === 1 ? 'item' : 'items'}
                         <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
                           ·
                         </span>
-                        {topics.length} {topics.length === 1 ? 'topic' : 'topics'}
+                        {masteredInSubject}/{topics.length} mastered
                         {latestPct !== null && (
                           <>
                             <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
                               ·
                             </span>
-                            <span className={latestPct >= 80 ? 'text-pass' : 'text-fail'}>
-                              {formatPercent(latestPct)} cumulative accuracy ({subjectCorrect}/
-                              {subjectResponses.length})
+                            <span className={latestPct >= MASTERY_THRESHOLD ? 'text-pass' : 'text-fail'}>
+                              {formatPercent(latestPct)} accuracy
                             </span>
                           </>
                         )}
@@ -338,45 +624,83 @@ export function OverviewView({
                     </button>
                   </div>
 
-                  {/* Topic Drill List */}
-                  <div className="mt-4 border-t border-line/70 pt-3.5">
-                    <div className="flex flex-wrap gap-2">
-                      {topics.map(({topic, count: topicCount}) => {
-                        const topicResponses = subjectResponses.filter((r) => r.topic === topic);
-                        const topicCorrect = topicResponses.filter((r) => r.isCorrect).length;
-                        const topicPct =
-                          topicResponses.length > 0
-                            ? (topicCorrect / topicResponses.length) * 100
-                            : null;
+                  {/* Topic Mastery Cards Grid */}
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-line/70 pt-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {topics.map(({topic, count: topicCount}) => {
+                      const mastery = getTopicMastery(gamification, level, subject, topic);
+                      const pct = mastery.accuracyPct ?? 0;
+                      const isMastered = mastery.status === 'mastered';
+                      const isNew = mastery.status === 'new';
 
-                        return (
-                          <button
-                            key={`${subject}-${topic}`}
-                            type="button"
-                            onClick={() => onStartPractice(subject, topic)}
-                            className="group inline-flex min-h-[36px] items-center gap-2 rounded-md border border-line bg-canvas px-3 py-1.5 text-left text-xs transition-colors hover:border-navy hover:bg-navy-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                          >
-                            <span className="font-medium text-navy">{topic}</span>
-                            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                              {topicCount}
+                      return (
+                        <button
+                          key={`${subject}-${topic}`}
+                          type="button"
+                          onClick={() => onStartPractice(subject, topic)}
+                          className={`group flex flex-col justify-between gap-2.5 rounded-md border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                            isMastered
+                              ? 'border-pass-line/90 bg-pass-soft/35 hover:border-pass'
+                              : 'border-line bg-canvas hover:border-navy hover:bg-navy-soft/40'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-xs font-semibold leading-snug text-navy">
+                              {topic}
                             </span>
-                            {topicPct !== null && (
-                              <span
-                                className={`font-mono text-[11px] font-medium tabular-nums ${
-                                  topicPct >= 80 ? 'text-pass' : 'text-fail'
-                                }`}
-                              >
-                                · {Math.round(topicPct)}%
-                              </span>
-                            )}
                             <ArrowRight
-                              className="h-3 w-3 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy"
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-navy"
                               aria-hidden="true"
                             />
-                          </button>
-                        );
-                      })}
-                    </div>
+                          </div>
+
+                          <div>
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span
+                                className={`font-medium ${
+                                  isMastered
+                                    ? 'text-pass'
+                                    : isNew
+                                      ? 'text-ink-muted'
+                                      : 'text-gold'
+                                }`}
+                              >
+                                {isMastered
+                                  ? 'Mastered'
+                                  : isNew
+                                    ? 'New'
+                                    : 'In progress'}
+                              </span>
+                              <span className="font-mono tabular-nums text-ink-muted">
+                                {isNew
+                                  ? `${topicCount} items`
+                                  : `${Math.round(pct)}% · ${mastery.attemptedItems}/${topicCount}`}
+                              </span>
+                            </div>
+
+                            <div className="relative mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                              <div
+                                className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${
+                                  isMastered
+                                    ? 'bg-pass'
+                                    : isNew
+                                      ? 'bg-transparent'
+                                      : pct >= MASTERY_THRESHOLD
+                                        ? 'bg-pass'
+                                        : 'bg-gold'
+                                }`}
+                                style={{transform: `scaleX(${isNew ? 0 : Math.min(1, Math.max(0.03, pct / 100))})`}}
+                              />
+                              <span
+                                aria-hidden="true"
+                                title="80% mastery threshold"
+                                className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold/80"
+                                style={{left: `${MASTERY_THRESHOLD}%`}}
+                              />
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -386,7 +710,10 @@ export function OverviewView({
 
         <p className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-          <span>CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails).</span>
+          <span>
+            CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails). Topic mastery
+            requires 80.00%+ across at least 5 items.
+          </span>
         </p>
       </section>
     </div>

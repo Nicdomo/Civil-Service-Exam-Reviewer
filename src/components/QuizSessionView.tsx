@@ -6,9 +6,12 @@ import {
   CheckCircle2,
   Clock,
   Flag,
+  Flame,
   RotateCcw,
   Send,
+  Sparkles,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import {
   formatLevelTag,
@@ -21,8 +24,19 @@ import {choiceLetter, formatClock} from '../utils/scoring';
 import {QuestionText} from './QuestionText';
 import {QuestionNavigator} from './QuestionNavigator';
 
+export interface XpFeedback {
+  id: number;
+  questionId: string;
+  xp: number;
+  isCorrect: boolean;
+  combo: number;
+  mistakeCleared: boolean;
+}
+
 interface QuizSessionViewProps {
   session: ActiveSession;
+  sessionCombo?: number;
+  lastXpFeedback?: XpFeedback | null;
   onSelectAnswer: (questionId: string, choiceIndex: number) => void;
   onClearAnswer: (questionId: string) => void;
   onToggleFlag: (questionId: string) => void;
@@ -36,6 +50,8 @@ interface QuizSessionViewProps {
 
 export function QuizSessionView({
   session,
+  sessionCombo = 0,
+  lastXpFeedback = null,
   onSelectAnswer,
   onClearAnswer,
   onToggleFlag,
@@ -169,7 +185,11 @@ export function QuizSessionView({
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
         <div>
           <p className="text-xs font-semibold text-gold">
-            {isPractice ? 'Practice Mode' : 'Timed Mock Exam'}
+            {session.isMistakeReview
+              ? 'Mistake Review'
+              : isPractice
+                ? 'Practice Mode'
+                : 'Timed Mock Exam'}
             <span className="mx-2 font-normal text-line-strong" aria-hidden="true">
               ·
             </span>
@@ -209,6 +229,16 @@ export function QuizSessionView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {isPractice && sessionCombo >= 2 && (
+            <div
+              aria-live="polite"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-warn-line bg-warn-soft px-3 py-1 font-mono text-xs font-bold tabular-nums text-warn"
+            >
+              <Flame className="h-3.5 w-3.5 animate-flame-bounce shrink-0" aria-hidden="true" />
+              <span>{sessionCombo} in a row</span>
+            </div>
+          )}
+
           {!isPractice && (
             <div
               aria-live="polite"
@@ -267,7 +297,7 @@ export function QuizSessionView({
       )}
 
       {/* Practice Subject & Topic Filter Bar */}
-      {isPractice && (
+      {isPractice && !session.isMistakeReview && (
         <div className="mt-6 space-y-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -467,18 +497,46 @@ export function QuizSessionView({
                   : 'border-fail-line bg-fail-soft/50'
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  {isCorrect ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-pass" aria-hidden="true" />
-                  ) : (
-                    <XCircle className="h-5 w-5 shrink-0 text-fail" aria-hidden="true" />
+              <div className="relative flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex items-center gap-2">
+                    {isCorrect ? (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-pass" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-5 w-5 shrink-0 text-fail" aria-hidden="true" />
+                    )}
+                    <p className={`text-sm font-semibold ${isCorrect ? 'text-pass' : 'text-fail'}`}>
+                      {isCorrect
+                        ? 'Correct answer'
+                        : `Incorrect — correct answer is ${choiceLetter(currentQuestion.correctIndex)}`}
+                    </p>
+                  </div>
+
+                  {lastXpFeedback && lastXpFeedback.questionId === currentQuestion.id && (
+                    <div className="relative inline-flex items-center gap-2">
+                      <span
+                        key={lastXpFeedback.id}
+                        className={`animate-xp-float inline-flex items-center gap-1 font-mono text-xs font-bold tabular-nums ${
+                          lastXpFeedback.isCorrect ? 'text-pass' : 'text-gold'
+                        }`}
+                      >
+                        <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                        +{lastXpFeedback.xp} XP
+                      </span>
+                      {lastXpFeedback.mistakeCleared && (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-pass">
+                          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                          Mistake cleared
+                        </span>
+                      )}
+                      {!lastXpFeedback.mistakeCleared && lastXpFeedback.combo >= 3 && (
+                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-warn">
+                          <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                          {lastXpFeedback.combo}× combo
+                        </span>
+                      )}
+                    </div>
                   )}
-                  <p className={`text-sm font-semibold ${isCorrect ? 'text-pass' : 'text-fail'}`}>
-                    {isCorrect
-                      ? 'Correct answer'
-                      : `Incorrect — correct answer is ${choiceLetter(currentQuestion.correctIndex)}`}
-                  </p>
                 </div>
 
                 <button

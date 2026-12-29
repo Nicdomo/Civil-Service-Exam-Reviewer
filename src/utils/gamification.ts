@@ -1,0 +1,823 @@
+import {getQuestionsForLevel, getSubjectsForLevel, getTopicsForSubject} from '../data/questions';
+import {
+  BadgeDefinition,
+  BadgeId,
+  ExamAttempt,
+  ExamLevel,
+  ExamRewardsSummary,
+  GamificationState,
+  RankTier,
+  ReviewerQuestion,
+  RewardToast,
+  TopicMasteryInfo,
+} from '../types';
+
+export const DEFAULT_DAILY_GOAL = 20;
+export const MASTERY_THRESHOLD = 80;
+export const MIN_MASTERY_ATTEMPTS = 5;
+
+export const XP_VALUES = {
+  practiceCorrect: 10,
+  practiceAttempt: 2,
+  comboBonusStep: 5,
+  maxPracticePerItem: 25,
+  mistakeCleared: 15,
+  dailyGoalBonus: 50,
+  topicMasteredBonus: 75,
+  mockBase: 40,
+  mockPerCorrect: 10,
+  mockPassBonus: 100,
+};
+
+export const RANK_TIERS: RankTier[] = [
+  {id: 'aspirant', title: 'Aspirant', minXp: 0, tagline: 'Starting your public service journey'},
+  {id: 'cadet', title: 'Cadet', minXp: 150, tagline: 'Building consistent study momentum'},
+  {id: 'clerk', title: 'Clerk', minXp: 400, tagline: 'Sharp on fundamentals and daily drills'},
+  {id: 'analyst', title: 'Analyst', minXp: 800, tagline: 'Reading patterns with confidence'},
+  {id: 'officer', title: 'Officer', minXp: 1400, tagline: 'Steady under timed exam pressure'},
+  {id: 'specialist', title: 'Specialist', minXp: 2200, tagline: 'Commanding core subjects at 80%+'},
+  {id: 'director', title: 'Director', minXp: 3400, tagline: 'Leading the pack in readiness'},
+  {id: 'lingkod-bayan', title: 'Lingkod Bayan', minXp: 5000, tagline: 'Ready to serve with excellence'},
+];
+
+export const BADGE_DEFINITIONS: BadgeDefinition[] = [
+  {id: 'first-step', title: 'First Step', description: 'Answer your first question', target: 1},
+  {id: 'warming-up', title: 'Warming Up', description: 'Hit your daily question goal', target: 1},
+  {id: 'streak-3', title: '3-Day Spark', description: 'Reach a 3-day study streak', target: 3},
+  {id: 'streak-7', title: 'Weekly Regular', description: 'Reach a 7-day study streak', target: 7},
+  {id: 'streak-14', title: 'Iron Habit', description: 'Reach a 14-day study streak', target: 14},
+  {id: 'combo-5', title: 'Combo Starter', description: 'Get 5 right answers in a row', target: 5},
+  {id: 'combo-10', title: 'Hot Streak', description: 'Get 10 right answers in a row', target: 10},
+  {
+    id: 'mistake-sweeper',
+    title: 'Mistake Sweeper',
+    description: 'Clear 10 missed questions',
+    target: 10,
+  },
+  {
+    id: 'topic-master',
+    title: 'Topic Master',
+    description: 'Master 1 topic at 80.00%+',
+    target: 1,
+  },
+  {
+    id: 'halfway-scholar',
+    title: 'Halfway Scholar',
+    description: 'Master half of your track topics',
+    target: 1,
+  },
+  {
+    id: 'mock-finisher',
+    title: 'Mock Finisher',
+    description: 'Complete a timed Mock Exam',
+    target: 1,
+  },
+  {
+    id: 'pass-club',
+    title: '80% Club',
+    description: 'Pass a Mock Exam at 80.00%+',
+    target: 1,
+  },
+];
+
+export function getDateKey(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function addDaysToDateKey(dateKey: string, delta: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  dt.setDate(dt.getDate() + delta);
+  return getDateKey(dt);
+}
+
+export function diffDaysBetweenKeys(fromKey: string, toKey: string): number {
+  const [y1, m1, d1] = fromKey.split('-').map(Number);
+  const [y2, m2, d2] = toKey.split('-').map(Number);
+  const a = new Date(y1, (m1 || 1) - 1, d1 || 1).getTime();
+  const b = new Date(y2, (m2 || 1) - 1, d2 || 1).getTime();
+  return Math.round((b - a) / (24 * 60 * 60 * 1000));
+}
+
+export function createInitialGamificationState(): GamificationState {
+  return {
+    version: 1,
+    totalXp: 0,
+    currentCombo: 0,
+    bestCombo: 0,
+    dailyGoal: DEFAULT_DAILY_GOAL,
+    dailyCountsByDate: {},
+    dailyGoalBonusClaimedDates: [],
+    currentStreak: 0,
+    longestStreak: 0,
+    lastActiveDate: null,
+    streakShields: 0,
+    shieldEarnedAtStreak: 0,
+    targetExamDate: null,
+    mistakeIds: [],
+    mistakesClearedTotal: 0,
+    questionOutcomes: {},
+    masteredTopics: [],
+    unlockedBadges: {},
+    mockExamsCompleted: 0,
+    mockExamsPassed: 0,
+  };
+}
+
+export function getRankInfo(totalXp: number): {
+  current: RankTier;
+  next: RankTier | null;
+  progressPct: number;
+  xpIntoTier: number;
+  xpNeededForNext: number;
+} {
+  let currentIndex = 0;
+  for (let i = 0; i < RANK_TIERS.length; i += 1) {
+    if (totalXp >= RANK_TIERS[i].minXp) {
+      currentIndex = i;
+    }
+  }
+  const current = RANK_TIERS[currentIndex];
+  const next = currentIndex < RANK_TIERS.length - 1 ? RANK_TIERS[currentIndex + 1] : null;
+  if (!next) {
+    return {
+      current,
+      next: null,
+      progressPct: 100,
+      xpIntoTier: totalXp - current.minXp,
+      xpNeededForNext: 0,
+    };
+  }
+  const span = next.minXp - current.minXp;
+  const into = Math.max(0, totalXp - current.minXp);
+  return {
+    current,
+    next,
+    progressPct: Math.min(100, (into / span) * 100),
+    xpIntoTier: into,
+    xpNeededForNext: next.minXp - totalXp,
+  };
+}
+
+export function getBadgeById(id: BadgeId): BadgeDefinition | undefined {
+  return BADGE_DEFINITIONS.find((b) => b.id === id);
+}
+
+export function getEffectiveStreak(state: GamificationState, todayKey: string = getDateKey()): {
+  streak: number;
+  activeToday: boolean;
+  atRisk: boolean;
+} {
+  const activeToday = (state.dailyCountsByDate[todayKey] ?? 0) > 0;
+  if (!state.lastActiveDate || state.currentStreak <= 0) {
+    return {streak: 0, activeToday, atRisk: false};
+  }
+  const gap = diffDaysBetweenKeys(state.lastActiveDate, todayKey);
+  if (gap === 0) {
+    return {streak: state.currentStreak, activeToday: true, atRisk: false};
+  }
+  if (gap === 1) {
+    return {streak: state.currentStreak, activeToday: false, atRisk: true};
+  }
+  if (gap === 2 && state.streakShields > 0) {
+    return {streak: state.currentStreak, activeToday: false, atRisk: true};
+  }
+  return {streak: 0, activeToday: false, atRisk: false};
+}
+
+export function makeTopicKey(level: ExamLevel, subject: string, topic: string): string {
+  return `${level}::${subject}::${topic}`;
+}
+
+export function getTopicMastery(
+  state: GamificationState,
+  level: ExamLevel,
+  subject: string,
+  topic: string,
+): TopicMasteryInfo {
+  const questions = getQuestionsForLevel(level, subject, topic);
+  const totalItems = questions.length;
+  let attemptedItems = 0;
+  let correctItems = 0;
+
+  for (const q of questions) {
+    if (Object.prototype.hasOwnProperty.call(state.questionOutcomes, q.id)) {
+      attemptedItems += 1;
+      if (state.questionOutcomes[q.id]) {
+        correctItems += 1;
+      }
+    }
+  }
+
+  const accuracyPct = attemptedItems > 0 ? (correctItems / attemptedItems) * 100 : null;
+  const requiredAttempts = Math.min(MIN_MASTERY_ATTEMPTS, totalItems);
+  const isMastered =
+    totalItems > 0 &&
+    attemptedItems >= requiredAttempts &&
+    accuracyPct !== null &&
+    accuracyPct >= MASTERY_THRESHOLD;
+
+  return {
+    topic,
+    subject,
+    totalItems,
+    attemptedItems,
+    correctItems,
+    accuracyPct,
+    status: attemptedItems === 0 ? 'new' : isMastered ? 'mastered' : 'in-progress',
+  };
+}
+
+export function getAllTopicsForLevel(level: ExamLevel, state: GamificationState): {
+  items: TopicMasteryInfo[];
+  masteredCount: number;
+  totalTopics: number;
+} {
+  const subjects = getSubjectsForLevel(level);
+  const items: TopicMasteryInfo[] = [];
+  for (const {subject} of subjects) {
+    for (const {topic} of getTopicsForSubject(level, subject)) {
+      items.push(getTopicMastery(state, level, subject, topic));
+    }
+  }
+  const masteredCount = items.filter((item) => item.status === 'mastered').length;
+  return {items, masteredCount, totalTopics: items.length};
+}
+
+export function getBadgeProgress(
+  badgeId: BadgeId,
+  state: GamificationState,
+  level: ExamLevel,
+): {current: number; target: number} {
+  const totalAnswered = Object.values(state.dailyCountsByDate).reduce((a, b) => a + b, 0);
+  const {masteredCount, totalTopics} = getAllTopicsForLevel(level, state);
+  const halfTarget = Math.max(1, Math.ceil(totalTopics / 2));
+
+  switch (badgeId) {
+    case 'first-step':
+      return {current: Math.min(1, totalAnswered), target: 1};
+    case 'warming-up':
+      return {current: Math.min(1, state.dailyGoalBonusClaimedDates.length), target: 1};
+    case 'streak-3':
+      return {current: Math.min(3, state.longestStreak), target: 3};
+    case 'streak-7':
+      return {current: Math.min(7, state.longestStreak), target: 7};
+    case 'streak-14':
+      return {current: Math.min(14, state.longestStreak), target: 14};
+    case 'combo-5':
+      return {current: Math.min(5, state.bestCombo), target: 5};
+    case 'combo-10':
+      return {current: Math.min(10, state.bestCombo), target: 10};
+    case 'mistake-sweeper':
+      return {current: Math.min(10, state.mistakesClearedTotal), target: 10};
+    case 'topic-master':
+      return {current: Math.min(1, state.masteredTopics.length), target: 1};
+    case 'halfway-scholar':
+      return {current: Math.min(halfTarget, masteredCount), target: halfTarget};
+    case 'mock-finisher':
+      return {current: Math.min(1, state.mockExamsCompleted), target: 1};
+    case 'pass-club':
+      return {current: Math.min(1, state.mockExamsPassed), target: 1};
+    default:
+      return {current: 0, target: 1};
+  }
+}
+
+function advanceStreak(
+  state: GamificationState,
+  todayKey: string,
+  toasts: RewardToast[],
+): GamificationState {
+  if (state.lastActiveDate === todayKey) {
+    return state;
+  }
+
+  let nextStreak = 1;
+  let nextShields = state.streakShields;
+
+  if (state.lastActiveDate) {
+    const gap = diffDaysBetweenKeys(state.lastActiveDate, todayKey);
+    if (gap === 1) {
+      nextStreak = state.currentStreak + 1;
+    } else if (gap === 2 && nextShields > 0) {
+      nextStreak = state.currentStreak + 1;
+      nextShields -= 1;
+      toasts.push({
+        id: `shield-used-${Date.now()}`,
+        kind: 'shield',
+        title: 'Streak Shield saved you!',
+        detail: `${nextStreak}-day streak kept alive`,
+      });
+    }
+  }
+
+  let nextShieldEarnedAt = state.shieldEarnedAtStreak;
+  if (nextStreak >= 7 && nextStreak % 7 === 0 && nextStreak > state.shieldEarnedAtStreak) {
+    nextShields = Math.min(3, nextShields + 1);
+    nextShieldEarnedAt = nextStreak;
+    toasts.push({
+      id: `shield-earned-${Date.now()}`,
+      kind: 'shield',
+      title: 'Earned a Streak Shield',
+      detail: `${nextStreak} active days reached`,
+    });
+  }
+
+  return {
+    ...state,
+    currentStreak: nextStreak,
+    longestStreak: Math.max(state.longestStreak, nextStreak),
+    lastActiveDate: todayKey,
+    streakShields: nextShields,
+    shieldEarnedAtStreak: nextShieldEarnedAt,
+  };
+}
+
+function evaluateNewBadges(
+  state: GamificationState,
+  level: ExamLevel,
+  isoNow: string,
+): {nextUnlocked: Record<string, string>; newIds: BadgeId[]} {
+  const nextUnlocked = {...state.unlockedBadges};
+  const newIds: BadgeId[] = [];
+
+  for (const badge of BADGE_DEFINITIONS) {
+    if (nextUnlocked[badge.id]) continue;
+    const progress = getBadgeProgress(badge.id, state, level);
+    if (progress.current >= progress.target) {
+      nextUnlocked[badge.id] = isoNow;
+      newIds.push(badge.id);
+    }
+  }
+
+  return {nextUnlocked, newIds};
+}
+
+function makeToastId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export function applyPracticeAnswerOutcome(
+  prev: GamificationState,
+  question: ReviewerQuestion,
+  isCorrect: boolean,
+  level: ExamLevel,
+  isMistakeReview: boolean,
+): {
+  nextState: GamificationState;
+  xpEarned: number;
+  comboCount: number;
+  mistakeCleared: boolean;
+  toasts: RewardToast[];
+} {
+  const toasts: RewardToast[] = [];
+  const todayKey = getDateKey();
+  const isoNow = new Date().toISOString();
+  const prevRank = getRankInfo(prev.totalXp).current;
+
+  let next = advanceStreak(prev, todayKey, toasts);
+
+  const prevDailyCount = next.dailyCountsByDate[todayKey] ?? 0;
+  const nextDailyCount = prevDailyCount + 1;
+  const dailyCountsByDate = {...next.dailyCountsByDate, [todayKey]: nextDailyCount};
+
+  let xpEarned = XP_VALUES.practiceAttempt;
+  let nextCombo = 0;
+  let nextBestCombo = next.bestCombo;
+  let mistakeIds = [...next.mistakeIds];
+  let mistakesClearedTotal = next.mistakesClearedTotal;
+  let mistakeCleared = false;
+
+  if (isCorrect) {
+    nextCombo = next.currentCombo + 1;
+    nextBestCombo = Math.max(nextBestCombo, nextCombo);
+
+    const comboSteps = nextCombo >= 3 ? nextCombo - 2 : 0;
+    const rawCorrectXp = XP_VALUES.practiceCorrect + comboSteps * XP_VALUES.comboBonusStep;
+    xpEarned = Math.min(XP_VALUES.maxPracticePerItem, rawCorrectXp);
+
+    if (mistakeIds.includes(question.id)) {
+      mistakeIds = mistakeIds.filter((id) => id !== question.id);
+      mistakesClearedTotal += 1;
+      mistakeCleared = true;
+      if (isMistakeReview) {
+        xpEarned = Math.max(xpEarned, XP_VALUES.mistakeCleared);
+      } else {
+        xpEarned += 5;
+      }
+      toasts.push({
+        id: makeToastId('mistake'),
+        kind: 'mistake-cleared',
+        title: 'Mistake Cleared!',
+        detail: `${question.topic} added back to your mastery`,
+        xpAmount: xpEarned,
+      });
+    } else if (nextCombo >= 3) {
+      toasts.push({
+        id: makeToastId('combo'),
+        kind: 'combo',
+        title: `${nextCombo} in a row!`,
+        detail: `Combo bonus active`,
+        xpAmount: xpEarned,
+      });
+    }
+  } else {
+    nextCombo = 0;
+    if (!mistakeIds.includes(question.id)) {
+      mistakeIds.push(question.id);
+    }
+  }
+
+  let dailyGoalBonusClaimedDates = [...next.dailyGoalBonusClaimedDates];
+  let totalXp = next.totalXp + xpEarned;
+
+  if (
+    nextDailyCount >= next.dailyGoal &&
+    !dailyGoalBonusClaimedDates.includes(todayKey)
+  ) {
+    dailyGoalBonusClaimedDates.push(todayKey);
+    totalXp += XP_VALUES.dailyGoalBonus;
+    toasts.push({
+      id: makeToastId('goal'),
+      kind: 'daily-goal',
+      title: `Daily Goal Hit! (${next.dailyGoal}/${next.dailyGoal})`,
+      detail: `${next.currentStreak}-day streak going strong`,
+      xpAmount: XP_VALUES.dailyGoalBonus,
+    });
+  }
+
+  const questionOutcomes = {
+    ...next.questionOutcomes,
+    [question.id]: isCorrect,
+  };
+
+  next = {
+    ...next,
+    totalXp,
+    currentCombo: nextCombo,
+    bestCombo: nextBestCombo,
+    dailyCountsByDate,
+    dailyGoalBonusClaimedDates,
+    mistakeIds,
+    mistakesClearedTotal,
+    questionOutcomes,
+  };
+
+  // Check Topic Mastery
+  const tKey = makeTopicKey(level, question.subject, question.topic);
+  let masteredTopics = [...next.masteredTopics];
+  if (!masteredTopics.includes(tKey)) {
+    const info = getTopicMastery(next, level, question.subject, question.topic);
+    if (info.status === 'mastered') {
+      masteredTopics.push(tKey);
+      next = {
+        ...next,
+        masteredTopics,
+        totalXp: next.totalXp + XP_VALUES.topicMasteredBonus,
+      };
+      toasts.push({
+        id: makeToastId('topic'),
+        kind: 'topic-mastered',
+        title: `Topic Mastered!`,
+        detail: `${question.topic} reached 80.00%+`,
+        xpAmount: XP_VALUES.topicMasteredBonus,
+      });
+    }
+  }
+
+  // Check Rank Up
+  const nextRank = getRankInfo(next.totalXp).current;
+  if (nextRank.minXp > prevRank.minXp) {
+    toasts.push({
+      id: makeToastId('rank'),
+      kind: 'rank-up',
+      title: `Rank Up: ${nextRank.title}!`,
+      detail: nextRank.tagline,
+    });
+  }
+
+  // Check Badges
+  const {nextUnlocked, newIds} = evaluateNewBadges(next, level, isoNow);
+  if (newIds.length > 0) {
+    next = {...next, unlockedBadges: nextUnlocked};
+    for (const bId of newIds) {
+      const def = getBadgeById(bId);
+      if (def) {
+        toasts.push({
+          id: makeToastId(`badge-${bId}`),
+          kind: 'badge',
+          title: `Badge Unlocked: ${def.title}`,
+          detail: def.description,
+        });
+      }
+    }
+  }
+
+  return {
+    nextState: next,
+    xpEarned,
+    comboCount: nextCombo,
+    mistakeCleared,
+    toasts,
+  };
+}
+
+export function applyMockExamRewards(
+  prev: GamificationState,
+  attempt: ExamAttempt,
+): {
+  nextState: GamificationState;
+  summary: ExamRewardsSummary;
+  toasts: RewardToast[];
+} {
+  const toasts: RewardToast[] = [];
+  const todayKey = getDateKey();
+  const isoNow = new Date().toISOString();
+  const prevRank = getRankInfo(prev.totalXp).current;
+
+  let next = advanceStreak(prev, todayKey, toasts);
+
+  const prevDailyCount = next.dailyCountsByDate[todayKey] ?? 0;
+  const nextDailyCount = prevDailyCount + attempt.answeredCount;
+  const dailyCountsByDate = {...next.dailyCountsByDate, [todayKey]: nextDailyCount};
+
+  const mistakeSet = new Set(next.mistakeIds);
+  const questionOutcomes = {...next.questionOutcomes};
+  let mistakesClearedCount = 0;
+  let mistakesAddedCount = 0;
+  let runningCombo = 0;
+  let bestSessionCombo = 0;
+
+  const touchedTopics = new Set<string>();
+
+  for (const r of attempt.responses) {
+    touchedTopics.add(`${r.subject}:::${r.topic}`);
+    if (r.selectedIndex === null) continue;
+    questionOutcomes[r.questionId] = r.isCorrect;
+
+    if (r.isCorrect) {
+      runningCombo += 1;
+      bestSessionCombo = Math.max(bestSessionCombo, runningCombo);
+      if (mistakeSet.has(r.questionId)) {
+        mistakeSet.delete(r.questionId);
+        mistakesClearedCount += 1;
+      }
+    } else {
+      runningCombo = 0;
+      if (!mistakeSet.has(r.questionId)) {
+        mistakeSet.add(r.questionId);
+        mistakesAddedCount += 1;
+      }
+    }
+  }
+
+  const baseXp = XP_VALUES.mockBase;
+  const correctXp = attempt.correctCount * XP_VALUES.mockPerCorrect;
+  const passingBonusXp = attempt.passed ? XP_VALUES.mockPassBonus : 0;
+
+  let dailyGoalBonusXp = 0;
+  const dailyGoalBonusClaimedDates = [...next.dailyGoalBonusClaimedDates];
+  if (
+    attempt.answeredCount > 0 &&
+    nextDailyCount >= next.dailyGoal &&
+    !dailyGoalBonusClaimedDates.includes(todayKey)
+  ) {
+    dailyGoalBonusClaimedDates.push(todayKey);
+    dailyGoalBonusXp = XP_VALUES.dailyGoalBonus;
+  }
+
+  const totalXpBeforeTopic =
+    next.totalXp + baseXp + correctXp + passingBonusXp + dailyGoalBonusXp;
+
+  next = {
+    ...next,
+    totalXp: totalXpBeforeTopic,
+    bestCombo: Math.max(next.bestCombo, bestSessionCombo),
+    currentCombo: 0,
+    dailyCountsByDate,
+    dailyGoalBonusClaimedDates,
+    mistakeIds: Array.from(mistakeSet),
+    mistakesClearedTotal: next.mistakesClearedTotal + mistakesClearedCount,
+    questionOutcomes,
+    mockExamsCompleted: next.mockExamsCompleted + 1,
+    mockExamsPassed: next.mockExamsPassed + (attempt.passed ? 1 : 0),
+  };
+
+  // Check newly mastered topics
+  const masteredTopics = [...next.masteredTopics];
+  const newlyMasteredTopics: string[] = [];
+  for (const pair of touchedTopics) {
+    const [subject, topic] = pair.split(':::');
+    const tKey = makeTopicKey(attempt.level, subject, topic);
+    if (!masteredTopics.includes(tKey)) {
+      const info = getTopicMastery(next, attempt.level, subject, topic);
+      if (info.status === 'mastered') {
+        masteredTopics.push(tKey);
+        newlyMasteredTopics.push(topic);
+      }
+    }
+  }
+
+  const topicBonusXp = newlyMasteredTopics.length * XP_VALUES.topicMasteredBonus;
+  next = {
+    ...next,
+    masteredTopics,
+    totalXp: next.totalXp + topicBonusXp,
+  };
+
+  const newRank = getRankInfo(next.totalXp).current;
+  const rankedUp = newRank.minXp > prevRank.minXp;
+
+  const {nextUnlocked, newIds} = evaluateNewBadges(next, attempt.level, isoNow);
+  next = {...next, unlockedBadges: nextUnlocked};
+
+  if (rankedUp) {
+    toasts.push({
+      id: makeToastId('rank'),
+      kind: 'rank-up',
+      title: `Rank Up: ${newRank.title}!`,
+      detail: newRank.tagline,
+    });
+  }
+  for (const bId of newIds) {
+    const def = getBadgeById(bId);
+    if (def) {
+      toasts.push({
+        id: makeToastId(`badge-${bId}`),
+        kind: 'badge',
+        title: `Badge Unlocked: ${def.title}`,
+        detail: def.description,
+      });
+    }
+  }
+
+  return {
+    nextState: next,
+    toasts,
+    summary: {
+      totalXpEarned: baseXp + correctXp + passingBonusXp + dailyGoalBonusXp + topicBonusXp,
+      baseXp,
+      correctXp,
+      passingBonusXp,
+      dailyGoalBonusXp,
+      mistakesClearedCount,
+      mistakesAddedCount,
+      bestSessionCombo,
+      previousRankTitle: prevRank.title,
+      newRankTitle: newRank.title,
+      rankedUp,
+      newlyMasteredTopics,
+      newlyUnlockedBadges: newIds,
+    },
+  };
+}
+
+/**
+ * One-time backfill so existing learners with saved attempts immediately
+ * see accurate XP, topic mastery, mistakes, and badges without starting at zero.
+ */
+export function backfillGamificationFromAttempts(attempts: ExamAttempt[]): GamificationState {
+  let state = createInitialGamificationState();
+  if (attempts.length === 0) return state;
+
+  // Process oldest to newest
+  const chronological = [...attempts].reverse();
+  const mistakeSet = new Set<string>();
+
+  for (const attempt of chronological) {
+    const dayKey = getDateKey(new Date(attempt.completedAt));
+    state.dailyCountsByDate[dayKey] =
+      (state.dailyCountsByDate[dayKey] ?? 0) + attempt.answeredCount;
+
+    let runCombo = 0;
+    for (const r of attempt.responses) {
+      if (r.selectedIndex === null) continue;
+      state.questionOutcomes[r.questionId] = r.isCorrect;
+      if (r.isCorrect) {
+        runCombo += 1;
+        state.bestCombo = Math.max(state.bestCombo, runCombo);
+        if (mistakeSet.has(r.questionId)) {
+          mistakeSet.delete(r.questionId);
+          state.mistakesClearedTotal += 1;
+        }
+      } else {
+        runCombo = 0;
+        mistakeSet.add(r.questionId);
+      }
+    }
+
+    if (attempt.mode === 'mock') {
+      state.mockExamsCompleted += 1;
+      if (attempt.passed) state.mockExamsPassed += 1;
+      state.totalXp +=
+        XP_VALUES.mockBase +
+        attempt.correctCount * XP_VALUES.mockPerCorrect +
+        (attempt.passed ? XP_VALUES.mockPassBonus : 0);
+    } else {
+      state.totalXp +=
+        attempt.correctCount * XP_VALUES.practiceCorrect +
+        Math.max(0, attempt.answeredCount - attempt.correctCount) * XP_VALUES.practiceAttempt;
+    }
+
+    if (state.dailyCountsByDate[dayKey] >= state.dailyGoal) {
+      if (!state.dailyGoalBonusClaimedDates.includes(dayKey)) {
+        state.dailyGoalBonusClaimedDates.push(dayKey);
+        state.totalXp += XP_VALUES.dailyGoalBonus;
+      }
+    }
+  }
+
+  state.mistakeIds = Array.from(mistakeSet);
+
+  // Recompute streaks from active dates
+  const activeDates = Object.keys(state.dailyCountsByDate)
+    .filter((d) => state.dailyCountsByDate[d] > 0)
+    .sort();
+  let longest = 0;
+  let running = 0;
+  let prevDate: string | null = null;
+  for (const d of activeDates) {
+    if (prevDate && diffDaysBetweenKeys(prevDate, d) === 1) {
+      running += 1;
+    } else {
+      running = 1;
+    }
+    longest = Math.max(longest, running);
+    prevDate = d;
+  }
+  state.longestStreak = longest;
+  state.currentStreak = running;
+  state.lastActiveDate = prevDate;
+
+  // Evaluate mastered topics for both levels
+  for (const lvl of ['pro', 'subpro'] as ExamLevel[]) {
+    const {items} = getAllTopicsForLevel(lvl, state);
+    for (const item of items) {
+      if (item.status === 'mastered') {
+        const key = makeTopicKey(lvl, item.subject, item.topic);
+        if (!state.masteredTopics.includes(key)) {
+          state.masteredTopics.push(key);
+        }
+      }
+    }
+  }
+
+  const latestLevel = chronological[chronological.length - 1]?.level ?? 'pro';
+  const {nextUnlocked} = evaluateNewBadges(state, latestLevel, new Date().toISOString());
+  state.unlockedBadges = nextUnlocked;
+
+  return state;
+}
+
+export function getRecentDateKeys(count: number = 7): {
+  key: string;
+  dayLabel: string;
+  dayNum: number;
+  isToday: boolean;
+}[] {
+  const today = new Date();
+  const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const result: {key: string; dayLabel: string; dayNum: number; isToday: boolean}[] = [];
+
+  for (let i = count - 1; i >= 0; i -= 1) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+    result.push({
+      key: getDateKey(d),
+      dayLabel: labels[d.getDay()],
+      dayNum: d.getDate(),
+      isToday: i === 0,
+    });
+  }
+  return result;
+}
+
+export function getExamCountdownInfo(targetExamDate: string | null): {
+  daysLeft: number;
+  label: string;
+  isPast: boolean;
+  isToday: boolean;
+} | null {
+  if (!targetExamDate) return null;
+  const todayKey = getDateKey();
+  const daysLeft = diffDaysBetweenKeys(todayKey, targetExamDate);
+  if (daysLeft === 0) {
+    return {daysLeft: 0, label: 'Exam day is today!', isPast: false, isToday: true};
+  }
+  if (daysLeft < 0) {
+    return {
+      daysLeft,
+      label: `${Math.abs(daysLeft)} ${Math.abs(daysLeft) === 1 ? 'day' : 'days'} since target date`,
+      isPast: true,
+      isToday: false,
+    };
+  }
+  return {
+    daysLeft,
+    label: `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`,
+    isPast: false,
+    isToday: false,
+  };
+}
