@@ -3527,6 +3527,529 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
       'Hakbang 1: Ang pamantayang unlapi para sa pinagmulang lugar ay "taga-" (hindi "tiga-"), kaya "taga-Davao". Hakbang 2: Ang "bitiwan" (mula sa "bitiw") ay nangangahulugang pakawalan o isuko (tulad ng pagkakataon); ang "bitawan" ay pook ng sabong.',
     correctIndex: 3,
   },
+  // Added Numerical Ability (both) — Number Sequence (+7) & Word Problem (+7)
+  {
+    id: 'num-043',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 4, 9, 19, 39, 79, ___?',
+    choices: ['149', '159', '169', '179'],
+    explanation:
+      'Step 1: Find the rule between consecutive terms: 4 × 2 + 1 = 9; 9 × 2 + 1 = 19; 19 × 2 + 1 = 39; 39 × 2 + 1 = 79. Step 2: Apply the same rule to 79: 79 × 2 + 1 = 158 + 1 = 159.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-044',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 2, 6, 12, 20, 30, 42, ___?',
+    choices: ['52', '54', '56', '60'],
+    explanation:
+      'Step 1: Compute the differences between consecutive terms: 6 − 2 = 4, 12 − 6 = 6, 20 − 12 = 8, 30 − 20 = 10, 42 − 30 = 12. Step 2: The difference increases by 2 each step, so the next difference is 12 + 2 = 14. Step 3: 42 + 14 = 56.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-045',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 100, 96, 88, 76, 60, ___?',
+    choices: ['36', '40', '44', '48'],
+    explanation:
+      'Step 1: Compute the step changes: 96 − 100 = −4, 88 − 96 = −8, 76 − 88 = −12, 60 − 76 = −16. Step 2: Each drop grows by 4, so the next change is −20. Step 3: 60 − 20 = 40.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-046',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 1, 4, 9, 16, 25, 36, ___?',
+    choices: ['42', '48', '49', '64'],
+    explanation:
+      'Step 1: Notice these are consecutive perfect squares: 1² = 1, 2² = 4, 3² = 9, 4² = 16, 5² = 25, 6² = 36. Step 2: The next term is 7² = 7 × 7 = 49.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-047',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 3, 5, 9, 17, 33, ___?',
+    choices: ['49', '57', '65', '66'],
+    explanation:
+      'Step 1: Find the differences: 5 − 3 = 2, 9 − 5 = 4, 17 − 9 = 8, 33 − 17 = 16. Step 2: The differences double each time, so the next difference is 16 × 2 = 32. Step 3: 33 + 32 = 65.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-048',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 81, 27, 54, 18, 36, 12, ___?',
+    choices: ['4', '18', '24', '36'],
+    explanation:
+      'Step 1: Check the alternating operations: 81 ÷ 3 = 27, 27 × 2 = 54, 54 ÷ 3 = 18, 18 × 2 = 36, 36 ÷ 3 = 12. Step 2: The next operation is × 2: 12 × 2 = 24.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-049',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Number Sequence',
+    question: 'What number comes next in the sequence: 5, 8, 13, 21, 34, ___?',
+    choices: ['47', '52', '55', '60'],
+    explanation:
+      'Step 1: Each term equals the sum of the two previous terms: 5 + 8 = 13, 8 + 13 = 21, 13 + 21 = 34. Step 2: Next term = 21 + 34 = 55.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-050',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'A barong shirt originally priced at ₱850 is placed on a 20% discount sale. What is its sale price?',
+    choices: ['₱650', '₱680', '₱700', '₱720'],
+    explanation:
+      'Step 1: Compute the discount amount: 20% of ₱850 = 0.20 × 850 = ₱170. Step 2: Subtract the discount from the original price: ₱850 − ₱170 = ₱680.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-051',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'Two buses leave the same terminal at the same time in opposite directions at 55 km/h and 65 km/h. How far apart are they after 2.5 hours?',
+    choices: ['250 km', '275 km', '300 km', '325 km'],
+    explanation:
+      'Step 1: Since they travel in opposite directions, add their speeds: 55 + 65 = 120 km/h. Step 2: Multiply combined speed by time: 120 × 2.5 = 300 km.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-052',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'In a barangay assembly of 120 residents, the ratio of women to men is 7 : 5. How many women attended?',
+    choices: ['50', '60', '70', '84'],
+    explanation:
+      'Step 1: Sum the ratio parts: 7 + 5 = 12 parts. Step 2: Value of 1 part = 120 ÷ 12 = 10 residents. Step 3: Number of women = 7 × 10 = 70.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-053',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'Ana can encode a monthly report in 6 hours, and Ben can encode the same report in 3 hours. Working together at those rates, how many hours will they take to finish it?',
+    choices: ['1.5 hours', '2 hours', '3 hours', '4.5 hours'],
+    explanation:
+      'Step 1: Add their hourly work rates: 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2 of the report per hour. Step 2: Take the reciprocal to get total time: 1 ÷ (1/2) = 2 hours.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-054',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'A rectangular community garden is 18 meters long and 12 meters wide. If fencing costs ₱150 per meter, how much will it cost to fence its entire perimeter?',
+    choices: ['₱4,500', '₱6,000', '₱8,400', '₱9,000'],
+    explanation:
+      'Step 1: Compute the perimeter: P = 2 × (length + width) = 2 × (18 + 12) = 2 × 30 = 60 meters. Step 2: Multiply by the cost per meter: 60 × ₱150 = ₱9,000.',
+    correctIndex: 3,
+  },
+  {
+    id: 'num-055',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'Carlo scored 84, 78, 92, and 86 on four quizzes. What score must he earn on the fifth quiz to reach an exact average of 85?',
+    choices: ['82', '85', '87', '90'],
+    explanation:
+      'Step 1: Find the target total for 5 quizzes: 5 × 85 = 425. Step 2: Sum the first four scores: 84 + 78 + 92 + 86 = 340. Step 3: Subtract: 425 − 340 = 85.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-056',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Word Problem',
+    question:
+      'A cooperative invested ₱20,000 at 6% simple annual interest. What is the total amount (principal plus interest) after 3 years?',
+    choices: ['₱21,200', '₱23,000', '₱23,600', '₱26,000'],
+    explanation:
+      'Step 1: Calculate simple interest: I = P × r × t = 20,000 × 0.06 × 3 = ₱3,600. Step 2: Add interest to principal: ₱20,000 + ₱3,600 = ₱23,600.',
+    correctIndex: 2,
+  },
+  // Added Clerical Ability (subpro) — Alphabetical Filing (+10), Spelling (+10), Clerical Operations (+10)
+  {
+    id: 'cle-022',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which of the following names should come FIRST?',
+    choices: ['Cruz, Ramon A.', 'Cruz, Ramona', 'Cruz, Ramon', 'Cruz, Ramon Alberto'],
+    explanation:
+      'Step 1: Unit 1 ("Cruz") is identical for all entries. Step 2: Compare Unit 2: "Ramon" comes before "Ramona" (nothing comes before something). Step 3: Among the "Ramon" entries, no middle initial comes first, so "Cruz, Ramon" is first.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-023',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which of the following names should come SECOND?',
+    choices: ['Santos, Elena', 'Santos, Eduardo', 'Santos, E. M.', 'Santos, Ernesto'],
+    explanation:
+      'Step 1: Unit 1 ("Santos") is the same. Step 2: Sort Unit 2 using the nothing-before-something rule: (1) E. M., (2) Eduardo, (3) Elena, (4) Ernesto. Step 3: Therefore, "Santos, Eduardo" is second.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-024',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which business name should come FIRST?',
+    choices: ['The Ayala Clinic', 'Baguio Optics', 'The Arco Pharmacy', 'Alabang Dental'],
+    explanation:
+      'Step 1: Disregard the initial article "The" when indexing. Step 2: Compare the first key words: Alabang, Arco, Ayala, Baguio. Step 3: Alphabetical order places "Alabang Dental" first.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-025',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which of the following names should come LAST?',
+    choices: ['Dela Cruz, Ana', 'De Jesus, Mark', 'Delgado, Jose', 'De Leon, Carla'],
+    explanation:
+      'Step 1: Treat surname prefixes as part of Unit 1: De Jesus, Dela Cruz, De Leon, Delgado. Step 2: Compare letter by letter: "dejesus" < "delacruz" < "deleon" < "delgado". Step 3: Therefore, "Delgado, Jose" is last.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-026',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically (disregarding courtesy and professional titles), which name should come FIRST?',
+    choices: ['Dr. Mateo Reyes', 'Engr. Paolo Reyes', 'Atty. Carlo Reyes', 'Mayor Luis Reyes'],
+    explanation:
+      'Step 1: Disregard titles (Dr., Engr., Atty., Mayor) and index by surname ("Reyes"). Step 2: Sort by first name: Carlo, Luis, Mateo, Paolo. Step 3: Therefore, "Atty. Carlo Reyes" is placed first.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-027',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which company name should come THIRD?',
+    choices: ['BDO Life', 'Bayan Bank', 'Bata Shoe Co.', 'Best Mart'],
+    explanation:
+      'Step 1: Compare Unit 1 letter by letter: "Bata" < "Bayan" < "BDO" < "Best" (B-a-t, B-a-y, B-d, B-e). Step 2: Order: (1) Bata Shoe Co., (2) Bayan Bank, (3) BDO Life, (4) Best Mart. Step 3: "BDO Life" is third.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-028',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which of the following names should come FIRST?',
+    choices: ['Mendoza, Jay', 'Mendoza, J. B.', 'Mendoza, Jacob', 'Mendoza, J.'],
+    explanation:
+      'Step 1: Unit 1 ("Mendoza") is identical. Step 2: Apply nothing-before-something to Unit 2: "J." < "J. B." < "Jacob" < "Jay". Step 3: Therefore, "Mendoza, J." is placed first.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-029',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which establishment should come LAST?',
+    choices: ['North Gate Hardware', 'New Era Books', 'National Grid Corp.', 'Norte Café'],
+    explanation:
+      'Step 1: Compare Unit 1 letter by letter: "National" (N-a) < "New" (N-e) < "Norte" (N-o-r-t-e) < "North" (N-o-r-t-h). Step 2: Since "h" follows "e", "North Gate Hardware" comes last.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-030',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically (spelling out standard abbreviations), which entry should come FIRST?',
+    choices: ['San Juan Bakery', 'Santa Rosa Water', 'St. Luke’s Press', 'Saint Mary’s Clinic'],
+    explanation:
+      'Step 1: Spell out "St." as "Saint" before alphabetizing. Step 2: Compare: "Saint Luke’s" < "Saint Mary’s" < "San Juan" < "Santa Rosa". Step 3: Therefore, "St. Luke’s Press" comes first.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-031',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Alphabetical Filing',
+    question: 'When filed alphabetically, which of the following names should come SECOND?',
+    choices: ['Ramos, Nina', 'Ramos, Noel', 'Ramos, N.', 'Ramos, Nicanor'],
+    explanation:
+      'Step 1: Unit 1 ("Ramos") is identical. Step 2: Order Unit 2: (1) N., (2) Nicanor, (3) Nina, (4) Noel. Step 3: Therefore, "Ramos, Nicanor" is second.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-032',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['accomodate', 'accommodate', 'acommodate', 'accommodatte'],
+    explanation:
+      'Step 1: Recall the double-consonant pattern in "accommodate": double "c" and double "m", with a single "t" at the end (a-c-c-o-m-m-o-d-a-t-e). Step 2: Therefore, "accommodate" is correctly spelled.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-033',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['seperate', 'sepparate', 'separate', 'seperat'],
+    explanation:
+      'Step 1: Remember "there is a rat in separate" (s-e-p-a-r-a-t-e), with an "a" after the "p" instead of an "e". Step 2: Therefore, "separate" is the correct spelling.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-034',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['occurence', 'occurrance', 'ocurance', 'occurrence'],
+    explanation:
+      'Step 1: "Occurrence" uses double "c", double "r", and the "-ence" suffix (o-c-c-u-r-r-e-n-c-e). Step 2: Therefore, "occurrence" is correctly spelled.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-035',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['maintainance', 'maintenance', 'maintenence', 'mantainance'],
+    explanation:
+      'Step 1: Although derived from "maintain", the noun drops the "i" and uses "-tenance" (m-a-i-n-t-e-n-a-n-c-e). Step 2: Therefore, "maintenance" is correct.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-036',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['neccessary', 'necesary', 'necessary', 'neccesary'],
+    explanation:
+      'Step 1: Remember "one collar (c), two sleeves (s)" for "necessary" (n-e-c-e-s-s-a-r-y). Step 2: Therefore, "necessary" is correctly spelled.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-037',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['privilege', 'priviledge', 'privelege', 'privilage'],
+    explanation:
+      'Step 1: "Privilege" has no "d" before the "g" and ends in "-lege" (p-r-i-v-i-l-e-g-e). Step 2: Therefore, "privilege" is correctly spelled.',
+    correctIndex: 0,
+  },
+  {
+    id: 'cle-038',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['bureacracy', 'burocracy', 'bureaucracy', 'bureaecracy'],
+    explanation:
+      'Step 1: Start from "bureau" (b-u-r-e-a-u) and add "-cracy" (rule/administration). Step 2: Combining them gives "bureaucracy".',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-039',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['embarassment', 'embarrasment', 'embarasment', 'embarrassment'],
+    explanation:
+      'Step 1: "Embarrassment" keeps both double consonants: double "r" and double "s" (e-m-b-a-r-r-a-s-s-m-e-n-t). Step 2: Therefore, "embarrassment" is correct.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-040',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['definately', 'definitely', 'definatly', 'definitly'],
+    explanation:
+      'Step 1: Build from the root word "finite" (d-e-f-i-n-i-t-e-l-y), never with an "a". Step 2: Therefore, "definitely" is correctly spelled.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-041',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Spelling',
+    question: 'Choose the CORRECTLY spelled word.',
+    choices: ['liason', 'liaisson', 'liaison', 'lieson'],
+    explanation:
+      'Step 1: "Liaison" has two "i" letters framing the "a" and a single "s" (l-i-a-i-s-o-n). Step 2: Therefore, "liaison" is the correct spelling.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-042',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'Which code matches the reference document number PH-2026-0849-B EXACTLY?',
+    choices: ['PH-2026-0894-B', 'PH-2026-0849-B', 'PH-2026-0489-B', 'PH-2026-8049-B'],
+    explanation:
+      'Step 1: Compare each segment character by character: "PH" – "2026" – "0849" – "B". Step 2: The other choices transpose the middle digits (0894, 0489, 8049). Only "PH-2026-0849-B" matches exactly.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-043',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'What is the primary purpose of preparing a cross-reference sheet in an office filing system?',
+    choices: [
+      'To replace an original document that was destroyed',
+      'To help locate a record filed under another name or subject heading',
+      'To permanently archive expired confidential memos',
+      'To record the total cost of office supplies issued',
+    ],
+    explanation:
+      'Step 1: Records that may be requested under more than one name or topic are filed once (under the primary heading). Step 2: A cross-reference sheet points staff from an alternate heading to the exact location of the original file.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-044',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'Which telephone number matches (02) 8524-7193 EXACTLY?',
+    choices: ['(02) 8524-7913', '(02) 8542-7193', '(02) 8524-7193', '(02) 8254-7193'],
+    explanation:
+      'Step 1: Check area code (02), prefix (8524), and line digits (7193). Step 2: Only "(02) 8524-7193" matches without any digit transposition.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-045',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'What should a records clerk do FIRST upon receiving an urgent incoming official letter?',
+    choices: [
+      'Place it at the bottom of the outgoing tray',
+      'File it directly inside the year-end storage box',
+      'Date-stamp and log it in the incoming records register',
+      'Discard the envelope without recording the sender',
+    ],
+    explanation:
+      'Step 1: Incoming official correspondence must establish an audit trail of date and time received. Step 2: Date-stamping and logging it in the incoming register comes first before routing it for action.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-046',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'Which voucher amount matches ₱14,680.50 EXACTLY?',
+    choices: ['₱14,860.50', '₱14,608.50', '₱14,680.05', '₱14,680.50'],
+    explanation:
+      'Step 1: Verify the thousands/hundreds (14,680) and centavos (.50). Step 2: The distractors swap digits (860, 608) or shift the decimal (.05). Only "₱14,680.50" is identical.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-047',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'Using straight-numeric filing order, which file number comes FIRST?',
+    choices: ['2045', '2054', '2040', '2009'],
+    explanation:
+      'Step 1: Straight-numeric filing arranges records from the lowest number to the highest number. Step 2: Comparing 2009 < 2040 < 2045 < 2054 shows 2009 comes first.',
+    correctIndex: 3,
+  },
+  {
+    id: 'cle-048',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'A sealed envelope marked "CONFIDENTIAL" arrives at the reception desk. How should the clerk handle it?',
+    choices: [
+      'Open it to read and summarize it for the general bulletin board',
+      'Leave it open on the receiving counter for anyone to pick up',
+      'Deliver it unopened directly to the addressee or authorized representative',
+      'Photocopy the contents for all division staff before logging',
+    ],
+    explanation:
+      'Step 1: Confidential mail carries restricted access rules to protect privacy and official integrity. Step 2: It must remain sealed and be handed directly to the addressee or an authorized delegate.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-049',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'Compare each pair of employee names. Which pair is COMPLETELY IDENTICAL?',
+    choices: [
+      'Ma. Teresa Villanueva  |  Ma. Theresa Villanueva',
+      'Ma. Teresa Villanueva  |  Ma. Teresa Villaneuva',
+      'Ma. Teresa Villanueva  |  Ma. Teresa Villanueva',
+      'Ma. Teresa Villanueva  |  Ma. Teressa Villanueva',
+    ],
+    explanation:
+      'Step 1: Check every letter in "Ma. Teresa Villanueva": one "h"-free "Teresa", single "s", and "-nueva" (u-e-v-a). Step 2: Only the third pair matches identically on both sides.',
+    correctIndex: 2,
+  },
+  {
+    id: 'cle-050',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'In a formal business letter, what does the notation "cc:" followed by a name indicate?',
+    choices: [
+      'The letter is confidential and restricted to the sender only',
+      'A copy of the letter is also being sent to the listed person',
+      'The sender requests a credit check before replying',
+      'The original recipient must cancel the enclosed meeting',
+    ],
+    explanation:
+      'Step 1: "cc:" stands for "carbon copy" (or courtesy copy) in office correspondence. Step 2: It tells the recipient who else received an identical copy of the letter.',
+    correctIndex: 1,
+  },
+  {
+    id: 'cle-051',
+    level: 'subpro',
+    subject: 'Clerical Ability',
+    topic: 'Clerical Operations',
+    question: 'In standard chronological filing for monthly office reports, which report is placed at the FRONT (top) of the folder?',
+    choices: [
+      'The oldest report in the folder',
+      'The report with the fewest pages',
+      'The most recent report',
+      'A randomly selected baseline report',
+    ],
+    explanation:
+      'Step 1: Chronological office files arrange documents by date with the latest item on top for quick retrieval. Step 2: Therefore, the most recent report belongs at the front of the folder.',
+    correctIndex: 2,
+  },
 ];
 
 export const LEVEL_LABELS: Record<ExamLevel, string> = {

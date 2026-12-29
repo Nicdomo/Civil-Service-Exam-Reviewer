@@ -1,11 +1,15 @@
 import {FormEvent, useState} from 'react';
 import {AlertCircle, ArrowLeft, Clock, Play} from 'lucide-react';
 import {
-  getQuestionsForLevel,
   getSubjectsForLevel,
   LEVEL_LABELS,
 } from '../data/questions';
 import {ExamLevel} from '../types';
+import {
+  getBlueprintPassingItems,
+  getBlueprintSummaryText,
+  getBlueprintTotal,
+} from '../utils/blueprint';
 
 interface MockSetupViewProps {
   level: ExamLevel;
@@ -28,7 +32,8 @@ export function MockSetupView({
   const [customInput, setCustomInput] = useState<string>(String(defaultDurationMinutes));
   const [error, setError] = useState<string | null>(null);
 
-  const questions = getQuestionsForLevel(level);
+  const totalItems = getBlueprintTotal(level);
+  const passingItems = getBlueprintPassingItems(level);
   const subjects = getSubjectsForLevel(level);
 
   const handlePresetClick = (minutes: number) => {
@@ -63,7 +68,7 @@ export function MockSetupView({
     onStartMock(parsed);
   };
 
-  const secondsPerItem = Math.round((selectedMinutes * 60) / Math.max(1, questions.length));
+  const secondsPerItem = Math.round((selectedMinutes * 60) / Math.max(1, totalItems));
   const paceLabel =
     secondsPerItem >= 60
       ? `${(secondsPerItem / 60).toFixed(1).replace(/\.0$/, '')} min / item`
@@ -101,10 +106,8 @@ export function MockSetupView({
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
               const active = level === item;
-              const count = getQuestionsForLevel(item).length;
-              const subjectNames = getSubjectsForLevel(item)
-                .map((s) => s.subject)
-                .join(' · ');
+              const count = getBlueprintTotal(item);
+              const subjectNames = getBlueprintSummaryText(item);
 
               return (
                 <button
@@ -211,13 +214,13 @@ export function MockSetupView({
           <div>
             <p className="font-semibold text-navy">Exam Length</p>
             <p className="mt-1 font-mono tabular-nums text-ink">
-              {questions.length} items · {subjects.length} subjects
+              {totalItems} items · {subjects.length} subjects
             </p>
           </div>
           <div>
             <p className="font-semibold text-navy">Passing Mark</p>
             <p className="mt-1 font-mono tabular-nums text-ink">
-              80.00% ({Math.ceil(questions.length * 0.8)}/{questions.length} correct)
+              80.00% ({passingItems}/{totalItems} correct)
             </p>
           </div>
           <div>

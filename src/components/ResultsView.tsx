@@ -1,8 +1,12 @@
-import {useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   Clock,
   Flame,
   History,
@@ -36,6 +40,17 @@ interface ResultsViewProps {
 
 type ReviewFilter = 'all' | 'incorrect' | 'correct';
 
+function matchesReviewFilter(isCorrect: boolean, filter: ReviewFilter): boolean {
+  if (filter === 'incorrect') return !isCorrect;
+  if (filter === 'correct') return isCorrect;
+  return true;
+}
+
+function getInitialReviewFilter(attempt: ExamAttempt): ReviewFilter {
+  const incorrectCount = attempt.totalQuestions - attempt.correctCount;
+  return incorrectCount > 0 ? 'incorrect' : 'all';
+}
+
 export function ResultsView({
   attempt,
   fromHistory,
@@ -44,16 +59,113 @@ export function ResultsView({
   onOpenHistory,
   onBackToOverview,
 }: ResultsViewProps) {
-  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>(() =>
+    getInitialReviewFilter(attempt),
+  );
+  const [subjectFilter, setSubjectFilter] = useState<string>('all');
+  const [reviewIndex, setReviewIndex] = useState<number>(0);
+  const [showJumpGridMobile, setShowJumpGridMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    setReviewFilter(getInitialReviewFilter(attempt));
+    setSubjectFilter('all');
+    setReviewIndex(0);
+    setShowJumpGridMobile(false);
+  }, [attempt.id]);
 
   const weakSubjects = attempt.subjectBreakdowns.filter((s) => !s.passed);
-  const filteredResponses = attempt.responses.filter((r) => {
-    if (reviewFilter === 'incorrect') return !r.isCorrect;
-    if (reviewFilter === 'correct') return r.isCorrect;
-    return true;
-  });
 
-  const incorrectCount = attempt.totalQuestions - attempt.correctCount;
+  const indexedResponses = useMemo(
+    () => attempt.responses.map((response, idx) => ({response, itemNumber: idx + 1})),
+    [attempt.responses],
+  );
+
+  const availableSubjects = useMemo(() => {
+    const ordered = attempt.subjectBreakdowns.map((s) => s.subject);
+    const seen = new Set(ordered);
+    for (const r of attempt.responses) {
+      if (!seen.has(r.subject)) {
+        seen.add(r.subject);
+        ordered.push(r.subject);
+      }
+    }
+    return ordered;
+  }, [attempt.responses, attempt.subjectBreakdowns]);
+
+  const subjectScopedResponses = useMemo(
+    () =>
+      subjectFilter === 'all'
+        ? indexedResponses
+        : indexedResponses.filter(({response}) => response.subject === subjectFilter),
+    [indexedResponses, subjectFilter],
+  );
+
+  const allInSubjectCount = subjectScopedResponses.length;
+  const incorrectInSubjectCount = subjectScopedResponses.filter(
+    ({response}) => !response.isCorrect,
+  ).length;
+  const correctInSubjectCount = subjectScopedResponses.filter(
+    ({response}) => response.isCorrect,
+  ).length;
+
+  const subjectDropdownCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    let totalMatchingStatus = 0;
+    for (const {response} of indexedResponses) {
+      if (matchesReviewFilter(response.isCorrect, reviewFilter)) {
+        totalMatchingStatus += 1;
+        map[response.subject] = (map[response.subject] ?? 0) + 1;
+      }
+    }
+    return {total: totalMatchingStatus, bySubject: map};
+  }, [indexedResponses, reviewFilter]);
+
+  const filteredResponses = useMemo(
+    () =>
+      subjectScopedResponses.filter(({response}) =>
+        matchesReviewFilter(response.isCorrect, reviewFilter),
+      ),
+    [reviewFilter, subjectScopedResponses],
+  );
+
+  const safeReviewIndex =
+    filteredResponses.length > 0 ? Math.min(reviewIndex, filteredResponses.length - 1) : 0;
+  const activeEntry = filteredResponses[safeReviewIndex] ?? null;
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (filteredResponses.length <= 1) return;
+
+      if (event.key === 'ArrowLeft' && safeReviewIndex > 0) {
+        event.preventDefault();
+        setReviewIndex((prev) => Math.max(0, prev - 1));
+      } else if (event.key === 'ArrowRight' && safeReviewIndex < filteredResponses.length - 1) {
+        event.preventDefault();
+        setReviewIndex((prev) => Math.min(filteredResponses.length - 1, prev + 1));
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [filteredResponses.length, safeReviewIndex]);
+
+  const handleStatusFilterChange = (next: ReviewFilter) => {
+    setReviewFilter(next);
+    setReviewIndex(0);
+  };
+
+  const handleSubjectFilterChange = (next: string) => {
+    setSubjectFilter(next);
+    setReviewIndex(0);
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
@@ -411,25 +523,33 @@ export function ResultsView({
       </section>
 
       {/* Answer Key Review */}
-      <section className="mt-10">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <section className="mt-10" aria-label="Answer Key Review">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-2xl font-semibold text-navy">Answer Key Review</h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Inspect every item with your selected choice, correct key, and rationale.
+              Review one item at a time with your answer, correct key, and rationale.
             </p>
           </div>
+          {filteredResponses.length > 0 && (
+            <p className="font-mono text-xs tabular-nums text-ink-muted">
+              Showing {safeReviewIndex + 1} of {filteredResponses.length}
+            </p>
+          )}
+        </div>
 
+        {/* Filter Controls: Status Tabs + Subject Dropdown */}
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="tablist"
-            aria-label="Filter answer review"
-            className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-muted p-1 self-start sm:self-auto"
+            aria-label="Filter answer review status"
+            className="grid w-full grid-cols-3 items-center gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-flex sm:w-auto"
           >
             {(
               [
-                {id: 'all', label: `All (${attempt.totalQuestions})`},
-                {id: 'incorrect', label: `Incorrect (${incorrectCount})`},
-                {id: 'correct', label: `Correct (${attempt.correctCount})`},
+                {id: 'all', label: `All (${allInSubjectCount})`},
+                {id: 'incorrect', label: `Incorrect (${incorrectInSubjectCount})`},
+                {id: 'correct', label: `Correct (${correctInSubjectCount})`},
               ] as {id: ReviewFilter; label: string}[]
             ).map((tab) => {
               const active = reviewFilter === tab.id;
@@ -439,9 +559,11 @@ export function ResultsView({
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setReviewFilter(tab.id)}
-                  className={`min-h-[34px] rounded-md px-3 py-1 font-mono text-xs font-medium tabular-nums transition-colors whitespace-nowrap ${
-                    active ? 'bg-surface text-navy shadow-xs ring-1 ring-line' : 'text-ink-muted hover:text-navy'
+                  onClick={() => handleStatusFilterChange(tab.id)}
+                  className={`min-h-[38px] rounded-md px-2.5 py-1.5 text-center font-mono text-xs font-medium tabular-nums transition-colors whitespace-nowrap sm:px-3 ${
+                    active
+                      ? 'bg-surface text-navy shadow-xs ring-1 ring-line'
+                      : 'text-ink-muted hover:text-navy'
                   }`}
                 >
                   {tab.label}
@@ -449,84 +571,266 @@ export function ResultsView({
               );
             })}
           </div>
+
+          <div className="relative w-full sm:w-64">
+            <label htmlFor="review-subject-filter" className="sr-only">
+              Filter by subject
+            </label>
+            <select
+              id="review-subject-filter"
+              value={subjectFilter}
+              onChange={(e) => handleSubjectFilterChange(e.target.value)}
+              className="min-h-[44px] w-full appearance-none rounded-lg border border-line-strong bg-surface py-2 pr-10 pl-3.5 text-xs font-medium text-navy transition-colors focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-navy/20 sm:min-h-[42px]"
+            >
+              <option value="all">
+                All subjects ({subjectDropdownCounts.total})
+              </option>
+              {availableSubjects.map((subject) => (
+                <option key={subject} value={subject}>
+                  {subject} ({subjectDropdownCounts.bySubject[subject] ?? 0})
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
-        <div className="mt-5 space-y-4">
-          {filteredResponses.length === 0 ? (
-            <div className="rounded-lg border border-line bg-surface p-8 text-center text-sm text-ink-muted">
-              No questions match the selected filter.
+        {/* Single-Card Viewer + Quick Jump Grid */}
+        {!activeEntry ? (
+          <div className="mt-5 rounded-lg border border-line bg-surface p-8 text-center">
+            <p className="text-sm font-medium text-navy">
+              {reviewFilter === 'incorrect'
+                ? subjectFilter === 'all'
+                  ? 'No incorrect answers in this attempt — well done!'
+                  : `No incorrect answers in ${subjectFilter} — well done!`
+                : reviewFilter === 'correct'
+                  ? subjectFilter === 'all'
+                    ? 'No correct answers recorded for this attempt.'
+                    : `No correct answers in ${subjectFilter}.`
+                  : 'No questions match the selected filter.'}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+              {reviewFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => handleStatusFilterChange('all')}
+                  className="inline-flex min-h-[40px] items-center rounded-md border border-line-strong bg-canvas px-4 py-2 text-xs font-medium text-navy transition-colors hover:bg-navy-soft whitespace-nowrap"
+                >
+                  Show all items
+                </button>
+              )}
+              {subjectFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => handleSubjectFilterChange('all')}
+                  className="inline-flex min-h-[40px] items-center rounded-md border border-line bg-surface px-4 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap"
+                >
+                  Show all subjects
+                </button>
+              )}
             </div>
-          ) : (
-            filteredResponses.map((item, idx) => (
-              <article
-                key={`${item.questionId}-${idx}`}
-                className="rounded-lg border border-line bg-surface p-5 sm:p-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-ink-muted">
-                    <span className="font-semibold text-navy">{item.subject}</span>
-                    <span className="mx-2 text-line-strong" aria-hidden="true">
-                      ·
-                    </span>
-                    <span>{item.topic}</span>
-                  </p>
+          </div>
+        ) : (
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            {/* Active Single Question Card */}
+            <article className="rounded-lg border border-line bg-surface p-5 sm:p-6 lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-medium text-ink-muted">
+                  <span className="font-mono font-semibold tabular-nums text-gold">
+                    Item #{activeEntry.itemNumber}
+                  </span>
+                  <span className="mx-2 text-line-strong" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-semibold text-navy">{activeEntry.response.subject}</span>
+                  <span className="mx-2 text-line-strong" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{activeEntry.response.topic}</span>
+                </p>
 
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                    activeEntry.response.isCorrect ? 'text-pass' : 'text-fail'
+                  }`}
+                >
+                  {activeEntry.response.isCorrect ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  {activeEntry.response.isCorrect
+                    ? 'Correct'
+                    : activeEntry.response.selectedIndex === null
+                      ? 'Unanswered'
+                      : 'Incorrect'}
+                </span>
+              </div>
+
+              <div className="mt-4 text-base font-semibold leading-relaxed text-navy sm:text-lg">
+                <QuestionText text={activeEntry.response.question} compact />
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="rounded-md border border-line bg-canvas px-3.5 py-3 text-xs">
+                  <span className="block font-medium text-ink-muted">Your Answer</span>
                   <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                      item.isCorrect ? 'text-pass' : 'text-fail'
+                    className={`mt-1 block font-medium leading-snug ${
+                      activeEntry.response.isCorrect
+                        ? 'text-pass'
+                        : activeEntry.response.selectedIndex === null
+                          ? 'text-ink-muted'
+                          : 'text-fail'
                     }`}
                   >
-                    {item.isCorrect ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {item.isCorrect
-                      ? 'Correct'
-                      : item.selectedIndex === null
-                        ? 'Unanswered'
-                        : 'Incorrect'}
+                    {activeEntry.response.selectedIndex === null
+                      ? 'No answer selected'
+                      : `${choiceLetter(activeEntry.response.selectedIndex)}. ${activeEntry.response.choices[activeEntry.response.selectedIndex]}`}
                   </span>
                 </div>
 
-                <div className="mt-3 text-base font-semibold leading-relaxed text-navy">
-                  <QuestionText text={item.question} compact />
+                <div className="rounded-md border border-pass-line/80 bg-pass-soft/50 px-3.5 py-3 text-xs">
+                  <span className="block font-medium text-ink-muted">Correct Answer</span>
+                  <span className="mt-1 block font-semibold leading-snug text-pass">
+                    {choiceLetter(activeEntry.response.correctIndex)}.{' '}
+                    {activeEntry.response.choices[activeEntry.response.correctIndex]}
+                  </span>
                 </div>
+              </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="rounded-md border border-line bg-canvas px-3.5 py-2.5 text-xs">
-                    <span className="block font-medium text-ink-muted">Your Answer</span>
+              <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-ink">
+                <span className="font-semibold text-navy">Explanation: </span>
+                {activeEntry.response.explanation}
+              </p>
+
+              {/* Previous / Next Navigation Bar */}
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+                <button
+                  type="button"
+                  disabled={safeReviewIndex === 0}
+                  onClick={() => setReviewIndex((prev) => Math.max(0, prev - 1))}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-line px-3.5 py-2 text-xs font-medium text-navy transition-colors hover:border-line-strong hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:min-h-[40px] sm:px-4 sm:text-sm"
+                >
+                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Previous
+                </button>
+
+                <span className="font-mono text-xs font-semibold tabular-nums text-ink-muted whitespace-nowrap">
+                  {safeReviewIndex + 1} / {filteredResponses.length}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={safeReviewIndex >= filteredResponses.length - 1}
+                  onClick={() =>
+                    setReviewIndex((prev) => Math.min(filteredResponses.length - 1, prev + 1))
+                  }
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-action px-3.5 py-2 text-xs font-medium text-action-fg transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:min-h-[40px] sm:px-4 sm:text-sm"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-3 hidden text-xs text-ink-muted sm:block">
+                Tip: Use Left and Right arrow keys to step through items.
+              </p>
+            </article>
+
+            {/* Quick Jump Grid Rail */}
+            <aside className="rounded-lg border border-line bg-surface p-4 sm:p-5 lg:col-span-4">
+              <button
+                type="button"
+                onClick={() => setShowJumpGridMobile((prev) => !prev)}
+                aria-expanded={showJumpGridMobile}
+                className="flex min-h-[40px] w-full items-center justify-between gap-2 text-left text-sm font-semibold text-navy lg:pointer-events-none lg:min-h-0"
+              >
+                <span>
+                  Quick Jump{' '}
+                  <span className="ml-1 font-mono text-xs font-normal tabular-nums text-ink-muted">
+                    ({filteredResponses.length})
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted lg:hidden">
+                  {showJumpGridMobile ? 'Hide' : 'Show'}
+                  {showJumpGridMobile ? (
+                    <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                </span>
+              </button>
+
+              <div className={`${showJumpGridMobile ? 'block' : 'hidden'} mt-3 lg:block`}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line pb-3 text-[11px] text-ink-muted">
+                  <span className="inline-flex items-center gap-1.5">
                     <span
-                      className={`mt-1 block font-medium ${
-                        item.isCorrect
-                          ? 'text-pass'
-                          : item.selectedIndex === null
-                            ? 'text-ink-muted'
-                            : 'text-fail'
-                      }`}
-                    >
-                      {item.selectedIndex === null
-                        ? 'No answer selected'
-                        : `${choiceLetter(item.selectedIndex)}. ${item.choices[item.selectedIndex]}`}
-                    </span>
-                  </div>
-
-                  <div className="rounded-md border border-pass-line/80 bg-pass-soft/50 px-3.5 py-2.5 text-xs">
-                    <span className="block font-medium text-ink-muted">Correct Answer</span>
-                    <span className="mt-1 block font-semibold text-pass">
-                      {choiceLetter(item.correctIndex)}. {item.choices[item.correctIndex]}
-                    </span>
-                  </div>
+                      className="h-2.5 w-2.5 rounded-xs border border-pass-line bg-pass-soft"
+                      aria-hidden="true"
+                    />
+                    Correct
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-xs border border-fail-line bg-fail-soft"
+                      aria-hidden="true"
+                    />
+                    Incorrect
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-xs border border-line-strong bg-surface-muted"
+                      aria-hidden="true"
+                    />
+                    Unanswered
+                  </span>
                 </div>
 
-                <p className="mt-4 border-t border-line pt-3.5 text-sm leading-relaxed text-ink">
-                  <span className="font-semibold text-navy">Explanation: </span>
-                  {item.explanation}
-                </p>
-              </article>
-            ))
-          )}
-        </div>
+                <div
+                  className="mt-3 grid max-h-[260px] grid-cols-6 gap-1.5 overflow-y-auto p-0.5 sm:grid-cols-8 lg:max-h-[340px] lg:grid-cols-5"
+                  role="navigation"
+                  aria-label="Jump to review item"
+                >
+                  {filteredResponses.map(({response, itemNumber}, idx) => {
+                    const isActive = idx === safeReviewIndex;
+                    const stateLabel = response.isCorrect
+                      ? 'Correct'
+                      : response.selectedIndex === null
+                        ? 'Unanswered'
+                        : 'Incorrect';
+
+                    const tileClasses = response.isCorrect
+                      ? 'border-pass-line bg-pass-soft/75 text-pass hover:border-pass'
+                      : response.selectedIndex === null
+                        ? 'border-line-strong bg-surface-muted text-ink-muted hover:border-navy'
+                        : 'border-fail-line bg-fail-soft/75 text-fail hover:border-fail';
+
+                    return (
+                      <button
+                        key={`${response.questionId}-${itemNumber}`}
+                        type="button"
+                        onClick={() => setReviewIndex(idx)}
+                        aria-current={isActive ? 'true' : undefined}
+                        aria-label={`Item ${itemNumber}, ${response.subject}, ${stateLabel}`}
+                        title={`Item #${itemNumber} · ${response.subject} · ${stateLabel}`}
+                        className={`flex min-h-[38px] items-center justify-center rounded border font-mono text-xs tabular-nums transition-colors ${tileClasses} ${
+                          isActive
+                            ? 'font-bold ring-2 ring-navy ring-offset-1 ring-offset-surface'
+                            : 'font-medium'
+                        }`}
+                      >
+                        {itemNumber}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
       </section>
     </div>
   );

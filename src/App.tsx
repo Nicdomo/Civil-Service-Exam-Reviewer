@@ -13,7 +13,7 @@ import {QuizSessionView, XpFeedback} from './components/QuizSessionView';
 import {ResultsView} from './components/ResultsView';
 import {RewardToastLayer} from './components/RewardToastLayer';
 import {ThemeSwitcher} from './components/ThemeSwitcher';
-import {getQuestionsForLevel, SAMPLE_QUESTIONS} from './data/questions';
+import {SAMPLE_QUESTIONS} from './data/questions';
 import {
   ActiveSession,
   AppTheme,
@@ -29,6 +29,7 @@ import {
   createInitialGamificationState,
 } from './utils/gamification';
 import {buildExamAttempt} from './utils/scoring';
+import {sampleSessionQuestions} from './utils/blueprint';
 import {prepareSessionQuestions} from './utils/shuffle';
 import {
   loadAttempts,
@@ -203,9 +204,7 @@ export default function App() {
         setLevel(overrideLevel);
         persistPrefs(overrideLevel, mockDurationMinutes, theme);
       }
-      const questions = prepareSessionQuestions(
-        getQuestionsForLevel(targetLevel, subjectFilter, topicFilter),
-      );
+      const questions = sampleSessionQuestions(targetLevel, subjectFilter, topicFilter);
       resetSessionFeedback();
       setActiveSession({
         mode: 'practice',
@@ -276,7 +275,7 @@ export default function App() {
     (durationMinutes: number) => {
       setMockDurationMinutes(durationMinutes);
       persistPrefs(level, durationMinutes, theme);
-      const questions = prepareSessionQuestions(getQuestionsForLevel(level));
+      const questions = sampleSessionQuestions(level);
       const durationSeconds = durationMinutes * 60;
       resetSessionFeedback();
       setActiveSession({
@@ -403,7 +402,7 @@ export default function App() {
       resetSessionFeedback();
       setActiveSession((prev) => {
         if (!prev || prev.mode !== 'practice') return prev;
-        const questions = prepareSessionQuestions(getQuestionsForLevel(prev.level, subject, null));
+        const questions = sampleSessionQuestions(prev.level, subject, null);
         return {
           ...prev,
           subjectFilter: subject,
@@ -425,9 +424,7 @@ export default function App() {
       resetSessionFeedback();
       setActiveSession((prev) => {
         if (!prev || prev.mode !== 'practice' || !prev.subjectFilter) return prev;
-        const questions = prepareSessionQuestions(
-          getQuestionsForLevel(prev.level, prev.subjectFilter, topic),
-        );
+        const questions = sampleSessionQuestions(prev.level, prev.subjectFilter, topic);
         return {
           ...prev,
           topicFilter: topic,
@@ -449,7 +446,9 @@ export default function App() {
       if (!prev) return prev;
       return {
         ...prev,
-        questions: prepareSessionQuestions(prev.questions),
+        questions: prev.isMistakeReview
+          ? prepareSessionQuestions(prev.questions)
+          : sampleSessionQuestions(prev.level, prev.subjectFilter, prev.topicFilter ?? null),
         answers: {},
         flaggedIds: [],
         currentIndex: 0,

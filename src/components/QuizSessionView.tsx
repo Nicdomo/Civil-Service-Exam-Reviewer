@@ -7,6 +7,7 @@ import {
   Clock,
   Flag,
   Flame,
+  PenLine,
   RotateCcw,
   Send,
   Sparkles,
@@ -23,6 +24,7 @@ import {ActiveSession} from '../types';
 import {choiceLetter, formatClock} from '../utils/scoring';
 import {QuestionText} from './QuestionText';
 import {QuestionNavigator} from './QuestionNavigator';
+import {ScratchPaper, ScratchStroke} from './ScratchPaper';
 
 export interface XpFeedback {
   id: number;
@@ -64,6 +66,8 @@ export function QuizSessionView({
 }: QuizSessionViewProps) {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [showScratchPaper, setShowScratchPaper] = useState(false);
+  const [strokesByQuestion, setStrokesByQuestion] = useState<Record<string, ScratchStroke[]>>({});
 
   const isPractice = session.mode === 'practice';
   const currentQuestion = session.questions[session.currentIndex];
@@ -93,7 +97,13 @@ export function QuizSessionView({
   }, [session.currentIndex, answeredCount]);
 
   useEffect(() => {
+    setShowScratchPaper(false);
+    setStrokesByQuestion({});
+  }, [session.startedAt]);
+
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (showScratchPaper) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -143,6 +153,7 @@ export function QuizSessionView({
     session.answers,
     session.currentIndex,
     session.questions.length,
+    showScratchPaper,
   ]);
 
   if (!currentQuestion) {
@@ -253,6 +264,26 @@ export function QuizSessionView({
               {isLowTime && <span className="font-sans text-xs font-medium">Low time</span>}
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => setShowScratchPaper((prev) => !prev)}
+            aria-pressed={showScratchPaper}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+              showScratchPaper
+                ? 'border-navy bg-navy-soft text-navy'
+                : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
+            }`}
+          >
+            <PenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{showScratchPaper ? 'Back to question' : 'Scratch Paper'}</span>
+            {!showScratchPaper && (strokesByQuestion[currentQuestion.id]?.length ?? 0) > 0 && (
+              <span
+                aria-label="Has scratch notes"
+                className="h-1.5 w-1.5 rounded-full bg-gold"
+              />
+            )}
+          </button>
 
           <button
             type="button"
@@ -371,7 +402,20 @@ export function QuizSessionView({
 
       {/* Main Two-Column Exam Workspace */}
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Main Question Stage (~67%) */}
+        {/* Main Question Stage or Scratch Paper (~67%) */}
+        {showScratchPaper ? (
+          <ScratchPaper
+            question={currentQuestion}
+            strokes={strokesByQuestion[currentQuestion.id] ?? []}
+            onChangeStrokes={(next) =>
+              setStrokesByQuestion((prev) => ({
+                ...prev,
+                [currentQuestion.id]: next,
+              }))
+            }
+            onBackToQuestion={() => setShowScratchPaper(false)}
+          />
+        ) : (
         <section className="rounded-lg border border-line bg-surface p-6 sm:p-8 lg:col-span-8">
           {/* Unboxed Metadata Row */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -571,18 +615,18 @@ export function QuizSessionView({
                   are graded as incorrect.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
                 <button
                   type="button"
                   onClick={handleJumpFirstUnanswered}
-                  className="min-h-[38px] rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-navy hover:bg-canvas whitespace-nowrap"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-line-strong bg-surface px-2.5 py-2 text-center text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:px-3.5 sm:py-1.5"
                 >
                   Review unanswered
                 </button>
                 <button
                   type="button"
                   onClick={onSubmitSession}
-                  className="min-h-[38px] rounded-md bg-action px-3.5 py-1.5 text-xs font-medium text-action-fg hover:bg-action-hover whitespace-nowrap"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-action px-2.5 py-2 text-center text-xs font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:px-3.5 sm:py-1.5"
                 >
                   Submit anyway
                 </button>
@@ -630,6 +674,7 @@ export function QuizSessionView({
             {!isPractice && ' · F to flag'}
           </p>
         </section>
+        )}
 
         {/* Right Navigator Rail (~33%) */}
         <QuestionNavigator
