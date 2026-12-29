@@ -705,8 +705,8 @@ export function OverviewView({
                                     : isNew
                                       ? 'bg-transparent'
                                       : pct >= MASTERY_THRESHOLD
-                                        ? 'bg-pass'
-                                        : 'bg-gold'
+                                        ? 'bg-gold'
+                                        : 'bg-fail'
                                 }`}
                                 style={{transform: `scaleX(${isNew ? 0 : Math.min(1, Math.max(0.03, pct / 100))})`}}
                               />
@@ -732,7 +732,7 @@ export function OverviewView({
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
           <span>
             CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails). Topic mastery
-            requires 80.00%+ across at least 5 items.
+            requires 75% coverage, 80.00%+ accuracy, and 0 queued mistakes.
           </span>
         </p>
       </section>

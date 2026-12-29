@@ -18,7 +18,12 @@ import {
 
 export const DEFAULT_DAILY_GOAL = 20;
 export const MASTERY_THRESHOLD = 80;
+export const MASTERY_COVERAGE_RATIO = 0.75;
 export const MIN_MASTERY_ATTEMPTS = 5;
+
+export function getRequiredCoverageItems(totalItems: number): number {
+  return totalItems <= 0 ? 0 : Math.ceil(totalItems * MASTERY_COVERAGE_RATIO);
+}
 
 export const XP_VALUES = {
   practiceCorrect: 10,
@@ -165,11 +170,16 @@ export function computeExamReadiness(
       }
 
       const acc = attempted > 0 ? (correct / attempted) * 100 : null;
-      const minRequired = Math.min(MIN_MASTERY_ATTEMPTS, qs.length);
+      const minRequired = getRequiredCoverageItems(qs.length);
       let status: TopicReadinessInfo['status'] = 'new';
       if (attempted === 0) {
         status = 'new';
-      } else if (attempted >= minRequired && acc !== null && acc >= MASTERY_THRESHOLD) {
+      } else if (
+        attempted >= minRequired &&
+        acc !== null &&
+        acc >= MASTERY_THRESHOLD &&
+        mistakes === 0
+      ) {
         status = 'mastered';
         subjectMasteredTopics += 1;
       } else if (acc !== null && acc >= MASTERY_THRESHOLD) {
@@ -197,7 +207,8 @@ export function computeExamReadiness(
 
     const subjectAcc = subjectAttempted > 0 ? (subjectCorrect / subjectAttempted) * 100 : null;
     const coveragePct = subjectTotal > 0 ? (subjectAttempted / subjectTotal) * 100 : 0;
-    const minSubSample = Math.min(MIN_SUBJECT_SAMPLE, subjectTotal);
+    const minSubSample = getRequiredCoverageItems(subjectTotal);
+    const allTopicsStarted = topics.length > 0 && topics.every((t) => t.attemptedItems > 0);
     const confidence = minSubSample > 0 ? Math.min(1, subjectAttempted / minSubSample) : 0;
     const weightedAcc = (subjectAcc ?? 0) * confidence;
     sumWeightedSubjectAccuracy += weightedAcc;
@@ -208,7 +219,9 @@ export function computeExamReadiness(
     } else if (
       subjectAttempted >= minSubSample &&
       subjectAcc !== null &&
-      subjectAcc >= MASTERY_THRESHOLD
+      subjectAcc >= MASTERY_THRESHOLD &&
+      subjectMistakes === 0 &&
+      allTopicsStarted
     ) {
       subjectStatus = 'ready';
     } else if (subjectAcc !== null && subjectAcc >= MASTERY_THRESHOLD) {
@@ -271,7 +284,7 @@ export function computeExamReadiness(
     Math.max(0, Math.round((accuracyScore + coverageScore + mockScore + mistakeScore) * 10) / 10),
   );
 
-  // Weak-subject guardrail: must hit 80%+ with >=5 items in EVERY subject to be labeled Exam Ready
+  // Weak-subject guardrail: must hit 75% coverage, 80%+ accuracy, 0 mistakes, and all topics started in EVERY subject to be labeled Exam Ready
   const guardrailSubjects = subjects.filter((s) => s.status !== 'ready').map((s) => s.subject);
   const isCappedByGuardrail = overallPct >= 80 && guardrailSubjects.length > 0;
 
@@ -287,7 +300,7 @@ export function computeExamReadiness(
     tierId = 'almost-ready';
     tierLabel = 'Almost Ready';
     tierTagline = isCappedByGuardrail
-      ? `Bring ${guardrailSubjects.join(', ')} to 80.00%+ to unlock Exam Ready.`
+      ? `Reach 75% coverage, 80.00%+, and 0 mistakes in ${guardrailSubjects.join(', ')} to unlock Exam Ready.`
       : 'Tighten weak topics and log a strong timed mock exam.';
   } else if (overallPct >= 40) {
     tierId = 'building';
@@ -304,7 +317,7 @@ export function computeExamReadiness(
       detail:
         totalAttemptedItems > 0
           ? `${avgWeightedSubjectAcc.toFixed(1)}% weighted avg across ${subjects.length} subjects`
-          : 'Answer at least 5 items per subject',
+          : 'Try 75% of each subject at 80.00%+',
       actionLabel: totalAttemptedItems === 0 ? 'Start practice' : undefined,
     },
     {
@@ -401,8 +414,10 @@ export function getTopicMastery(
 ): TopicMasteryInfo {
   const questions = getQuestionsForLevel(level, subject, topic);
   const totalItems = questions.length;
+  const mistakeSet = new Set(state.mistakeIds);
   let attemptedItems = 0;
   let correctItems = 0;
+  let mistakeCount = 0;
 
   for (const q of questions) {
     if (Object.prototype.hasOwnProperty.call(state.questionOutcomes, q.id)) {
@@ -411,15 +426,19 @@ export function getTopicMastery(
         correctItems += 1;
       }
     }
+    if (mistakeSet.has(q.id)) {
+      mistakeCount += 1;
+    }
   }
 
   const accuracyPct = attemptedItems > 0 ? (correctItems / attemptedItems) * 100 : null;
-  const requiredAttempts = Math.min(MIN_MASTERY_ATTEMPTS, totalItems);
+  const requiredAttempts = getRequiredCoverageItems(totalItems);
   const isMastered =
     totalItems > 0 &&
     attemptedItems >= requiredAttempts &&
     accuracyPct !== null &&
-    accuracyPct >= MASTERY_THRESHOLD;
+    accuracyPct >= MASTERY_THRESHOLD &&
+    mistakeCount === 0;
 
   return {
     topic,

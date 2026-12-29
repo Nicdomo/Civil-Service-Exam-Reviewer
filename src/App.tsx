@@ -13,7 +13,9 @@ import {QuizSessionView, XpFeedback} from './components/QuizSessionView';
 import {ResultsView} from './components/ResultsView';
 import {RewardToastLayer} from './components/RewardToastLayer';
 import {ThemeSwitcher} from './components/ThemeSwitcher';
+import {TipsView} from './components/TipsView';
 import {SAMPLE_QUESTIONS} from './data/questions';
+import {getNewlyUnlockedTipCards} from './data/tips';
 import {
   ActiveSession,
   AppTheme,
@@ -140,13 +142,35 @@ export default function App() {
       let attempt = buildExamAttempt(session, timedOut);
 
       if (session.mode === 'mock') {
+        const prevXp = gamificationRef.current.totalXp;
         const {nextState, summary, toasts: mockToasts} = applyMockExamRewards(
           gamificationRef.current,
           attempt,
         );
+        const newlyUnlockedTips = getNewlyUnlockedTipCards(prevXp, nextState.totalXp);
+        const tipToasts: RewardToast[] =
+          newlyUnlockedTips.length === 1
+            ? [
+                {
+                  id: `tip-unlock-${newlyUnlockedTips[0].id}-${Date.now()}`,
+                  kind: 'tip-unlocked',
+                  title: `Tip Card #${String(newlyUnlockedTips[0].order).padStart(2, '0')} Unlocked!`,
+                  detail: `${newlyUnlockedTips[0].category} · ${newlyUnlockedTips[0].title}`,
+                },
+              ]
+            : newlyUnlockedTips.length > 1
+              ? [
+                  {
+                    id: `tip-unlock-batch-${Date.now()}`,
+                    kind: 'tip-unlocked',
+                    title: `${newlyUnlockedTips.length} Tip Cards Unlocked!`,
+                    detail: `Cards #${String(newlyUnlockedTips[0].order).padStart(2, '0')}–#${String(newlyUnlockedTips[newlyUnlockedTips.length - 1].order).padStart(2, '0')} ready on Tips`,
+                  },
+                ]
+              : [];
         attempt = {...attempt, rewardsSummary: summary};
         commitGamification(nextState);
-        pushToasts(mockToasts);
+        pushToasts([...mockToasts, ...tipToasts]);
       }
 
       sessionRef.current = null;
@@ -299,7 +323,10 @@ export default function App() {
   );
 
   const handleNavigate = useCallback(
-    (target: 'overview' | 'practice' | 'mock-setup' | 'progress' | 'history') => {
+    (target: 'overview' | 'practice' | 'mock-setup' | 'tips' | 'progress' | 'history') => {
+      if (target === 'tips' && view === 'session' && sessionRef.current?.mode === 'mock') {
+        return;
+      }
       if (target === 'practice') {
         startPracticeSession(null);
         return;
@@ -309,7 +336,7 @@ export default function App() {
       setView(target);
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [resetSessionFeedback, startPracticeSession],
+    [resetSessionFeedback, startPracticeSession, view],
   );
 
   const handleSelectAnswer = useCallback(
@@ -339,6 +366,7 @@ export default function App() {
         if (question) {
           awardedIdsRef.current.add(questionId);
           const isCorrect = choiceIndex === question.correctIndex;
+          const prevXp = gamificationRef.current.totalXp;
           const outcome = applyPracticeAnswerOutcome(
             gamificationRef.current,
             question,
@@ -346,6 +374,27 @@ export default function App() {
             current.level,
             Boolean(current.isMistakeReview),
           );
+          const newlyUnlockedTips = getNewlyUnlockedTipCards(prevXp, outcome.nextState.totalXp);
+          const tipToasts: RewardToast[] =
+            newlyUnlockedTips.length === 1
+              ? [
+                  {
+                    id: `tip-unlock-${newlyUnlockedTips[0].id}-${Date.now()}`,
+                    kind: 'tip-unlocked',
+                    title: `Tip Card #${String(newlyUnlockedTips[0].order).padStart(2, '0')} Unlocked!`,
+                    detail: `${newlyUnlockedTips[0].category} · ${newlyUnlockedTips[0].title}`,
+                  },
+                ]
+              : newlyUnlockedTips.length > 1
+                ? [
+                    {
+                      id: `tip-unlock-batch-${Date.now()}`,
+                      kind: 'tip-unlocked',
+                      title: `${newlyUnlockedTips.length} Tip Cards Unlocked!`,
+                      detail: `Cards #${String(newlyUnlockedTips[0].order).padStart(2, '0')}–#${String(newlyUnlockedTips[newlyUnlockedTips.length - 1].order).padStart(2, '0')} ready on Tips`,
+                    },
+                  ]
+                : [];
           commitGamification(outcome.nextState);
           setSessionCombo(isCorrect ? outcome.comboCount : 0);
           feedbackSeqRef.current += 1;
@@ -357,7 +406,7 @@ export default function App() {
             combo: outcome.comboCount,
             mistakeCleared: outcome.mistakeCleared,
           });
-          pushToasts(outcome.toasts);
+          pushToasts([...outcome.toasts, ...tipToasts]);
         }
       }
     },
@@ -546,6 +595,14 @@ export default function App() {
             onOpenMockSetup={() => handleNavigate('mock-setup')}
             onOpenHistory={() => handleNavigate('history')}
             onOpenProgress={() => handleNavigate('progress')}
+          />
+        )}
+
+        {view === 'tips' && activeSession?.mode !== 'mock' && (
+          <TipsView
+            totalXp={gamification.totalXp}
+            onStartPractice={() => startPracticeSession(null)}
+            onOpenMockSetup={() => handleNavigate('mock-setup')}
           />
         )}
 

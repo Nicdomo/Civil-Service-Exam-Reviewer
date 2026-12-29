@@ -285,9 +285,51 @@
   animation: spark-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.tip-card-scene {
+  perspective: 1100px;
+}
+
+.tip-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.tip-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tip-card-back {
+  transform: rotateY(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .tip-card-inner,
+  .tip-card-inner.is-flipped {
+    transform: none;
+    transition: none;
+  }
+
+  .tip-card-inner.is-flipped .tip-card-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tip-card-inner:not(.is-flipped) .tip-card-back {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tip-card-back {
+    transform: none;
   }
 
   *,

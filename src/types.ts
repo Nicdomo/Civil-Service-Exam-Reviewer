@@ -1,7 +1,14 @@
 export type QuestionLevel = 'pro' | 'subpro' | 'both';
 export type ExamLevel = 'pro' | 'subpro';
 export type ExamMode = 'practice' | 'mock';
-export type AppView = 'overview' | 'mock-setup' | 'session' | 'results' | 'history' | 'progress';
+export type AppView =
+  | 'overview'
+  | 'mock-setup'
+  | 'session'
+  | 'results'
+  | 'history'
+  | 'progress'
+  | 'tips';
 export type AppTheme = 'civic' | 'paper' | 'dark';
 
 /**
@@ -188,7 +195,8 @@ export type RewardToastKind =
   | 'daily-goal'
   | 'topic-mastered'
   | 'badge'
-  | 'shield';
+  | 'shield'
+  | 'tip-unlocked';
 
 export interface RewardToast {
   id: string;

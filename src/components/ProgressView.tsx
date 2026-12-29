@@ -33,6 +33,7 @@ import {
   getEffectiveStreak,
   getExamCountdownInfo,
   getRecentDateKeys,
+  getRequiredCoverageItems,
   MASTERY_THRESHOLD,
 } from '../utils/gamification';
 import {BadgeIcon} from './BadgeIcon';
@@ -143,7 +144,7 @@ function getSubjectStatusMeta(status: SubjectReadinessInfo['status']): {
   switch (status) {
     case 'ready':
       return {
-        label: 'Ready (80%+)',
+        label: 'Ready',
         textClass: 'text-pass',
         barClass: 'bg-pass',
         icon: 'ready',
@@ -152,12 +153,12 @@ function getSubjectStatusMeta(status: SubjectReadinessInfo['status']): {
       return {
         label: 'On track',
         textClass: 'text-gold',
-        barClass: 'bg-pass',
+        barClass: 'bg-gold',
         icon: 'on-track',
       };
     case 'needs-work':
       return {
-        label: 'Needs work',
+        label: 'Below 80%',
         textClass: 'text-fail',
         barClass: 'bg-fail',
         icon: 'needs-work',
@@ -181,12 +182,28 @@ function getTopicStatusMeta(status: TopicReadinessInfo['status']): {
     case 'mastered':
       return {label: 'Mastered', textClass: 'text-pass', barClass: 'bg-pass'};
     case 'on-track':
-      return {label: 'On track', textClass: 'text-gold', barClass: 'bg-pass'};
+      return {label: 'On track', textClass: 'text-gold', barClass: 'bg-gold'};
     case 'needs-work':
-      return {label: 'Needs work', textClass: 'text-fail', barClass: 'bg-fail'};
+      return {label: 'Below 80%', textClass: 'text-fail', barClass: 'bg-fail'};
     default:
       return {label: 'Not started', textClass: 'text-ink-muted', barClass: 'bg-transparent'};
   }
+}
+
+function getOnTrackHint(
+  attempted: number,
+  total: number,
+  mistakeCount: number,
+  unstartedTopics = 0,
+): string | null {
+  const needed = Math.max(0, getRequiredCoverageItems(total) - attempted);
+  const parts: string[] = [];
+  if (needed > 0) parts.push(`${needed} more`);
+  if (unstartedTopics > 0) {
+    parts.push(`${unstartedTopics} ${unstartedTopics === 1 ? 'topic' : 'topics'} unstarted`);
+  }
+  if (mistakeCount > 0) parts.push(`clear ${mistakeCount}`);
+  return parts.length > 0 ? parts.join(' · ') : null;
 }
 
 function StatusGlyph({kind}: {kind: 'ready' | 'on-track' | 'needs-work' | 'new'}) {
@@ -387,8 +404,8 @@ export function ProgressView({
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
                 <span>
-                  Guardrail active: every subject needs at least 5 items at 80.00%+ before reaching{' '}
-                  <strong>Exam Ready</strong>.
+                  Guardrail active: every subject needs 75% coverage, 80.00%+ accuracy, and 0
+                  queued mistakes before reaching <strong>Exam Ready</strong>.
                 </span>
               </div>
             )}
@@ -481,7 +498,8 @@ export function ProgressView({
               Subject &amp; Topic Breakdown
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Expand any subject to inspect topic mastery against the 80.00% benchmark.
+              Expand any subject to inspect topic mastery (75% tried, 80.00%+ accuracy, and 0
+              mistakes queued).
             </p>
           </div>
 
@@ -499,6 +517,16 @@ export function ProgressView({
             const isExpanded = expandedSubjects.has(subject.subject);
             const meta = getSubjectStatusMeta(subject.status);
             const subjectPct = subject.accuracyPct ?? 0;
+            const unstartedTopics = subject.topics.filter((t) => t.attemptedItems === 0).length;
+            const subjectHint =
+              subject.status === 'on-track'
+                ? getOnTrackHint(
+                    subject.attemptedItems,
+                    subject.totalItems,
+                    subject.mistakeCount,
+                    unstartedTopics,
+                  )
+                : null;
 
             return (
               <article
@@ -531,6 +559,11 @@ export function ProgressView({
                           <StatusGlyph kind={meta.icon} />
                           {meta.label}
                         </span>
+                        {subjectHint && (
+                          <span className="text-[11px] font-normal text-ink-muted">
+                            ({subjectHint} to ready)
+                          </span>
+                        )}
                       </div>
 
                       <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
@@ -598,6 +631,14 @@ export function ProgressView({
                       {subject.topics.map((topic) => {
                         const tMeta = getTopicStatusMeta(topic.status);
                         const topicPct = topic.accuracyPct ?? 0;
+                        const topicHint =
+                          topic.status === 'on-track'
+                            ? getOnTrackHint(
+                                topic.attemptedItems,
+                                topic.totalItems,
+                                topic.mistakeCount,
+                              )
+                            : null;
 
                         return (
                           <div
@@ -613,6 +654,11 @@ export function ProgressView({
                                   <span className={`text-[11px] font-medium ${tMeta.textClass}`}>
                                     {tMeta.label}
                                   </span>
+                                  {topicHint && (
+                                    <span className="text-[11px] text-ink-muted">
+                                      ({topicHint})
+                                    </span>
+                                  )}
                                 </div>
 
                                 <span className="font-mono text-xs tabular-nums text-ink-muted">

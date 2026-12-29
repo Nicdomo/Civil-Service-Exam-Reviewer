@@ -3,6 +3,7 @@ import {
   Award,
   CheckCircle2,
   Flame,
+  Lightbulb,
   Shield,
   Sparkles,
   Target,
@@ -65,6 +66,13 @@ function getToastStyles(kind: RewardToastKind): {
         xpText: 'text-navy',
         celebratory: false,
       };
+    case 'tip-unlocked':
+      return {
+        shell: 'border-gold bg-surface text-navy shadow-lg',
+        iconWrap: 'bg-gold-soft text-gold',
+        xpText: 'text-gold',
+        celebratory: true,
+      };
     default:
       return {
         shell: 'border-line bg-surface text-navy shadow-md',
@@ -90,6 +98,8 @@ function ToastIcon({kind}: {kind: RewardToastKind}) {
       return <Flame className={cls} aria-hidden="true" />;
     case 'shield':
       return <Shield className={cls} aria-hidden="true" />;
+    case 'tip-unlocked':
+      return <Lightbulb className={cls} aria-hidden="true" />;
     default:
       return <Zap className={cls} aria-hidden="true" />;
   }
