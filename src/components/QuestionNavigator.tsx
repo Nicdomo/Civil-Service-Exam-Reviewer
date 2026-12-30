@@ -128,6 +128,7 @@ export function QuestionNavigator({
     ? [
         {id: 'all', label: 'All'},
         {id: 'unanswered', label: 'Unanswered', count: unansweredCount},
+        {id: 'flagged', label: 'Flagged', count: flaggedCount},
         {id: 'incorrect', label: 'Incorrect', count: incorrectCount},
       ]
     : [
@@ -139,7 +140,7 @@ export function QuestionNavigator({
   const hasPagination = totalPages > 1;
 
   return (
-    <aside className="rounded-lg border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
+    <aside className="rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold text-navy">Question Navigator</h2>
         <span className="font-mono text-xs tabular-nums text-ink-muted">
@@ -162,7 +163,9 @@ export function QuestionNavigator({
       <div
         role="tablist"
         aria-label="Filter questions by status"
-        className="mt-4 flex items-center gap-1 rounded-md bg-canvas p-1"
+        className={`mt-4 grid gap-1 rounded-lg bg-canvas p-1 ${
+          isPractice ? 'grid-cols-2' : 'grid-cols-3'
+        }`}
       >
         {filterTabs.map((tab) => {
           const active = filter === tab.id;
@@ -173,7 +176,7 @@ export function QuestionNavigator({
               role="tab"
               aria-selected={active}
               onClick={() => handleSelectFilter(tab.id)}
-              className={`min-h-[32px] flex-1 rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy sm:text-xs ${
+              className={`min-h-[34px] rounded-md px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy sm:text-xs ${
                 active
                   ? 'bg-surface text-navy shadow-xs'
                   : 'text-ink-muted hover:text-navy'
@@ -252,14 +255,21 @@ export function QuestionNavigator({
             let statusText = 'unanswered';
 
             if (qCorrect) {
-              tileClass = 'border-pass-line bg-pass-soft text-pass';
               statusText = 'correct';
             } else if (qIncorrect) {
-              tileClass = 'border-fail-line bg-fail-soft text-fail';
               statusText = 'incorrect';
             } else if (qAnswered) {
-              tileClass = 'border-navy/30 bg-navy-soft text-navy';
               statusText = 'answered';
+            }
+
+            if (qFlagged) {
+              tileClass = 'border-warn-line bg-warn-soft text-warn';
+            } else if (qCorrect) {
+              tileClass = 'border-pass-line bg-pass-soft text-pass';
+            } else if (qIncorrect) {
+              tileClass = 'border-fail-line bg-fail-soft text-fail';
+            } else if (qAnswered) {
+              tileClass = 'border-navy/30 bg-navy-soft text-navy';
             }
 
             if (current) {
@@ -276,10 +286,10 @@ export function QuestionNavigator({
                 className={`relative flex h-10 items-center justify-center rounded-md border font-mono text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:text-sm ${tileClass}`}
               >
                 {idx + 1}
-                {!isPractice && qFlagged && (
+                {qFlagged && (
                   <Flag
                     aria-hidden="true"
-                    className="absolute top-1 right-1 h-2.5 w-2.5 fill-gold text-gold"
+                    className="absolute top-1 right-1 h-2.5 w-2.5 fill-warn text-warn"
                   />
                 )}
               </button>
@@ -331,6 +341,12 @@ export function QuestionNavigator({
               <span className="inline-block h-3 w-3 rounded-sm border border-fail-line bg-fail-soft" />
               <span>Incorrect</span>
             </div>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-3 w-3 items-center justify-center rounded-sm border border-warn-line bg-warn-soft">
+                <Flag className="h-2 w-2 fill-warn text-warn" aria-hidden="true" />
+              </span>
+              <span>Flagged</span>
+            </div>
           </>
         ) : (
           <>
@@ -339,7 +355,9 @@ export function QuestionNavigator({
               <span>Answered</span>
             </div>
             <div className="flex items-center gap-2">
-              <Flag className="h-3 w-3 fill-gold text-gold" aria-hidden="true" />
+              <span className="inline-flex h-3 w-3 items-center justify-center rounded-sm border border-warn-line bg-warn-soft">
+                <Flag className="h-2 w-2 fill-warn text-warn" aria-hidden="true" />
+              </span>
               <span>Flagged</span>
             </div>
           </>

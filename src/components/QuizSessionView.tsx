@@ -16,8 +16,6 @@ import {
 } from 'lucide-react';
 import {
   formatLevelTag,
-  getSubjectsForLevel,
-  getTopicsForSubject,
   LEVEL_LABELS,
 } from '../data/questions';
 import {ActiveSession} from '../types';
@@ -71,10 +69,6 @@ export function QuizSessionView({
 
   const isPractice = session.mode === 'practice';
   const currentQuestion = session.questions[session.currentIndex];
-  const subjects = getSubjectsForLevel(session.level);
-  const activeTopics = session.subjectFilter
-    ? getTopicsForSubject(session.level, session.subjectFilter)
-    : [];
 
   const answeredCount = session.questions.filter(
     (q) => typeof session.answers[q.id] === 'number',
@@ -120,7 +114,7 @@ export function QuizSessionView({
       } else if (key === 'arrowleft' && session.currentIndex > 0) {
         event.preventDefault();
         onJumpToIndex(session.currentIndex - 1);
-      } else if (!isPractice && key === 'f') {
+      } else if (key === 'f') {
         event.preventDefault();
         onToggleFlag(currentQuestion.id);
       } else if (['a', 'b', 'c', 'd', '1', '2', '3', '4'].includes(key)) {
@@ -228,12 +222,12 @@ export function QuizSessionView({
               ·
             </span>
             {answeredCount} answered
-            {!isPractice && flaggedCount > 0 && (
+            {flaggedCount > 0 && (
               <>
                 <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
                   ·
                 </span>
-                {flaggedCount} flagged
+                <span className="font-medium text-warn">{flaggedCount} flagged</span>
               </>
             )}
           </p>
@@ -267,28 +261,8 @@ export function QuizSessionView({
 
           <button
             type="button"
-            onClick={() => setShowScratchPaper((prev) => !prev)}
-            aria-pressed={showScratchPaper}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-              showScratchPaper
-                ? 'border-navy bg-navy-soft text-navy'
-                : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
-            }`}
-          >
-            <PenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{showScratchPaper ? 'Back to question' : 'Scratch Paper'}</span>
-            {!showScratchPaper && (strokesByQuestion[currentQuestion.id]?.length ?? 0) > 0 && (
-              <span
-                aria-label="Has scratch notes"
-                className="h-1.5 w-1.5 rounded-full bg-gold"
-              />
-            )}
-          </button>
-
-          <button
-            type="button"
             onClick={() => (answeredCount > 0 ? setConfirmExit(true) : onExitSession())}
-            className="inline-flex min-h-[40px] items-center rounded-md border border-line px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap"
+            className="inline-flex min-h-[40px] items-center rounded-lg border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             Exit session
           </button>
@@ -327,79 +301,6 @@ export function QuizSessionView({
         </div>
       )}
 
-      {/* Practice Subject & Topic Filter Bar */}
-      {isPractice && !session.isMistakeReview && (
-        <div className="mt-6 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => onChangePracticeSubject(null)}
-              className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                session.subjectFilter === null
-                  ? 'border-action bg-action text-action-fg'
-                  : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
-              }`}
-            >
-              All Subjects
-            </button>
-            {subjects.map(({subject}) => {
-              const active = session.subjectFilter === subject;
-              return (
-                <button
-                  key={subject}
-                  type="button"
-                  onClick={() => onChangePracticeSubject(subject)}
-                  className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? 'border-action bg-action text-action-fg'
-                      : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
-                  }`}
-                >
-                  {subject}
-                </button>
-              );
-            })}
-          </div>
-
-          {activeTopics.length > 1 && (
-            <div className="flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-2.5">
-              <span className="mr-1 text-xs font-medium text-ink-muted">Topics:</span>
-              <button
-                type="button"
-                onClick={() => onChangePracticeTopic(null)}
-                className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                  !session.topicFilter
-                    ? 'border-navy/50 bg-navy-soft text-navy'
-                    : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-navy'
-                }`}
-              >
-                All topics
-              </button>
-              {activeTopics.map(({topic, count}) => {
-                const active = session.topicFilter === topic;
-                return (
-                  <button
-                    key={topic}
-                    type="button"
-                    onClick={() => onChangePracticeTopic(topic)}
-                    className={`min-h-[32px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                      active
-                        ? 'border-navy/50 bg-navy-soft text-navy'
-                        : 'border-line bg-canvas text-ink-muted hover:border-line-strong hover:text-navy'
-                    }`}
-                  >
-                    {topic}
-                    <span className="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Main Two-Column Exam Workspace */}
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Main Question Stage or Scratch Paper (~67%) */}
@@ -416,8 +317,8 @@ export function QuizSessionView({
             onBackToQuestion={() => setShowScratchPaper(false)}
           />
         ) : (
-        <section className="rounded-lg border border-line bg-surface p-6 sm:p-8 lg:col-span-8">
-          {/* Unboxed Metadata Row */}
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-8 lg:col-span-8">
+          {/* Metadata Row & Card Tools */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-medium text-ink-muted">
               <span className="font-semibold text-navy">{currentQuestion.subject}</span>
@@ -431,24 +332,40 @@ export function QuizSessionView({
               <span>{formatLevelTag(currentQuestion.level)}</span>
             </p>
 
-            {!isPractice && (
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => onToggleFlag(currentQuestion.id)}
                 aria-pressed={isFlagged}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                   isFlagged
-                    ? 'border-gold bg-gold-soft text-navy'
+                    ? 'border-warn-line bg-warn-soft text-warn'
                     : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
                 }`}
               >
                 <Flag
-                  className={`h-3.5 w-3.5 ${isFlagged ? 'fill-gold text-gold' : ''}`}
+                  className={`h-3.5 w-3.5 shrink-0 ${isFlagged ? 'fill-warn text-warn' : ''}`}
                   aria-hidden="true"
                 />
-                {isFlagged ? 'Flagged' : 'Flag for review'}
+                <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
               </button>
-            )}
+
+              <button
+                type="button"
+                onClick={() => setShowScratchPaper(true)}
+                aria-pressed={false}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap sm:min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <PenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Scratch Paper</span>
+                {(strokesByQuestion[currentQuestion.id]?.length ?? 0) > 0 && (
+                  <span
+                    aria-label="Has scratch notes"
+                    className="h-1.5 w-1.5 rounded-full bg-gold"
+                  />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="mt-5 max-w-[68ch] text-lg font-semibold leading-relaxed text-navy sm:text-xl">
@@ -635,43 +552,59 @@ export function QuizSessionView({
           )}
 
           {/* Bottom Controls */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-6">
             <button
               type="button"
               disabled={session.currentIndex === 0}
               onClick={() => onJumpToIndex(session.currentIndex - 1)}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-line px-4 py-2 text-sm font-medium text-navy transition-colors hover:border-line-strong hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-navy transition-colors hover:border-line-strong hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Previous
+              <span>Previous</span>
             </button>
 
-            <div className="flex items-center gap-3">
+            <p className="hidden items-center justify-center rounded-md border border-line/80 bg-canvas px-2.5 py-1.5 text-[11px] font-medium text-ink-muted xl:inline-flex whitespace-nowrap">
+              <span>Shortcuts:</span>
+              <span className="ml-1.5 font-mono font-semibold text-navy">[A–D]</span>
+              <span className="ml-1">select</span>
+              <span className="mx-1.5 text-line-strong" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono font-semibold text-navy">[F]</span>
+              <span className="ml-1">flag</span>
+              <span className="mx-1.5 text-line-strong" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono font-semibold text-navy">[← / →]</span>
+              <span className="ml-1">navigate</span>
+            </p>
+
+            <div className="flex items-center gap-3 shrink-0">
               {session.currentIndex < session.questions.length - 1 ? (
                 <button
                   type="button"
                   onClick={() => onJumpToIndex(session.currentIndex + 1)}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                 >
-                  Next question
-                  {/* <ArrowRight className="h-4 w-4" aria-hidden="true" /> */}
+                  <span>Next question</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleRequestSubmit}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  {isPractice ? 'Finish & View Score' : 'Submit Exam'}
+                  <span>{isPractice ? 'Finish & View Score' : 'Submit Exam'}</span>
                 </button>
               )}
             </div>
           </div>
 
-          <p className="mt-4 hidden text-xs text-ink-muted sm:block">
-            Keyboard shortcuts: A–D or 1–4 to answer · Arrow keys to navigate
-            {!isPractice && ' · F to flag'}
+          <p className="mt-3 hidden text-center text-[11px] font-medium text-ink-muted sm:block xl:hidden">
+            Shortcuts: <span className="font-mono font-semibold text-navy">[A–D]</span> select ·{' '}
+            <span className="font-mono font-semibold text-navy">[F]</span> flag ·{' '}
+            <span className="font-mono font-semibold text-navy">[← / →]</span> navigate
           </p>
         </section>
         )}

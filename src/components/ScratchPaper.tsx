@@ -279,7 +279,7 @@ export function ScratchPaper({
   return (
     <section
       aria-label="Scratch paper workspace"
-      className="rounded-lg border border-line bg-surface p-4 sm:p-6 lg:col-span-8"
+      className="rounded-xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-6 lg:col-span-8"
     >
       {/* Header & Back Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
