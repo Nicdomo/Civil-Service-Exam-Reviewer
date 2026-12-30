@@ -152,7 +152,7 @@ function getSubjectStatusMeta(status: SubjectReadinessInfo['status']): {
     case 'on-track':
       return {
         label: 'On track',
-        textClass: 'text-gold',
+        textClass: 'text-gold-text',
         barClass: 'bg-gold',
         icon: 'on-track',
       };
@@ -182,7 +182,7 @@ function getTopicStatusMeta(status: TopicReadinessInfo['status']): {
     case 'mastered':
       return {label: 'Mastered', textClass: 'text-pass', barClass: 'bg-pass'};
     case 'on-track':
-      return {label: 'On track', textClass: 'text-gold', barClass: 'bg-gold'};
+      return {label: 'On track', textClass: 'text-gold-text', barClass: 'bg-gold'};
     case 'needs-work':
       return {label: 'Below 80%', textClass: 'text-fail', barClass: 'bg-fail'};
     default:
@@ -355,7 +355,7 @@ export function ProgressView({
       {/* Page Heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold text-gold">
+          <p className="text-xs font-semibold uppercase tracking-wider text-gold-text">
             Exam Readiness · {LEVEL_LABELS[level]}
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
@@ -387,7 +387,7 @@ export function ProgressView({
           />
 
           <div className="w-full min-w-0 flex-1 text-center lg:text-left">
-            <p className="text-xs font-semibold text-gold">
+            <p className="text-xs font-semibold text-gold-text">
               {LEVEL_LABELS[level]} Readiness Verdict
             </p>
             <h2 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
@@ -414,7 +414,7 @@ export function ProgressView({
             <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
               <div>
                 <p className="text-[11px] text-ink-muted">Total XP</p>
-                <p className="mt-1 inline-flex items-center gap-1 font-mono text-lg font-semibold tabular-nums text-gold">
+                <p className="mt-1 inline-flex items-center gap-1 font-mono text-lg font-semibold tabular-nums text-gold-text">
                   <Zap className="h-4 w-4" aria-hidden="true" />
                   {gamification.totalXp.toLocaleString()}
                 </p>
@@ -550,7 +550,7 @@ export function ProgressView({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <h3 className="text-base font-semibold text-navy group-hover:text-gold transition-colors">
+                        <h3 className="text-base font-semibold text-navy group-hover:text-gold-text transition-colors">
                           {subject.subject}
                         </h3>
                         <span
@@ -763,7 +763,7 @@ export function ProgressView({
               </div>
               <div>
                 <p className="text-[11px] text-ink-muted">Shields</p>
-                <p className="inline-flex items-center gap-1 font-mono text-xl font-bold tabular-nums text-gold">
+                <p className="inline-flex items-center gap-1 font-mono text-xl font-bold tabular-nums text-gold-text">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   {gamification.streakShields}
                 </p>
@@ -892,7 +892,7 @@ export function ProgressView({
                   <p className="font-mono text-4xl font-bold tabular-nums text-navy">
                     {countdown.isToday ? 'Today!' : Math.abs(countdown.daysLeft)}
                   </p>
-                  <p className="mt-1 text-sm font-medium text-gold">{countdown.label}</p>
+                  <p className="mt-1 text-sm font-medium text-gold-text">{countdown.label}</p>
                 </>
               ) : (
                 <>
@@ -1045,7 +1045,7 @@ export function ProgressView({
                   <div
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md ${
                       isUnlocked
-                        ? 'bg-gold-soft text-gold ring-1 ring-gold/40'
+                        ? 'bg-gold-soft text-gold-text ring-1 ring-gold/40'
                         : 'bg-surface-muted text-ink-muted'
                     }`}
                   >

@@ -27,8 +27,8 @@ function getToastStyles(kind: RewardToastKind): {
     case 'badge':
       return {
         shell: 'border-gold bg-surface text-navy shadow-lg',
-        iconWrap: 'bg-gold-soft text-gold',
-        xpText: 'text-gold',
+        iconWrap: 'bg-gold-soft text-gold-text',
+        xpText: 'text-gold-text',
         celebratory: true,
       };
     case 'daily-goal':
@@ -69,15 +69,15 @@ function getToastStyles(kind: RewardToastKind): {
     case 'tip-unlocked':
       return {
         shell: 'border-gold bg-surface text-navy shadow-lg',
-        iconWrap: 'bg-gold-soft text-gold',
-        xpText: 'text-gold',
+        iconWrap: 'bg-gold-soft text-gold-text',
+        xpText: 'text-gold-text',
         celebratory: true,
       };
     default:
       return {
         shell: 'border-line bg-surface text-navy shadow-md',
-        iconWrap: 'bg-gold-soft text-gold',
-        xpText: 'text-gold',
+        iconWrap: 'bg-gold-soft text-gold-text',
+        xpText: 'text-gold-text',
         celebratory: false,
       };
   }

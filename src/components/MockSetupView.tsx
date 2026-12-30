@@ -86,8 +86,13 @@ export function MockSetupView({
       </button>
 
       <div className="mt-6">
-        <p className="text-xs font-semibold text-gold">Timed Mock Examination</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+        <div className="flex items-center gap-2.5">
+          <span className="h-0.5 w-6 rounded-full bg-gold" aria-hidden="true" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-gold-text">
+            Timed Mock Examination
+          </p>
+        </div>
+        <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
           Configure your exam session
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
@@ -98,7 +103,7 @@ export function MockSetupView({
 
       <form
         onSubmit={handleSubmit}
-        className="mt-8 rounded-lg border border-line bg-surface p-6 sm:p-8"
+        className="mt-8 rounded-xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-8"
       >
         {/* Level */}
         <div>

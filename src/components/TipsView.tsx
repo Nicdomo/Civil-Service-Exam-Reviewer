@@ -84,7 +84,12 @@ export function TipsView({totalXp, onStartPractice, onOpenMockSetup}: TipsViewPr
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-gold">Exam Strategy Deck</p>
+          <div className="flex items-center gap-2.5">
+            <span className="h-0.5 w-6 rounded-full bg-gold" aria-hidden="true" />
+            <p className="text-xs font-semibold uppercase tracking-wider text-gold-text">
+              Exam Strategy Deck
+            </p>
+          </div>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
             Civil Service Exam Tips
           </h1>
@@ -110,7 +115,7 @@ export function TipsView({totalXp, onStartPractice, onOpenMockSetup}: TipsViewPr
       {/* Unlock Progress Panel */}
       <section
         aria-label="Tip card unlock progress"
-        className="mt-8 rounded-lg border border-line bg-surface p-5 sm:p-6"
+        className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-6"
       >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-baseline">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -121,7 +126,7 @@ export function TipsView({totalXp, onStartPractice, onOpenMockSetup}: TipsViewPr
             <span className="text-line-strong" aria-hidden="true">
               ·
             </span>
-            <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-gold">
+            <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums text-gold-text">
               <Zap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {safeXp.toLocaleString()} XP
             </span>
@@ -340,7 +345,7 @@ export function TipsView({totalXp, onStartPractice, onOpenMockSetup}: TipsViewPr
                     <div
                       className={`flex h-12 w-12 items-center justify-center rounded-md border ${
                         isNext
-                          ? 'border-gold/50 bg-gold-soft text-gold'
+                          ? 'border-gold/50 bg-gold-soft text-gold-text'
                           : 'border-line bg-surface text-ink-muted'
                       }`}
                     >

@@ -4,128 +4,140 @@
 :root {
   color-scheme: light;
 
-  --theme-canvas: #F8FAFC;
+  --theme-canvas: #F5F4F0;
   --theme-surface: #FFFFFF;
-  --theme-surface-muted: #F1F5F9;
-  --theme-line: #E2E8F0;
-  --theme-line-strong: #CBD5E1;
+  --theme-surface-muted: #ECE9E2;
+  --theme-line: #E5E7EB;
+  --theme-line-strong: #CBD0D6;
 
-  --theme-ink: #1E293B;
-  --theme-ink-muted: #64748B;
+  --theme-ink: #1F2D3D;
+  --theme-ink-muted: #556270;
 
-  --theme-navy: #0F2544;
-  --theme-navy-hover: #173560;
-  --theme-navy-soft: #EDF2F7;
+  --theme-navy: #142A43;
+  --theme-navy-hover: #1E3B5C;
+  --theme-navy-soft: #EDF1F6;
 
-  --theme-action: #0F2544;
-  --theme-action-hover: #173560;
+  --theme-action: #142A43;
+  --theme-action-hover: #1E3B5C;
   --theme-action-fg: #FFFFFF;
 
-  --theme-gold: #B4821E;
-  --theme-gold-hover: #966B16;
-  --theme-gold-soft: #FBF6EA;
+  --theme-gold: #B79551;
+  --theme-gold-text: #8A6928;
+  --theme-gold-hover: #73571F;
+  --theme-gold-soft: #F9F4E8;
+  --theme-gold-cta: #E5BE5E;
+  --theme-gold-cta-hover: #D8AF49;
+  --theme-gold-cta-fg: #142A43;
 
-  --theme-pass: #047857;
-  --theme-pass-soft: #ECFDF5;
-  --theme-pass-line: #A7F3D0;
+  --theme-pass: #27845C;
+  --theme-pass-soft: #EEF7F3;
+  --theme-pass-line: #B6DCC9;
   --theme-on-pass: #FFFFFF;
 
-  --theme-fail: #B91C1C;
-  --theme-fail-soft: #FEF2F2;
-  --theme-fail-line: #FECACA;
+  --theme-fail: #B94B4B;
+  --theme-fail-soft: #FBF0F0;
+  --theme-fail-line: #E5BEBE;
   --theme-on-fail: #FFFFFF;
 
-  --theme-warn: #B45309;
-  --theme-warn-soft: #FFFBEB;
-  --theme-warn-line: #FDE68A;
+  --theme-warn: #94681A;
+  --theme-warn-soft: #FBF6E9;
+  --theme-warn-line: #EAD4A2;
 
-  --theme-scrim: #0F2544;
-  --theme-scrim-to: #1A3B68;
+  --theme-scrim: #142A43;
+  --theme-scrim-to: #1F3E63;
 }
 
 :root[data-theme="paper"] {
   color-scheme: light;
 
-  --theme-canvas: #F4EFE6;
+  --theme-canvas: #F1ECE1;
   --theme-surface: #FCFBF7;
-  --theme-surface-muted: #EAE3D5;
+  --theme-surface-muted: #E6DFD1;
   --theme-line: #DDD4C3;
-  --theme-line-strong: #C8BCA6;
+  --theme-line-strong: #C6B9A3;
 
-  --theme-ink: #2B3038;
-  --theme-ink-muted: #5F646D;
+  --theme-ink: #262E38;
+  --theme-ink-muted: #565B64;
 
-  --theme-navy: #1B2430;
-  --theme-navy-hover: #2C3848;
+  --theme-navy: #1A2736;
+  --theme-navy-hover: #2A3A4E;
   --theme-navy-soft: #ECE6DA;
 
-  --theme-action: #1B2430;
-  --theme-action-hover: #2C3848;
+  --theme-action: #1A2736;
+  --theme-action-hover: #2A3A4E;
   --theme-action-fg: #FCFBF7;
 
-  --theme-gold: #9C6E19;
-  --theme-gold-hover: #825B12;
+  --theme-gold: #A6823E;
+  --theme-gold-text: #7D5E24;
+  --theme-gold-hover: #674C1B;
   --theme-gold-soft: #F5ECD8;
+  --theme-gold-cta: #E2B954;
+  --theme-gold-cta-hover: #D4AA42;
+  --theme-gold-cta-fg: #1A2736;
 
-  --theme-pass: #166534;
-  --theme-pass-soft: #E9F3EC;
-  --theme-pass-line: #A8D2B5;
+  --theme-pass: #237451;
+  --theme-pass-soft: #EAF3EE;
+  --theme-pass-line: #AED1BE;
   --theme-on-pass: #FCFBF7;
 
-  --theme-fail: #9F1F1F;
-  --theme-fail-soft: #F8EBEB;
-  --theme-fail-line: #E0B4B4;
+  --theme-fail: #A33F3F;
+  --theme-fail-soft: #F7EBEB;
+  --theme-fail-line: #DDB4B4;
   --theme-on-fail: #FCFBF7;
 
-  --theme-warn: #92400E;
-  --theme-warn-soft: #F7EFE0;
-  --theme-warn-line: #DEC594;
+  --theme-warn: #8B5F17;
+  --theme-warn-soft: #F6EFE0;
+  --theme-warn-line: #DFC896;
 
-  --theme-scrim: #1B2430;
-  --theme-scrim-to: #2B3647;
+  --theme-scrim: #1A2736;
+  --theme-scrim-to: #2A3B50;
 }
 
 :root[data-theme="dark"],
 :root.dark {
   color-scheme: dark;
 
-  --theme-canvas: #0B1220;
-  --theme-surface: #131C2E;
-  --theme-surface-muted: #1A263C;
-  --theme-line: #26334D;
-  --theme-line-strong: #354666;
+  --theme-canvas: #0D1623;
+  --theme-surface: #142133;
+  --theme-surface-muted: #1B2B42;
+  --theme-line: #273952;
+  --theme-line-strong: #374D6B;
 
-  --theme-ink: #CBD5E1;
-  --theme-ink-muted: #94A3B8;
+  --theme-ink: #D4DCE7;
+  --theme-ink-muted: #98A6B8;
 
-  --theme-navy: #F1F5F9;
-  --theme-navy-hover: #E2E8F0;
-  --theme-navy-soft: #1C2942;
+  --theme-navy: #F2F0EB;
+  --theme-navy-hover: #E2DED5;
+  --theme-navy-soft: #1D2E46;
 
-  --theme-action: #DFB24D;
-  --theme-action-hover: #ECC46A;
-  --theme-action-fg: #0B1220;
+  --theme-action: #DFB962;
+  --theme-action-hover: #E9C87B;
+  --theme-action-fg: #0F1D2F;
 
-  --theme-gold: #DFB24D;
-  --theme-gold-hover: #ECC46A;
-  --theme-gold-soft: rgba(223, 178, 77, 0.14);
+  --theme-gold: #D3AE62;
+  --theme-gold-text: #DFBF78;
+  --theme-gold-hover: #E8CC8C;
+  --theme-gold-soft: rgba(211, 174, 98, 0.14);
+  --theme-gold-cta: #E5BE5E;
+  --theme-gold-cta-hover: #EED07E;
+  --theme-gold-cta-fg: #142A43;
 
-  --theme-pass: #34D399;
-  --theme-pass-soft: rgba(16, 185, 129, 0.14);
-  --theme-pass-line: rgba(52, 211, 153, 0.35);
-  --theme-on-pass: #052E22;
+  --theme-pass: #47B887;
+  --theme-pass-soft: rgba(39, 132, 92, 0.18);
+  --theme-pass-line: rgba(71, 184, 135, 0.38);
+  --theme-on-pass: #07271A;
 
-  --theme-fail: #F87171;
-  --theme-fail-soft: rgba(239, 68, 68, 0.14);
-  --theme-fail-line: rgba(248, 113, 113, 0.35);
-  --theme-on-fail: #2D0A0A;
+  --theme-fail: #E07474;
+  --theme-fail-soft: rgba(185, 75, 75, 0.18);
+  --theme-fail-line: rgba(224, 116, 116, 0.38);
+  --theme-on-fail: #2B0B0B;
 
-  --theme-warn: #FBBF24;
-  --theme-warn-soft: rgba(245, 158, 11, 0.14);
-  --theme-warn-line: rgba(251, 191, 36, 0.35);
+  --theme-warn: #E2AF53;
+  --theme-warn-soft: rgba(194, 140, 45, 0.16);
+  --theme-warn-line: rgba(226, 175, 83, 0.36);
 
-  --theme-scrim: #08111F;
-  --theme-scrim-to: #152847;
+  --theme-scrim: #0A1320;
+  --theme-scrim-to: #162840;
 }
 
 @theme inline {
@@ -151,8 +163,12 @@
   --color-action-fg: var(--theme-action-fg);
 
   --color-gold: var(--theme-gold);
+  --color-gold-text: var(--theme-gold-text);
   --color-gold-hover: var(--theme-gold-hover);
   --color-gold-soft: var(--theme-gold-soft);
+  --color-gold-cta: var(--theme-gold-cta);
+  --color-gold-cta-hover: var(--theme-gold-cta-hover);
+  --color-gold-cta-fg: var(--theme-gold-cta-fg);
 
   --color-pass: var(--theme-pass);
   --color-pass-soft: var(--theme-pass-soft);

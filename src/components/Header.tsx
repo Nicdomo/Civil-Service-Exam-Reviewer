@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Lock, Menu, X} from 'lucide-react';
+import {ArrowRight, BookOpen, Lock, Menu, X} from 'lucide-react';
 import {AppTheme, AppView} from '../types';
 import {ThemeSwitcher} from './ThemeSwitcher';
 
@@ -56,9 +56,17 @@ export function Header({
         <button
           type="button"
           onClick={() => handleSelect('overview')}
-          className="font-display text-xl font-semibold tracking-tight text-navy transition-opacity hover:opacity-80 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
+          className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
         >
-          Lingkod Reviewer
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-gold-soft text-gold-text ring-1 ring-gold/30 transition-colors group-hover:bg-gold/15"
+          >
+            <BookOpen className="h-4 w-4" strokeWidth={2.2} />
+          </span>
+          <span className="font-display text-lg font-semibold tracking-tight text-navy transition-opacity group-hover:opacity-85 sm:text-xl">
+            Lingkod Reviewer
+          </span>
         </button>
 
         <nav aria-label="Primary" className="hidden items-center gap-5 md:flex lg:gap-7">
@@ -77,7 +85,7 @@ export function Header({
                   locked
                     ? 'cursor-not-allowed text-ink-muted/50'
                     : active
-                      ? 'text-navy'
+                      ? 'font-semibold text-navy'
                       : 'text-ink-muted hover:text-navy'
                 }`}
               >
@@ -86,7 +94,7 @@ export function Header({
                 {active && !locked && (
                   <span
                     aria-hidden="true"
-                    className="absolute right-0 bottom-0 left-0 h-0.5 bg-gold"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-t-full bg-gold"
                   />
                 )}
               </button>
@@ -100,9 +108,10 @@ export function Header({
           <button
             type="button"
             onClick={() => handleSelect('mock-setup')}
-            className="hidden sm:inline-flex items-center justify-center rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-action px-4 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
-            Start Exam
+            <span>Start Exam</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           <button
@@ -110,7 +119,7 @@ export function Header({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-line text-navy transition-colors hover:bg-surface-muted md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-navy transition-colors hover:bg-surface-muted md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -134,7 +143,7 @@ export function Header({
                     locked
                       ? 'cursor-not-allowed text-ink-muted/50'
                       : active
-                        ? 'text-navy'
+                        ? 'font-semibold text-navy'
                         : 'text-ink-muted'
                   }`}
                 >
@@ -145,7 +154,7 @@ export function Header({
                   {locked ? (
                     <span className="text-xs font-medium text-ink-muted/70">Locked in exam</span>
                   ) : (
-                    active && <span className="text-xs font-medium text-gold">Active</span>
+                    active && <span className="text-xs font-semibold text-gold-text">Active</span>
                   )}
                 </button>
               );
@@ -153,9 +162,10 @@ export function Header({
             <button
               type="button"
               onClick={() => handleSelect('mock-setup')}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
             >
-              Start Exam
+              <span>Start Exam</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </nav>
         </div>

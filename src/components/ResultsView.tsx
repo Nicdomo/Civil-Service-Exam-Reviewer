@@ -183,7 +183,7 @@ export function ResultsView({
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-medium text-ink-muted">
-              <span className="font-semibold text-gold">
+              <span className="font-semibold text-gold-text">
                 {attempt.isMistakeReview
                   ? 'Mistake Review'
                   : attempt.mode === 'mock'
@@ -311,18 +311,18 @@ export function ResultsView({
         >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-gold-soft text-gold ring-1 ring-gold/40">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-gold-soft text-gold-text ring-1 ring-gold/40">
                 <Trophy className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-gold">Exam Rewards Summary</p>
+                <p className="text-xs font-semibold text-gold-text">Exam Rewards Summary</p>
                 <h2 className="font-display text-2xl font-semibold text-navy">
                   {attempt.passed ? 'Passed & rewarded!' : 'Progress banked!'}
                 </h2>
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 self-start rounded-md border border-gold/50 bg-gold-soft px-4 py-2 font-mono text-lg font-bold tabular-nums text-gold sm:self-auto">
+            <div className="inline-flex items-center gap-1.5 self-start rounded-md border border-gold/50 bg-gold-soft px-4 py-2 font-mono text-lg font-bold tabular-nums text-gold-text sm:self-auto">
               <Zap className="h-4 w-4" aria-hidden="true" />
               +{attempt.rewardsSummary.totalXpEarned} XP
             </div>
@@ -503,7 +503,7 @@ export function ResultsView({
           <span>0%</span>
           <span>50%</span>
           <span
-            className="absolute top-2 -translate-x-1/2 font-semibold text-gold"
+            className="absolute top-2 -translate-x-1/2 font-semibold text-gold-text"
             style={{left: `${PASSING_PERCENT}%`}}
           >
             80%
@@ -639,7 +639,7 @@ export function ResultsView({
             <article className="rounded-lg border border-line bg-surface p-5 sm:p-6 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-medium text-ink-muted">
-                  <span className="font-mono font-semibold tabular-nums text-gold">
+                  <span className="font-mono font-semibold tabular-nums text-gold-text">
                     Item #{activeEntry.itemNumber}
                   </span>
                   <span className="mx-2 text-line-strong" aria-hidden="true">

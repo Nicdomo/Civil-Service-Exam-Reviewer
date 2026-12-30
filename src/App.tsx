@@ -4,6 +4,7 @@
  */
 
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {FooterInfoDialog, FooterInfoTopic} from './components/FooterInfoDialog';
 import {Header} from './components/Header';
 import {HistoryView} from './components/HistoryView';
 import {MockSetupView} from './components/MockSetupView';
@@ -12,7 +13,6 @@ import {ProgressView} from './components/ProgressView';
 import {QuizSessionView, XpFeedback} from './components/QuizSessionView';
 import {ResultsView} from './components/ResultsView';
 import {RewardToastLayer} from './components/RewardToastLayer';
-import {ThemeSwitcher} from './components/ThemeSwitcher';
 import {TipsView} from './components/TipsView';
 import {SAMPLE_QUESTIONS} from './data/questions';
 import {getNewlyUnlockedTipCards} from './data/tips';
@@ -63,6 +63,7 @@ export default function App() {
   const [toasts, setToasts] = useState<RewardToast[]>([]);
   const [sessionCombo, setSessionCombo] = useState(0);
   const [lastXpFeedback, setLastXpFeedback] = useState<XpFeedback | null>(null);
+  const [footerInfo, setFooterInfo] = useState<FooterInfoTopic | null>(null);
 
   const sessionRef = useRef<ActiveSession | null>(null);
   sessionRef.current = activeSession;
@@ -673,22 +674,38 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-12 border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-6 text-xs text-ink-muted md:flex-row md:items-center sm:px-6 lg:px-8">
+      <footer className="mt-14 border-t border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-7 text-xs text-ink-muted sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
-            <p className="font-display text-sm font-medium text-navy">Lingkod Reviewer</p>
+            <p className="font-display text-sm font-semibold text-navy">Lingkod Reviewer</p>
             <p className="mt-0.5">
-              Career Service Examination prep · Progress, scores, and theme saved locally in this
-              browser
+              Career Service Examination prep · Progress, scores, and themes saved locally in this
+              browser.
             </p>
           </div>
-          {/* <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-medium text-ink-muted">Theme</span>
-            <ThemeSwitcher theme={theme} onChange={handleThemeChange} variant="segmented" />
-          </div> */}
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {(
+              [
+                {id: 'about', label: 'About'},
+                {id: 'help', label: 'Help'},
+                {id: 'privacy', label: 'Privacy'},
+                {id: 'terms', label: 'Terms'},
+              ] as {id: FooterInfoTopic; label: string}[]
+            ).map((link) => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => setFooterInfo(link.id)}
+                className="font-medium text-ink-muted transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                {link.label}
+              </button>
+            ))}
+          </nav>
         </div>
       </footer>
 
+      <FooterInfoDialog topic={footerInfo} onClose={() => setFooterInfo(null)} />
       <RewardToastLayer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

@@ -195,7 +195,7 @@ export function QuizSessionView({
       {/* Top Session Bar */}
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-semibold text-gold">
+          <p className="text-xs font-semibold text-gold-text">
             {session.isMistakeReview
               ? 'Mistake Review'
               : isPractice

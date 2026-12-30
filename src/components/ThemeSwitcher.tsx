@@ -13,24 +13,24 @@ interface ThemeOption {
 export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'civic',
-    label: 'Civic Light',
-    description: 'Crisp slate, navy, and gold',
+    label: 'Editorial Ivory',
+    description: 'Warm ivory, deep navy, and gold',
     icon: Sun,
-    swatches: ['#F8FAFC', '#0F2544', '#B4821E'],
+    swatches: ['#F5F4F0', '#142A43', '#B79551'],
   },
   {
     id: 'paper',
     label: 'Warm Paper',
-    description: 'Soft ivory exam sheet',
+    description: 'Soft linen exam sheet',
     icon: ScrollText,
-    swatches: ['#F4EFE6', '#1B2430', '#9C6E19'],
+    swatches: ['#F1ECE1', '#1A2736', '#A6823E'],
   },
   {
     id: 'dark',
     label: 'Dark Study',
-    description: 'Low-glare midnight slate',
+    description: 'Low-glare midnight navy',
     icon: Moon,
-    swatches: ['#0B1220', '#131C2E', '#DFB24D'],
+    swatches: ['#0D1623', '#142133', '#DFB962'],
   },
 ];
 

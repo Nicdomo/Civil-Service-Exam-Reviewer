@@ -49,8 +49,13 @@ export function HistoryView({
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold text-gold">Saved Locally in Browser</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+          <div className="flex items-center gap-2.5">
+            <span className="h-0.5 w-6 rounded-full bg-gold" aria-hidden="true" />
+            <p className="text-xs font-semibold uppercase tracking-wider text-gold-text">
+              Saved Locally in Browser
+            </p>
+          </div>
+          <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
             Attempt History
           </h1>
           <p className="mt-2 text-sm text-ink-muted">
@@ -132,7 +137,7 @@ export function HistoryView({
       ) : (
         <>
           {/* Compact Summary Strip */}
-          <div className="mt-7 grid grid-cols-1 divide-y divide-line rounded-lg border border-line bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="mt-7 grid grid-cols-1 divide-y divide-line rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="p-5">
               <p className="text-xs text-ink-muted">Shown Attempts</p>
               <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-navy">
@@ -202,7 +207,7 @@ export function HistoryView({
           </div>
 
           {/* Attempts List */}
-          <div className="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+          <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(20,42,67,0.03)]">
             {filtered.length === 0 ? (
               <div className="p-8 text-center text-sm text-ink-muted">
                 No saved attempts match the active filters.
@@ -240,7 +245,7 @@ export function HistoryView({
                           </span>
                         )}
                         {attempt.rewardsSummary && (
-                          <span className="font-mono text-xs font-semibold tabular-nums text-gold">
+                          <span className="font-mono text-xs font-semibold tabular-nums text-gold-text">
                             <span aria-hidden="true">· </span>+{attempt.rewardsSummary.totalXpEarned} XP
                           </span>
                         )}
