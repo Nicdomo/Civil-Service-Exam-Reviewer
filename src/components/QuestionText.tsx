@@ -187,13 +187,96 @@ const PieChartFigure: React.FC<{chart: ParsedPieChart; compact: boolean}> = ({ch
   );
 };
 
+function parseParagraphOrganization(
+  text: string,
+): {prompt: string; sentences: string[]} | null {
+  if (!/\(1\)\s/.test(text) || !/\(2\)\s/.test(text)) {
+    return null;
+  }
+  const firstMarkerIdx = text.search(/\(1\)\s/);
+  if (firstMarkerIdx < 0) return null;
+
+  const prompt = text.slice(0, firstMarkerIdx).trim();
+  const rest = text.slice(firstMarkerIdx).trim();
+  const sentences = rest
+    .split(/\s+(?=\(\d+\)\s)/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+
+  if (sentences.length < 2) {
+    return null;
+  }
+  return {prompt, sentences};
+}
+
+function parseMultiStepExplanation(text: string): {intro: string; steps: string[]} | null {
+  const firstStepIdx = text.search(/\bStep\s+1\s*:/i);
+  if (firstStepIdx === -1) return null;
+
+  const intro = text.slice(0, firstStepIdx).trim();
+  const rest = text.slice(firstStepIdx).trim();
+  const steps = rest
+    .split(/\s+(?=Step\s+\d+\s*:)/i)
+    .map((step) => step.trim())
+    .filter(Boolean);
+
+  if (steps.length < 2) {
+    return null;
+  }
+  return {intro, steps};
+}
+
+interface ExplanationTextProps {
+  text: string;
+  className?: string;
+}
+
+export const ExplanationText: React.FC<ExplanationTextProps> = ({text, className = ''}) => {
+  const parsed = parseMultiStepExplanation(text);
+  if (!parsed) {
+    return (
+      <p className={`text-sm leading-relaxed text-ink ${className}`}>
+        <span className="font-semibold text-navy">Explanation: </span>
+        {text}
+      </p>
+    );
+  }
+
+  return (
+    <div className={`text-sm leading-relaxed text-ink ${className}`}>
+      <p className="font-semibold text-navy">Explanation:</p>
+      {parsed.intro && <p className="mt-1">{parsed.intro}</p>}
+      <div className="mt-1 space-y-1">
+        {parsed.steps.map((step, idx) => (
+          <p key={`explanation-step-${idx}`}>{step}</p>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /**
- * Renders plain question text directly, and converts embedded pipe tables or
- * [PIE_CHART: ...] blocks into clean, responsive visual elements so Data
- * Interpretation items remain strictly inside the 8-field ReviewerQuestion schema.
+ * Renders plain question text directly, breaks Paragraph Organization prompts
+ * onto separate lines per numbered sentence, and converts embedded pipe tables
+ * or [PIE_CHART: ...] blocks into clean, responsive visual elements.
  */
 export const QuestionText: React.FC<QuestionTextProps> = ({text, compact = false}) => {
   if (!text.includes('\n|') && !text.startsWith('|') && !text.includes('[PIE_CHART:')) {
+    const paragraphOrg = parseParagraphOrganization(text);
+    if (paragraphOrg) {
+      return (
+        <div className={compact ? 'space-y-2' : 'space-y-3'}>
+          {paragraphOrg.prompt && <p>{paragraphOrg.prompt}</p>}
+          <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
+            {paragraphOrg.sentences.map((sentence, idx) => (
+              <p key={`po-sentence-${idx}`} className={compact ? 'leading-snug' : 'leading-relaxed'}>
+                {sentence}
+              </p>
+            ))}
+          </div>
+        </div>
+      );
+    }
     return <>{text}</>;
   }
 

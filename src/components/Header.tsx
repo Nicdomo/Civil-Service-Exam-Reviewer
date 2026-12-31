@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ArrowRight, BookOpen, Lock, Menu, X} from 'lucide-react';
+import {BookOpen, Lock, Menu, X} from 'lucide-react';
 import {AppTheme, AppView} from '../types';
 import {ThemeSwitcher} from './ThemeSwitcher';
 
@@ -108,10 +108,9 @@ export function Header({
           <button
             type="button"
             onClick={() => handleSelect('mock-setup')}
-            className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-action px-4 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className="hidden sm:inline-flex h-10 items-center justify-center rounded-lg bg-action px-4 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
-            <span>Start Exam</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            Start Exam
           </button>
 
           <button
@@ -162,10 +161,9 @@ export function Header({
             <button
               type="button"
               onClick={() => handleSelect('mock-setup')}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
             >
-              <span>Start Exam</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Start Exam
             </button>
           </nav>
         </div>

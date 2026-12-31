@@ -592,10 +592,7 @@ export default function App() {
             onStartMistakeReview={(subjectFilter, topicFilter) =>
               startMistakeReviewSession(subjectFilter ?? null, topicFilter ?? null)
             }
-            onUpdateTargetExamDate={handleUpdateTargetExamDate}
             onOpenMockSetup={() => handleNavigate('mock-setup')}
-            onOpenHistory={() => handleNavigate('history')}
-            onOpenProgress={() => handleNavigate('progress')}
           />
         )}
 

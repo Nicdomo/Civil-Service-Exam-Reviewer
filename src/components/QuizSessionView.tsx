@@ -2,7 +2,6 @@ import {useEffect, useState} from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Clock,
   Flag,
@@ -11,16 +10,14 @@ import {
   RotateCcw,
   Send,
   Sparkles,
+  X,
   XCircle,
   Zap,
 } from 'lucide-react';
-import {
-  formatLevelTag,
-  LEVEL_LABELS,
-} from '../data/questions';
+import {LEVEL_LABELS} from '../data/questions';
 import {ActiveSession} from '../types';
 import {choiceLetter, formatClock} from '../utils/scoring';
-import {QuestionText} from './QuestionText';
+import {ExplanationText, QuestionText} from './QuestionText';
 import {QuestionNavigator} from './QuestionNavigator';
 import {ScratchPaper, ScratchStroke} from './ScratchPaper';
 
@@ -63,6 +60,7 @@ export function QuizSessionView({
   onExitSession,
 }: QuizSessionViewProps) {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [showScratchPaper, setShowScratchPaper] = useState(false);
   const [strokesByQuestion, setStrokesByQuestion] = useState<Record<string, ScratchStroke[]>>({});
@@ -74,7 +72,6 @@ export function QuizSessionView({
     (q) => typeof session.answers[q.id] === 'number',
   ).length;
   const unansweredCount = session.questions.length - answeredCount;
-  const flaggedCount = session.flaggedIds.length;
 
   const selectedIndex = currentQuestion ? session.answers[currentQuestion.id] : undefined;
   const isAnswered = typeof selectedIndex === 'number';
@@ -93,10 +90,19 @@ export function QuizSessionView({
   useEffect(() => {
     setShowScratchPaper(false);
     setStrokesByQuestion({});
+    setConfirmReset(false);
   }, [session.startedAt]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (confirmSubmit || confirmReset) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setConfirmSubmit(false);
+          setConfirmReset(false);
+        }
+        return;
+      }
       if (showScratchPaper) return;
       const target = event.target as HTMLElement | null;
       if (
@@ -139,6 +145,8 @@ export function QuizSessionView({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    confirmReset,
+    confirmSubmit,
     currentQuestion,
     isPractice,
     onJumpToIndex,
@@ -199,35 +207,16 @@ export function QuizSessionView({
               ·
             </span>
             <span className="font-medium text-navy">{LEVEL_LABELS[session.level]} Level</span>
-            {isPractice && session.subjectFilter && (
+            {isPractice && (
               <>
                 <span className="mx-2 font-normal text-line-strong" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-normal text-ink-muted">{session.subjectFilter}</span>
-              </>
-            )}
-            {isPractice && session.topicFilter && (
-              <>
+                <span className="font-normal text-ink-muted">{currentQuestion.subject}</span>
                 <span className="mx-2 font-normal text-line-strong" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-normal text-ink-muted">{session.topicFilter}</span>
-              </>
-            )}
-          </p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-            Question {session.currentIndex + 1} of {session.questions.length}
-            <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-              ·
-            </span>
-            {answeredCount} answered
-            {flaggedCount > 0 && (
-              <>
-                <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span className="font-medium text-warn">{flaggedCount} flagged</span>
+                <span className="font-normal text-ink-muted">{currentQuestion.topic}</span>
               </>
             )}
           </p>
@@ -320,16 +309,8 @@ export function QuizSessionView({
         <section className="rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-8 lg:col-span-8">
           {/* Metadata Row & Card Tools */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-medium text-ink-muted">
-              <span className="font-semibold text-navy">{currentQuestion.subject}</span>
-              <span className="mx-2 text-line-strong" aria-hidden="true">
-                ·
-              </span>
-              <span>{currentQuestion.topic}</span>
-              <span className="mx-2 text-line-strong" aria-hidden="true">
-                ·
-              </span>
-              <span>{formatLevelTag(currentQuestion.level)}</span>
+            <p className="font-mono text-xs font-medium tabular-nums text-ink-muted">
+              Question {session.currentIndex + 1} of {session.questions.length}
             </p>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -382,23 +363,23 @@ export function QuizSessionView({
               let buttonClasses =
                 'border-line bg-surface text-ink hover:border-navy/60 hover:bg-canvas';
               let letterClasses = 'border-line-strong bg-canvas text-navy';
-              let stateLabel: string | null = null;
+              let stateAriaLabel: string | null = null;
               let stateIcon = null;
 
               if (reveal) {
                 if (isCorrectOption) {
                   buttonClasses = 'border-pass bg-pass-soft/70 text-navy';
                   letterClasses = 'border-pass bg-pass text-on-pass';
-                  stateLabel = isSelected ? 'Your answer · Correct' : 'Correct answer';
+                  stateAriaLabel = isSelected ? 'Your answer, correct' : 'Correct answer';
                   stateIcon = (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-pass" aria-hidden="true" />
+                    <CheckCircle2 className="h-[18px] w-[18px] shrink-0 text-pass" aria-hidden="true" />
                   );
                 } else if (isSelected && !isCorrectOption) {
                   buttonClasses = 'border-fail bg-fail-soft/70 text-navy';
                   letterClasses = 'border-fail bg-fail text-on-fail';
-                  stateLabel = 'Your answer · Incorrect';
+                  stateAriaLabel = 'Your answer, incorrect';
                   stateIcon = (
-                    <XCircle className="h-4 w-4 shrink-0 text-fail" aria-hidden="true" />
+                    <XCircle className="h-[18px] w-[18px] shrink-0 text-fail" aria-hidden="true" />
                   );
                 } else {
                   buttonClasses = 'border-line/70 bg-surface text-ink-muted opacity-75';
@@ -430,16 +411,10 @@ export function QuizSessionView({
                     </span>
                   </div>
 
-                  {stateLabel && (
-                    <div className="flex shrink-0 items-center gap-1.5">
+                  {stateIcon && (
+                    <div className="flex shrink-0 items-center">
                       {stateIcon}
-                      <span
-                        className={`hidden text-xs font-semibold sm:inline whitespace-nowrap ${
-                          isCorrectOption ? 'text-pass' : 'text-fail'
-                        }`}
-                      >
-                        {stateLabel}
-                      </span>
+                      <span className="sr-only">{stateAriaLabel}</span>
                     </div>
                   )}
                 </button>
@@ -510,44 +485,7 @@ export function QuizSessionView({
                 </button>
               </div>
 
-              <p className="mt-3 text-sm leading-relaxed text-ink">
-                <span className="font-semibold text-navy">Explanation: </span>
-                {currentQuestion.explanation}
-              </p>
-            </div>
-          )}
-
-          {/* Inline Unanswered Submit Confirmation */}
-          {confirmSubmit && (
-            <div
-              role="alert"
-              className="mt-7 flex flex-col justify-between gap-4 rounded-md border border-warn-line bg-warn-soft p-4 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-start gap-2.5 text-sm text-navy">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
-                <p>
-                  You still have{' '}
-                  <span className="font-mono font-semibold tabular-nums">{unansweredCount}</span>{' '}
-                  unanswered {unansweredCount === 1 ? 'question' : 'questions'}. Unanswered items
-                  are graded as incorrect.
-                </p>
-              </div>
-              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
-                <button
-                  type="button"
-                  onClick={handleJumpFirstUnanswered}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-line-strong bg-surface px-2.5 py-2 text-center text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:px-3.5 sm:py-1.5"
-                >
-                  Review unanswered
-                </button>
-                <button
-                  type="button"
-                  onClick={onSubmitSession}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-action px-2.5 py-2 text-center text-xs font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:px-3.5 sm:py-1.5"
-                >
-                  Submit anyway
-                </button>
-              </div>
+              <ExplanationText text={currentQuestion.explanation} className="mt-3" />
             </div>
           )}
 
@@ -563,7 +501,7 @@ export function QuizSessionView({
               <span>Previous</span>
             </button>
 
-            <p className="hidden items-center justify-center rounded-md border border-line/80 bg-canvas px-2.5 py-1.5 text-[11px] font-medium text-ink-muted xl:inline-flex whitespace-nowrap">
+            <p className="hidden items-center justify-center text-[11px] font-medium text-ink-muted xl:inline-flex whitespace-nowrap">
               <span>Shortcuts:</span>
               <span className="ml-1.5 font-mono font-semibold text-navy">[A–D]</span>
               <span className="ml-1">select</span>
@@ -595,7 +533,7 @@ export function QuizSessionView({
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>{isPractice ? 'Finish & View Score' : 'Submit Exam'}</span>
+                  <span>{isPractice ? 'Finish Exam' : 'Submit Exam'}</span>
                 </button>
               )}
             </div>
@@ -612,15 +550,141 @@ export function QuizSessionView({
         {/* Right Navigator Rail (~33%) */}
         <QuestionNavigator
           session={session}
-          answeredCount={answeredCount}
-          unansweredCount={unansweredCount}
-          flaggedCount={flaggedCount}
           progressRatio={progressRatio}
           onJumpToIndex={onJumpToIndex}
           onRequestSubmit={handleRequestSubmit}
-          onResetSession={onResetSession}
+          onRequestReset={() => setConfirmReset(true)}
         />
       </div>
+
+      {/* Finish Exam Confirmation Modal */}
+      {confirmSubmit && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="finish-exam-dialog-title"
+          onClick={() => setConfirmSubmit(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-warn-line bg-warn-soft text-warn">
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2
+                    id="finish-exam-dialog-title"
+                    className="font-display text-xl font-semibold leading-snug text-navy"
+                  >
+                    Unanswered questions
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-ink">
+                    You still have{' '}
+                    <span className="font-mono font-semibold tabular-nums text-navy">
+                      {unansweredCount}
+                    </span>{' '}
+                    unanswered {unansweredCount === 1 ? 'question' : 'questions'}. These will be
+                    graded as incorrect.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmSubmit(false)}
+                aria-label="Close dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={handleJumpFirstUnanswered}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap"
+              >
+                Review unanswered
+              </button>
+              <button
+                type="button"
+                onClick={onSubmitSession}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-action px-4 py-2 text-xs font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+              >
+                {isPractice ? 'Finish Exam' : 'Submit Exam'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Practice Answers Confirmation Modal */}
+      {confirmReset && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-practice-dialog-title"
+          onClick={() => setConfirmReset(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-fail-line bg-fail-soft text-fail">
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2
+                    id="reset-practice-dialog-title"
+                    className="font-display text-xl font-semibold leading-snug text-navy"
+                  >
+                    Reset practice answers?
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-ink">
+                    This will clear all your answers and flagged questions for this practice
+                    session and start you back at Question 1.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                aria-label="Close dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmReset(false);
+                  onResetSession();
+                }}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-fail px-4 py-2 text-xs font-medium text-on-fail transition-opacity hover:opacity-90 whitespace-nowrap"
+              >
+                Reset answers
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

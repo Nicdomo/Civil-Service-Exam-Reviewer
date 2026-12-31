@@ -1,7 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
   Sparkles,
   Target,
   Trash2,
+  Trophy,
   Zap,
 } from 'lucide-react';
 import {LEVEL_LABELS, SAMPLE_QUESTIONS} from '../data/questions';
@@ -51,6 +51,47 @@ interface ProgressViewProps {
 }
 
 const GOAL_PRESETS = [10, 20, 30, 50];
+
+function MomentumReadinessRing({pct, isReady}: {pct: number; isReady: boolean}) {
+  const clamped = Math.min(100, Math.max(0, pct));
+  const radius = 24;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - clamped / 100);
+
+  return (
+    <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+      <svg className="h-14 w-14 -rotate-90" viewBox="0 0 60 60" aria-hidden="true">
+        <circle
+          cx="30"
+          cy="30"
+          r={radius}
+          fill="none"
+          stroke="var(--theme-surface-muted)"
+          strokeWidth="5"
+        />
+        <circle
+          cx="30"
+          cy="30"
+          r={radius}
+          fill="none"
+          stroke={isReady ? 'var(--theme-pass)' : 'var(--theme-gold)'}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          className="transition-[stroke-dashoffset] duration-500 ease-out"
+        />
+      </svg>
+      <span
+        className={`absolute font-mono text-[11px] font-semibold tabular-nums ${
+          isReady ? 'text-pass' : 'text-navy'
+        }`}
+      >
+        {Math.round(clamped)}%
+      </span>
+    </div>
+  );
+}
 
 function ReadinessGauge({
   pct,
@@ -232,6 +273,7 @@ export function ProgressView({
 }: ProgressViewProps) {
   const [customGoal, setCustomGoal] = useState(String(gamification.dailyGoal));
   const [confirmReset, setConfirmReset] = useState(false);
+  const [editingStripDate, setEditingStripDate] = useState(false);
 
   const readiness = useMemo(
     () => computeExamReadiness(level, gamification, attempts),
@@ -255,7 +297,9 @@ export function ProgressView({
     defaultExpandedSubject ? new Set([defaultExpandedSubject]) : new Set(),
   );
 
+  const readinessHeroRef = useRef<HTMLElement | null>(null);
   const breakdownRef = useRef<HTMLElement | null>(null);
+  const streakGoalRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setExpandedSubjects(defaultExpandedSubject ? new Set([defaultExpandedSubject]) : new Set());
@@ -287,6 +331,12 @@ export function ProgressView({
 
   const todayKey = getDateKey();
   const todayCount = gamification.dailyCountsByDate[todayKey] ?? 0;
+  const remainingToday = Math.max(0, gamification.dailyGoal - todayCount);
+  const goalComplete = todayCount >= gamification.dailyGoal;
+  const goalPct = Math.min(
+    100,
+    Math.round((todayCount / Math.max(1, gamification.dailyGoal)) * 100),
+  );
   const streakInfo = getEffectiveStreak(gamification, todayKey);
   const recentDays = getRecentDateKeys(7);
   const countdown = getExamCountdownInfo(gamification.targetExamDate);
@@ -370,15 +420,225 @@ export function ProgressView({
         <button
           type="button"
           onClick={() => onStartPractice(null, null)}
-          className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] sm:w-auto sm:py-2"
+          className="inline-flex min-h-[46px] w-full items-center justify-center rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] sm:w-auto sm:py-2"
         >
           Keep Studying
-          {/* <ArrowRight className="h-4 w-4" aria-hidden="true" /> */}
         </button>
       </div>
 
+      {/* Compact 4-Metric Momentum Strip (moved from Overview) */}
+      <section
+        aria-label="Study momentum"
+        className="mt-8 grid grid-cols-1 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(20,42,67,0.04)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0"
+      >
+        {/* 1. Day Streak */}
+        <button
+          type="button"
+          onClick={() => streakGoalRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'})}
+          className="flex items-start gap-3.5 p-5 text-left transition-colors hover:bg-canvas/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-soft text-navy">
+            <Flame
+              className={`h-5 w-5 ${
+                streakInfo.streak > 0
+                  ? streakInfo.activeToday
+                    ? 'animate-flame-bounce text-warn'
+                    : 'text-gold-text'
+                  : 'text-navy/60'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-ink-muted">Day Streak</span>
+              {gamification.streakShields > 0 && (
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-muted">
+                  <ShieldCheck className="h-3.5 w-3.5 text-gold-text" aria-hidden="true" />
+                  {gamification.streakShields}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 font-display text-2xl font-semibold leading-none tabular-nums text-navy">
+              {streakInfo.streak}{' '}
+              <span className="font-sans text-sm font-medium text-navy/85">
+                {streakInfo.streak === 1 ? 'day' : 'days'}
+              </span>
+            </p>
+            <p className="mt-2 text-xs">
+              {streakInfo.activeToday ? (
+                <span className="font-medium text-pass">Active today</span>
+              ) : streakInfo.atRisk ? (
+                <span className="font-medium text-warn">Study today to keep it</span>
+              ) : (
+                <span className="text-ink-muted">Answer 1 item to start</span>
+              )}
+            </p>
+          </div>
+        </button>
+
+        {/* 2. Today's Goal */}
+        <button
+          type="button"
+          onClick={() => streakGoalRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'})}
+          className="flex items-start gap-3.5 p-5 text-left transition-colors hover:bg-canvas/60 sm:border-l sm:border-line lg:border-l-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-soft text-navy">
+            <Target
+              className={`h-5 w-5 ${goalComplete ? 'text-pass' : 'text-navy'}`}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-ink-muted">Today&apos;s Goal</span>
+              <span className="font-mono text-[11px] font-medium tabular-nums text-ink-muted">
+                {goalPct}%
+              </span>
+            </div>
+            <p className="mt-1 font-display text-2xl font-semibold leading-none tabular-nums text-navy">
+              {todayCount}{' '}
+              <span className="font-sans text-sm font-normal text-ink-muted">
+                / {gamification.dailyGoal}
+              </span>
+            </p>
+            <p
+              className={`mt-2 text-xs ${
+                goalComplete ? 'font-medium text-pass' : 'text-ink-muted'
+              }`}
+            >
+              {goalComplete ? 'Goal hit! +50 XP bonus' : `${remainingToday} left today`}
+            </p>
+          </div>
+        </button>
+
+        {/* 3. Exam Readiness */}
+        <button
+          type="button"
+          onClick={() => readinessHeroRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'})}
+          className="flex items-center gap-3.5 p-5 text-left transition-colors hover:bg-canvas/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+        >
+          <MomentumReadinessRing
+            pct={readiness.overallPct}
+            isReady={readiness.tierId === 'ready'}
+          />
+          <div className="min-w-0 flex-1">
+            <span className="text-xs font-medium text-ink-muted">Exam Readiness</span>
+            <p className="mt-0.5 font-display text-2xl font-semibold leading-none tabular-nums text-navy">
+              {Math.round(readiness.overallPct)}%
+            </p>
+            <div className="relative mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+              <div
+                className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${
+                  readiness.tierId === 'ready' ? 'bg-pass' : 'bg-gold'
+                }`}
+                style={{
+                  transform: `scaleX(${
+                    readiness.overallPct === 0
+                      ? 0
+                      : Math.max(0.03, readiness.overallPct / 100)
+                  })`,
+                }}
+              />
+              <span
+                aria-hidden="true"
+                title="80.00% readiness target"
+                className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-navy/40"
+                style={{left: `${MASTERY_THRESHOLD}%`}}
+              />
+            </div>
+            <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-ink-muted">
+              <span className="tabular-nums">
+                {readiness.masteredTopicsCount}/{readiness.totalTopicsCount} topics
+              </span>
+              <span className="font-mono font-semibold tabular-nums text-gold-text">
+                {gamification.totalXp.toLocaleString()} XP
+              </span>
+            </p>
+          </div>
+        </button>
+
+        {/* 4. Exam Countdown */}
+        <div className="flex items-start gap-3.5 p-5 sm:border-l sm:border-line lg:border-l-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-gold-text">
+            {countdown ? (
+              <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Trophy className="h-5 w-5" aria-hidden="true" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="text-xs font-medium text-ink-muted">Exam Countdown</span>
+            {editingStripDate ? (
+              <div className="mt-2 space-y-1.5">
+                <input
+                  type="date"
+                  value={gamification.targetExamDate ?? ''}
+                  onChange={(e) => {
+                    onUpdateTargetExamDate(e.target.value || null);
+                    setEditingStripDate(false);
+                  }}
+                  aria-label="Target exam date"
+                  className="min-h-[36px] w-full rounded-md border border-line-strong bg-canvas px-2 py-1 text-xs font-medium text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                />
+                <button
+                  type="button"
+                  onClick={() => setEditingStripDate(false)}
+                  className="text-xs font-medium text-ink-muted hover:text-navy"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : countdown ? (
+              <>
+                <p className="mt-1 font-display text-2xl font-semibold leading-none tabular-nums text-navy">
+                  {countdown.isToday ? 'Today' : Math.abs(countdown.daysLeft)}
+                  {!countdown.isToday && (
+                    <span className="ml-1 font-sans text-xs font-medium text-ink-muted">
+                      {countdown.isPast
+                        ? 'days past'
+                        : countdown.daysLeft === 1
+                          ? 'day left'
+                          : 'days left'}
+                    </span>
+                  )}
+                </p>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="truncate font-mono tabular-nums text-ink-muted">
+                    {gamification.targetExamDate}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEditingStripDate(true)}
+                    className="shrink-0 font-semibold text-navy underline decoration-line-strong underline-offset-4 hover:decoration-navy"
+                  >
+                    Change
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 font-display text-xl font-semibold leading-tight text-navy">
+                  No date set
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditingStripDate(true)}
+                  className="mt-2 inline-flex items-center text-xs font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:text-gold-text"
+                >
+                  Set exam date
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Exam Readiness Hero Panel */}
-      <section className="mt-8 rounded-lg border border-line bg-surface p-6 sm:p-8">
+      <section
+        ref={readinessHeroRef}
+        className="mt-8 scroll-mt-20 rounded-xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-8"
+      >
         <div className="flex flex-col items-center gap-7 lg:flex-row lg:items-center lg:gap-10">
           <ReadinessGauge
             pct={readiness.overallPct}
@@ -481,7 +741,6 @@ export function ProgressView({
                     className="mt-3 inline-flex items-center gap-1 self-start text-[11px] font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
                   >
                     {pillar.actionLabel}
-                    {/* <ArrowRight className="h-3 w-3" aria-hidden="true" /> */}
                   </button>
                 )}
               </div>
@@ -619,7 +878,6 @@ export function ProgressView({
                       className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:py-1.5"
                     >
                       Practice subject
-                      {/* <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> */}
                     </button>
                   </div>
                 </div>
@@ -711,7 +969,6 @@ export function ProgressView({
                                 className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[34px] sm:flex-initial"
                               >
                                 Practice
-                                {/* <ArrowRight className="h-3 w-3" aria-hidden="true" /> */}
                               </button>
                             </div>
                           </div>
@@ -727,7 +984,10 @@ export function ProgressView({
       </section>
 
       {/* Streak + Daily Goal & Target Exam Countdown */}
-      <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section
+        ref={streakGoalRef}
+        className="mt-10 scroll-mt-20 grid grid-cols-1 gap-6 lg:grid-cols-12"
+      >
         {/* Streak & Daily Goal Card */}
         <div className="rounded-lg border border-line bg-surface p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -969,7 +1229,6 @@ export function ProgressView({
               className="inline-flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-md bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:py-2 sm:text-xs"
             >
               Drill All Mistakes
-              {/* <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /> */}
             </button>
           )}
         </div>
@@ -1000,10 +1259,6 @@ export function ProgressView({
                   <span className="font-mono text-xs font-bold tabular-nums text-warn">
                     {group.count}
                   </span>
-                  {/* <ArrowRight
-                    className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
-                    aria-hidden="true"
-                  /> */}
                 </div>
               </button>
             ))}

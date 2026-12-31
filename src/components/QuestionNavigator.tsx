@@ -14,24 +14,18 @@ const PAGE_SIZE = 25;
 
 interface QuestionNavigatorProps {
   session: ActiveSession;
-  answeredCount: number;
-  unansweredCount: number;
-  flaggedCount: number;
   progressRatio: number;
   onJumpToIndex: (index: number) => void;
   onRequestSubmit: () => void;
-  onResetSession: () => void;
+  onRequestReset: () => void;
 }
 
 export function QuestionNavigator({
   session,
-  answeredCount,
-  unansweredCount,
-  flaggedCount,
   progressRatio,
   onJumpToIndex,
   onRequestSubmit,
-  onResetSession,
+  onRequestReset,
 }: QuestionNavigatorProps) {
   const isPractice = session.mode === 'practice';
   const [filter, setFilter] = useState<NavigatorFilter>('all');
@@ -50,14 +44,6 @@ export function QuestionNavigator({
       setPage(targetPage);
     }
   }, [session.currentIndex, filter]);
-
-  const incorrectCount = useMemo(() => {
-    if (!isPractice) return 0;
-    return session.questions.filter((q) => {
-      const ans = session.answers[q.id];
-      return typeof ans === 'number' && ans !== q.correctIndex;
-    }).length;
-  }, [isPractice, session.questions, session.answers]);
 
   const filteredIndices = useMemo(() => {
     const result: number[] = [];
@@ -110,31 +96,17 @@ export function QuestionNavigator({
     }
   };
 
-  const handleJumpNextUnanswered = () => {
-    const total = session.questions.length;
-    for (let offset = 1; offset <= total; offset += 1) {
-      const idx = (session.currentIndex + offset) % total;
-      const q = session.questions[idx];
-      if (typeof session.answers[q.id] !== 'number') {
-        setFilter('all');
-        setPage(Math.floor(idx / PAGE_SIZE));
-        onJumpToIndex(idx);
-        return;
-      }
-    }
-  };
-
-  const filterTabs: Array<{id: NavigatorFilter; label: string; count?: number}> = isPractice
+  const filterTabs: Array<{id: NavigatorFilter; label: string}> = isPractice
     ? [
         {id: 'all', label: 'All'},
-        {id: 'unanswered', label: 'Unanswered', count: unansweredCount},
-        {id: 'flagged', label: 'Flagged', count: flaggedCount},
-        {id: 'incorrect', label: 'Incorrect', count: incorrectCount},
+        {id: 'unanswered', label: 'Unanswered'},
+        {id: 'flagged', label: 'Flagged'},
+        {id: 'incorrect', label: 'Incorrect'},
       ]
     : [
         {id: 'all', label: 'All'},
-        {id: 'unanswered', label: 'Unanswered', count: unansweredCount},
-        {id: 'flagged', label: 'Flagged', count: flaggedCount},
+        {id: 'unanswered', label: 'Unanswered'},
+        {id: 'flagged', label: 'Flagged'},
       ];
 
   const hasPagination = totalPages > 1;
@@ -143,9 +115,6 @@ export function QuestionNavigator({
     <aside className="rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold text-navy">Question Navigator</h2>
-        <span className="font-mono text-xs tabular-nums text-ink-muted">
-          {answeredCount}/{session.questions.length} done
-        </span>
       </div>
 
       {/* Slim Progress Track */}
@@ -183,11 +152,6 @@ export function QuestionNavigator({
               }`}
             >
               {tab.label}
-              {typeof tab.count === 'number' && tab.count > 0 && (
-                <span className="ml-1 font-mono text-[10px] tabular-nums opacity-80">
-                  {tab.count}
-                </span>
-              )}
             </button>
           );
         })}
@@ -206,7 +170,7 @@ export function QuestionNavigator({
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 items-center justify-center">
             <label htmlFor="nav-range-select" className="sr-only">
               Select question range
             </label>
@@ -222,9 +186,6 @@ export function QuestionNavigator({
                 </option>
               ))}
             </select>
-            <span className="font-mono text-[11px] tabular-nums text-ink-muted whitespace-nowrap">
-              of {filteredIndices.length}
-            </span>
           </div>
 
           <button
@@ -315,20 +276,6 @@ export function QuestionNavigator({
         </div>
       )}
 
-      {/* Quick Jump Link */}
-      {unansweredCount > 0 && filter === 'all' && (
-        <div className="mt-3.5 flex items-center justify-between text-xs text-ink-muted">
-          <span className="font-mono tabular-nums">{unansweredCount} remaining</span>
-          <button
-            type="button"
-            onClick={handleJumpNextUnanswered}
-            className="font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:text-gold whitespace-nowrap"
-          >
-            Next unanswered
-          </button>
-        </div>
-      )}
-
       {/* Explicit Legend */}
       <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4 text-xs text-ink-muted">
         {isPractice ? (
@@ -380,13 +327,13 @@ export function QuestionNavigator({
           className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
-          {isPractice ? 'Finish & View Score' : 'Submit Exam'}
+          {isPractice ? 'Finish Exam' : 'Submit Exam'}
         </button>
 
         {isPractice && (
           <button
             type="button"
-            onClick={onResetSession}
+            onClick={onRequestReset}
             className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-line px-4 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
