@@ -269,7 +269,7 @@ export const QuestionText: React.FC<QuestionTextProps> = ({text, compact = false
           {paragraphOrg.prompt && <p>{paragraphOrg.prompt}</p>}
           <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
             {paragraphOrg.sentences.map((sentence, idx) => (
-              <p key={`po-sentence-${idx}`} className={compact ? 'leading-snug' : 'leading-relaxed'}>
+              <p key={`po-sentence-${idx}`} className="leading-snug">
                 {sentence}
               </p>
             ))}
@@ -343,9 +343,11 @@ export const QuestionText: React.FC<QuestionTextProps> = ({text, compact = false
             <p
               key={`txt-${blockIdx}`}
               className={
-                blockIdx === blocks.length - 1
-                  ? 'font-semibold leading-relaxed text-navy'
-                  : 'text-sm font-normal leading-relaxed text-ink-secondary sm:text-[15px]'
+                compact
+                  ? blockIdx === blocks.length - 1
+                    ? 'font-semibold leading-relaxed text-navy'
+                    : 'text-sm font-normal leading-relaxed text-ink-secondary sm:text-[15px]'
+                  : 'text-sm font-medium leading-snug text-ink sm:text-[15px]'
               }
             >
               {block.content}

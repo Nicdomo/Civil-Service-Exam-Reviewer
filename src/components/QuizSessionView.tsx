@@ -369,7 +369,7 @@ export function QuizSessionView({
             </div>
           </div>
 
-          <div className="mt-5 max-w-[68ch] text-lg font-semibold leading-relaxed text-navy sm:text-xl">
+          <div className="mt-5 max-w-[68ch] text-sm font-medium leading-snug text-ink sm:text-[15px]">
             <QuestionText text={currentQuestion.question} />
           </div>
 

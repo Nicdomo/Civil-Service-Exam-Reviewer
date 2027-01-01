@@ -285,13 +285,6 @@ export function ScratchPaper({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-gold-text">Scratch Paper</p>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            {question.subject}
-            <span className="mx-1.5 text-line-strong" aria-hidden="true">
-              ·
-            </span>
-            {question.topic}
-          </p>
         </div>
 
         <button
