@@ -27,7 +27,7 @@ import {
   isMistakeDueToday,
 } from '../utils/gamification';
 
-const HERO_IMAGE_SRC = '/src/assets/images/hero_civic_study_desk_1798482032455.jpg';
+import HERO_IMAGE_SRC from '../assets/images/hero_civic_study_desk_1798482032455.jpg';
 
 type ReviewModeTab = 'practice' | 'mock';
 
