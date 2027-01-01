@@ -16,7 +16,7 @@ import {
 import {LEVEL_LABELS} from '../data/questions';
 import {ActiveSession} from '../types';
 import {choiceLetter, formatClock} from '../utils/scoring';
-import {ExplanationText, QuestionText} from './QuestionText';
+import {ExplanationText, MathText, QuestionText} from './QuestionText';
 import {QuestionNavigator} from './QuestionNavigator';
 import {ScratchPaper, ScratchStroke} from './ScratchPaper';
 
@@ -377,7 +377,7 @@ export function QuizSessionView({
                       {choiceLetter(index)}
                     </span>
                     <span className="text-sm font-medium leading-snug sm:text-[15px]">
-                      {choice}
+                      <MathText text={choice} />
                     </span>
                   </div>
 

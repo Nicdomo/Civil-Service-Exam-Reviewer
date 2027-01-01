@@ -1,6 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
 import {
-  AlertCircle,
   ArrowLeft,
   CheckCircle2,
   ChevronDown,
@@ -9,8 +8,6 @@ import {
   ChevronUp,
   Clock,
   Flame,
-  History,
-  RotateCcw,
   Sparkles,
   Trophy,
   XCircle,
@@ -27,13 +24,13 @@ import {
   formatPercent,
   PASSING_PERCENT,
 } from '../utils/scoring';
-import {ExplanationText, QuestionText} from './QuestionText';
+import {ExplanationText, MathText, QuestionText} from './QuestionText';
 
 interface ResultsViewProps {
   attempt: ExamAttempt;
   fromHistory: boolean;
   onRetake: () => void;
-  onPracticeSubject: (subject: string) => void;
+  onPracticeSubject: (subject: string, topic?: string | null) => void;
   onOpenHistory: () => void;
   onBackToOverview: () => void;
 }
@@ -65,13 +62,65 @@ export function ResultsView({
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
   const [reviewIndex, setReviewIndex] = useState<number>(0);
   const [showJumpGridMobile, setShowJumpGridMobile] = useState<boolean>(false);
+  const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     setReviewFilter(getInitialReviewFilter(attempt));
     setSubjectFilter('all');
     setReviewIndex(0);
     setShowJumpGridMobile(false);
+    setExpandedSubjects(new Set());
   }, [attempt.id]);
+
+  const toggleSubjectExpanded = (subject: string) => {
+    setExpandedSubjects((prev) => {
+      const next = new Set(prev);
+      if (next.has(subject)) {
+        next.delete(subject);
+      } else {
+        next.add(subject);
+      }
+      return next;
+    });
+  };
+
+  const topicsBySubject = useMemo(() => {
+    const grouped = new Map<string, Map<string, {correct: number; total: number}>>();
+    for (const r of attempt.responses) {
+      let subjectMap = grouped.get(r.subject);
+      if (!subjectMap) {
+        subjectMap = new Map();
+        grouped.set(r.subject, subjectMap);
+      }
+      const existing = subjectMap.get(r.topic) ?? {correct: 0, total: 0};
+      existing.total += 1;
+      if (r.isCorrect) existing.correct += 1;
+      subjectMap.set(r.topic, existing);
+    }
+
+    const result = new Map<
+      string,
+      Array<{topic: string; correct: number; total: number; percentage: number; passed: boolean}>
+    >();
+
+    for (const [subject, topicMap] of grouped.entries()) {
+      const list = Array.from(topicMap.entries())
+        .map(([topic, stats]) => {
+          const percentage = stats.total > 0 ? (stats.correct / stats.total) * 100 : 0;
+          return {
+            topic,
+            correct: stats.correct,
+            total: stats.total,
+            percentage,
+            passed: percentage >= PASSING_PERCENT,
+          };
+        })
+        .sort((a, b) => a.percentage - b.percentage || a.topic.localeCompare(b.topic));
+      result.set(subject, list);
+    }
+
+    return result;
+  }, [attempt.responses]);
 
   const weakSubjects = attempt.subjectBreakdowns.filter((s) => !s.passed);
 
@@ -217,24 +266,20 @@ export function ResultsView({
             </p>
 
             <div className="mt-4 flex flex-wrap items-baseline gap-4">
-              <h1 className="font-display text-5xl font-semibold tracking-tight tabular-nums text-navy sm:text-6xl">
+              <h1
+                className={`font-display text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl ${
+                  attempt.percentage >= PASSING_PERCENT ? 'text-pass' : 'text-fail'
+                }`}
+              >
                 {formatPercent(attempt.percentage)}
               </h1>
 
-              <div
-                className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-semibold ${
-                  attempt.passed
-                    ? 'border-pass-line bg-pass-soft text-pass'
-                    : 'border-fail-line bg-fail-soft text-fail'
-                }`}
-              >
-                {attempt.passed ? (
+              {attempt.passed && (
+                <div className="inline-flex items-center gap-2 rounded-md border border-pass-line bg-pass-soft px-3 py-1.5 text-sm font-semibold text-pass">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-                <span>{attempt.passed ? 'Passed (≥ 80.00%)' : 'Below Passing (< 80.00%)'}</span>
-              </div>
+                  <span>Passed (≥ 80.00%)</span>
+                </div>
+              )}
             </div>
 
             {attempt.timedOut && (
@@ -249,22 +294,13 @@ export function ResultsView({
             <button
               type="button"
               onClick={onRetake}
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-md bg-action px-4 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
               {attempt.isMistakeReview
                 ? 'Drill Mistakes Again'
                 : attempt.mode === 'mock'
                   ? 'Retake Mock Exam'
                   : 'Practice Again'}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenHistory}
-              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap"
-            >
-              <History className="h-4 w-4" aria-hidden="true" />
-              History
             </button>
           </div>
         </div>
@@ -424,7 +460,7 @@ export function ResultsView({
               Subject-by-Subject Breakdown
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Each subject bar is benchmarked directly against the 80.00% passing mark.
+              Click any subject to inspect topic scores benchmarked against the 80.00% passing mark.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono tabular-nums text-ink-muted">
@@ -434,68 +470,154 @@ export function ResultsView({
         </div>
 
         <div className="mt-7 space-y-6">
-          {attempt.subjectBreakdowns.map((item) => (
-            <div key={item.subject} className="space-y-2.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-navy">{item.subject}</span>
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs font-medium ${
-                      item.passed ? 'text-pass' : 'text-fail'
-                    }`}
-                  >
-                    {item.passed ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    {item.passed ? 'Passed' : 'Below 80%'}
-                  </span>
-                </div>
+          {attempt.subjectBreakdowns.map((item) => {
+            const topicRows = topicsBySubject.get(item.subject) ?? [];
+            const isExpanded = expandedSubjects.has(item.subject);
+            const hasTopics = topicRows.length > 0;
 
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-xs tabular-nums text-ink-muted">
-                    {item.correct}/{item.total} correct
-                  </span>
-                  <span
-                    className={`font-mono text-sm font-semibold tabular-nums ${
-                      item.passed ? 'text-pass' : 'text-fail'
-                    }`}
-                  >
-                    {formatPercent(item.percentage)}
-                  </span>
-                </div>
+            return (
+              <div key={item.subject} className="space-y-2.5">
+                <button
+                  type="button"
+                  disabled={!hasTopics}
+                  aria-expanded={hasTopics ? isExpanded : undefined}
+                  onClick={() => hasTopics && toggleSubjectExpanded(item.subject)}
+                  className="group block w-full space-y-2.5 rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy disabled:cursor-default"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {hasTopics && (
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${
+                            isExpanded ? 'rotate-180 text-navy' : 'group-hover:text-navy'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="text-sm font-semibold text-navy transition-colors group-hover:text-gold-text">
+                        {item.subject}
+                      </span>
+                      {item.passed && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-pass">
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Passed
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs tabular-nums text-ink-muted">
+                        {item.correct}/{item.total} correct
+                      </span>
+                      <span
+                        className={`font-mono text-sm font-semibold tabular-nums ${
+                          item.passed ? 'text-pass' : 'text-fail'
+                        }`}
+                      >
+                        {formatPercent(item.percentage)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Track with vertical 80% threshold line */}
+                  <div className="relative h-3.5 w-full overflow-hidden rounded bg-surface-muted">
+                    <div
+                      className={`h-full w-full origin-left rounded transition-transform duration-300 ${
+                        item.passed ? 'bg-pass' : 'bg-fail'
+                      }`}
+                      style={{
+                        transform: `scaleX(${Math.min(1, Math.max(0, item.percentage / 100))})`,
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      title="80.00% passing threshold"
+                      className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold"
+                      style={{left: `${PASSING_PERCENT}%`}}
+                    />
+                  </div>
+                </button>
+
+                {!item.passed && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => onPracticeSubject(item.subject)}
+                      className="text-xs font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
+                    >
+                      Practice {item.subject}
+                    </button>
+                  </div>
+                )}
+
+                {isExpanded && hasTopics && (
+                  <div className="divide-y divide-line/70 overflow-hidden rounded-lg border border-line bg-canvas/55">
+                    {topicRows.map((topic) => (
+                      <div
+                        key={`${item.subject}-${topic.topic}`}
+                        className="space-y-2 px-4 py-3 sm:px-5"
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="text-xs font-medium text-navy sm:text-sm">
+                              {topic.topic}
+                            </span>
+                            {topic.passed && (
+                              <span className="text-[11px] font-medium text-pass">
+                                Passed
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-3">
+                            <span className="font-mono text-[11px] tabular-nums text-ink-muted sm:text-xs">
+                              {topic.correct}/{topic.total} correct
+                            </span>
+                            <span
+                              className={`font-mono text-xs font-semibold tabular-nums sm:text-sm ${
+                                topic.passed ? 'text-pass' : 'text-fail'
+                              }`}
+                            >
+                              {formatPercent(topic.percentage)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="relative h-2 w-full overflow-hidden rounded bg-surface-muted">
+                          <div
+                            className={`h-full w-full origin-left rounded transition-transform duration-300 ${
+                              topic.passed ? 'bg-pass' : 'bg-fail'
+                            }`}
+                            style={{
+                              transform: `scaleX(${Math.min(1, Math.max(0, topic.percentage / 100))})`,
+                            }}
+                          />
+                          <div
+                            aria-hidden="true"
+                            title="80.00% passing threshold"
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold/85"
+                            style={{left: `${PASSING_PERCENT}%`}}
+                          />
+                        </div>
+
+                        {!topic.passed && (
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => onPracticeSubject(item.subject, topic.topic)}
+                              className="text-[11px] font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
+                            >
+                              Practice {topic.topic}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {/* Track with vertical 80% threshold line */}
-              <div className="relative h-3.5 w-full overflow-hidden rounded bg-surface-muted">
-                <div
-                  className={`h-full w-full origin-left rounded transition-transform duration-300 ${
-                    item.passed ? 'bg-pass' : 'bg-fail'
-                  }`}
-                  style={{transform: `scaleX(${Math.min(1, Math.max(0, item.percentage / 100))})`}}
-                />
-                <div
-                  aria-hidden="true"
-                  title="80.00% passing threshold"
-                  className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold"
-                  style={{left: `${PASSING_PERCENT}%`}}
-                />
-              </div>
-
-              {!item.passed && (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => onPracticeSubject(item.subject)}
-                    className="text-xs font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy"
-                  >
-                    Practice {item.subject}
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Scale labels under chart */}
@@ -681,9 +803,16 @@ export function ResultsView({
                           : 'text-fail'
                     }`}
                   >
-                    {activeEntry.response.selectedIndex === null
-                      ? 'No answer selected'
-                      : `${choiceLetter(activeEntry.response.selectedIndex)}. ${activeEntry.response.choices[activeEntry.response.selectedIndex]}`}
+                    {activeEntry.response.selectedIndex === null ? (
+                      'No answer selected'
+                    ) : (
+                      <>
+                        {choiceLetter(activeEntry.response.selectedIndex)}.{' '}
+                        <MathText
+                          text={activeEntry.response.choices[activeEntry.response.selectedIndex]}
+                        />
+                      </>
+                    )}
                   </span>
                 </div>
 
@@ -691,7 +820,9 @@ export function ResultsView({
                   <span className="block font-medium text-ink-muted">Correct Answer</span>
                   <span className="mt-1 block font-semibold leading-snug text-pass">
                     {choiceLetter(activeEntry.response.correctIndex)}.{' '}
-                    {activeEntry.response.choices[activeEntry.response.correctIndex]}
+                    <MathText
+                      text={activeEntry.response.choices[activeEntry.response.correctIndex]}
+                    />
                   </span>
                 </div>
               </div>

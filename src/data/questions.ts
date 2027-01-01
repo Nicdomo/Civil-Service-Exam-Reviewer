@@ -6,10 +6,10 @@ import {ExamLevel, ReviewerQuestion} from '../types';
  * { id, level, subject, topic, question, choices, correctIndex, explanation }
  *
  * Distribution:
- * - 165 shared items ("both"): Verbal Ability (61), Numerical Ability (26), General Information (78)
+ * - 185 shared items ("both"): Verbal Ability (61), Numerical Ability (46), General Information (78)
  * - 93 Professional-exclusive items ("pro"): Analytical Ability (81), Numerical Ability (10), General Information (2)
  * - 28 Sub-Professional-exclusive items ("subpro"): Clerical Ability (21), Numerical Ability (6), General Information (1)
- * Total: 286 questions (258 eligible for Professional, 193 eligible for Sub-Professional).
+ * Total: 306 questions (278 eligible for Professional, 213 eligible for Sub-Professional).
  */
 export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
   {
@@ -3687,6 +3687,227 @@ export const SAMPLE_QUESTIONS: ReviewerQuestion[] = [
     choices: ['₱21,200', '₱23,000', '₱23,600', '₱26,000'],
     explanation:
       'Step 1: Calculate simple interest: I = P × r × t = 20,000 × 0.06 × 3 = ₱3,600. Step 2: Add interest to principal: ₱20,000 + ₱3,600 = ₱23,600.',
+    correctIndex: 2,
+  },
+  // Added Numerical Ability (both) — Basic Operations (+20)
+  {
+    id: 'num-057',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Evaluate: 24 + 6 × (9 - 4) ÷ 3',
+    choices: ['30', '34', '44', '50'],
+    explanation:
+      'Step 1: Compute inside parentheses: 9 - 4 = 5. Step 2: Perform multiplication and division left to right: 6 × 5 = 30, then 30 ÷ 3 = 10. Step 3: Add: 24 + 10 = 34.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-058',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Evaluate: 5² - 3 × (4 + 2) + 8 ÷ 2',
+    choices: ['7', '11', '19', '27'],
+    explanation:
+      'Step 1: Compute inside parentheses: 4 + 2 = 6. Step 2: Evaluate the exponent: 5² = 25. Step 3: Perform multiplication and division: 3 × 6 = 18 and 8 ÷ 2 = 4. Step 4: Add and subtract left to right: 25 - 18 + 4 = 7 + 4 = 11.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-059',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Evaluate: 48 ÷ 6 × 2 + 5 × (10 - 7)',
+    choices: ['19', '27', '31', '39'],
+    explanation:
+      'Step 1: Compute inside parentheses: 10 - 7 = 3. Step 2: Perform division and multiplication left to right: 48 ÷ 6 = 8, then 8 × 2 = 16; also 5 × 3 = 15. Step 3: Add: 16 + 15 = 31.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-060',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Evaluate: 2 × [18 - 3 × (2 + 1)] + 6',
+    choices: ['18', '24', '30', '96'],
+    explanation:
+      'Step 1: Compute the innermost parentheses: 2 + 1 = 3. Step 2: Multiply inside brackets: 3 × 3 = 9. Step 3: Subtract inside brackets: 18 - 9 = 9. Step 4: Multiply and add: 2 × 9 + 6 = 18 + 6 = 24.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-061',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'By how much must 8.375 be increased to reach 20?',
+    choices: ['11.375', '11.625', '12.375', '12.625'],
+    explanation:
+      'Step 1: Rewrite 20 as 20.000 to align decimal places. Step 2: Subtract: 20.000 - 8.375 = 11.625. Step 3: Check by adding back: 8.375 + 11.625 = 20.000.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-062',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: 14.5 - 3.86 + 2.14',
+    choices: ['8.50', '10.64', '12.68', '12.78'],
+    explanation:
+      'Step 1: Align decimals and subtract left to right: 14.50 - 3.86 = 10.64. Step 2: Add 2.14: 10.64 + 2.14 = 12.78.',
+    correctIndex: 3,
+  },
+  {
+    id: 'num-063',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'What is the difference between 12 and 4.085?',
+    choices: ['7.085', '7.915', '8.085', '8.915'],
+    explanation:
+      'Step 1: Rewrite 12 as 12.000 to align three decimal places. Step 2: Subtract: 12.000 - 4.085 = 7.915. Step 3: Check: 4.085 + 7.915 = 12.000.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-064',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: 0.96 ÷ 0.8',
+    choices: ['0.012', '0.12', '1.2', '12'],
+    explanation:
+      'Step 1: Shift both decimal points 1 place right so the divisor is a whole number: 9.6 ÷ 8. Step 2: Divide: 9.6 ÷ 8 = 1.2.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-065',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: 0.6 × 0.04',
+    choices: ['0.0024', '0.024', '0.24', '2.4'],
+    explanation:
+      'Step 1: Multiply ignoring decimals: 6 × 4 = 24. Step 2: Count total decimal places: 1 + 2 = 3 places. Step 3: Place the decimal point: 0.024.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-066',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: 2.5 × 0.16',
+    choices: ['0.04', '0.4', '4.0', '40'],
+    explanation:
+      'Step 1: Multiply ignoring decimals: 25 × 16 = 400. Step 2: Count total decimal places: 1 + 2 = 3 places. Step 3: Place the decimal point: 0.400 = 0.4.',
+    correctIndex: 1,
+  },
+  {
+    id: 'num-067',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: (1.5 × 0.6) ÷ 0.09',
+    choices: ['0.1', '1', '10', '100'],
+    explanation:
+      'Step 1: Multiply inside parentheses: 1.5 × 0.6 = 0.9. Step 2: Shift both decimal points 2 places right: 90 ÷ 9. Step 3: Divide: 90 ÷ 9 = 10.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-068',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'What is the sum of \\frac{2}{5} + \\frac{3}{4}?',
+    choices: ['\\frac{5}{9}', '\\frac{6}{20}', '1\\frac{1}{20}', '1\\frac{3}{20}'],
+    explanation:
+      'Step 1: Find the LCD of 5 and 4, which is 20. Step 2: Convert both fractions: \\frac{2}{5} = \\frac{8}{20} and \\frac{3}{4} = \\frac{15}{20}. Step 3: Add: \\frac{8}{20} + \\frac{15}{20} = \\frac{23}{20} = 1\\frac{3}{20}.',
+    correctIndex: 3,
+  },
+  {
+    id: 'num-069',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: \\frac{5}{6} - \\frac{3}{8}',
+    choices: ['\\frac{1}{4}', '\\frac{7}{24}', '\\frac{11}{24}', '\\frac{13}{24}'],
+    explanation:
+      'Step 1: Find the LCD of 6 and 8, which is 24. Step 2: Convert both fractions: \\frac{5}{6} = \\frac{20}{24} and \\frac{3}{8} = \\frac{9}{24}. Step 3: Subtract: \\frac{20}{24} - \\frac{9}{24} = \\frac{11}{24}.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-070',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: \\frac{5}{6} × \\frac{9}{10}',
+    choices: ['\\frac{1}{2}', '\\frac{5}{8}', '\\frac{3}{4}', '\\frac{4}{5}'],
+    explanation:
+      'Step 1: Cross-cancel common factors: 5 and 10 divide by 5 (giving 1 and 2); 9 and 6 divide by 3 (giving 3 and 2). Step 2: Multiply the reduced fractions: \\frac{1}{2} × \\frac{3}{2} = \\frac{3}{4}.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-071',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Compute: \\frac{5}{8} ÷ \\frac{5}{16}',
+    choices: ['\\frac{1}{2}', '1', '2', '4'],
+    explanation:
+      'Step 1: Keep the first fraction, change division to multiplication, and flip the second fraction: \\frac{5}{8} × \\frac{16}{5}. Step 2: Cross-cancel: 5 cancels with 5 (giving 1 and 1), and 16 ÷ 8 = 2. Step 3: Multiply: 1 × 2 = 2.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-072',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'What is 35% of 160?',
+    choices: ['48', '52', '56', '64'],
+    explanation:
+      'Step 1: Convert 35% to decimal form: 0.35. Step 2: Break it down: 30% of 160 = 48 and 5% of 160 = 8. Step 3: Add: 48 + 8 = 56.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-073',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: '18 is what percent of 72?',
+    choices: ['18%', '20%', '25%', '30%'],
+    explanation:
+      'Step 1: Write the ratio as a fraction: \\frac{18}{72}. Step 2: Simplify by dividing numerator and denominator by 18: \\frac{1}{4} = 0.25. Step 3: Convert to a percentage: 0.25 × 100% = 25%.',
+    correctIndex: 2,
+  },
+  {
+    id: 'num-074',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'What is 320 increased by 12.5%?',
+    choices: ['340', '350', '352', '360'],
+    explanation:
+      'Step 1: Recognize that 12.5% equals \\frac{1}{8}. Step 2: Compute the increase: \\frac{1}{8} × 320 = 40. Step 3: Add the increase to the original value: 320 + 40 = 360.',
+    correctIndex: 3,
+  },
+  {
+    id: 'num-075',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Evaluate: (\\frac{3}{4} - \\frac{1}{2}) ÷ (\\frac{3}{4} + \\frac{1}{2})',
+    choices: ['\\frac{1}{5}', '\\frac{1}{4}', '\\frac{4}{5}', '5'],
+    explanation:
+      'Step 1: Simplify the first bracket using LCD 4: \\frac{3}{4} - \\frac{2}{4} = \\frac{1}{4}. Step 2: Simplify the second bracket using LCD 4: \\frac{3}{4} + \\frac{2}{4} = \\frac{5}{4}. Step 3: Divide by multiplying by the reciprocal: \\frac{1}{4} × \\frac{4}{5} = \\frac{1}{5}.',
+    correctIndex: 0,
+  },
+  {
+    id: 'num-076',
+    level: 'both',
+    subject: 'Numerical Ability',
+    topic: 'Basic Operations',
+    question: 'Evaluate: (2\\frac{1}{2} + \\frac{3}{4}) × \\frac{4}{13}',
+    choices: ['\\frac{1}{2}', '\\frac{13}{16}', '1', '1\\frac{1}{4}'],
+    explanation:
+      'Step 1: Convert the mixed number to an improper fraction: 2\\frac{1}{2} = \\frac{5}{2} = \\frac{10}{4}. Step 2: Add inside parentheses: \\frac{10}{4} + \\frac{3}{4} = \\frac{13}{4}. Step 3: Multiply by \\frac{4}{13}: \\frac{13}{4} × \\frac{4}{13} = 1.',
     correctIndex: 2,
   },
   // Added Clerical Ability (subpro) — Alphabetical Filing (+10), Spelling (+10), Clerical Operations (+10)

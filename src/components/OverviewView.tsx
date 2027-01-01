@@ -29,6 +29,7 @@ import {
 } from '../utils/gamification';
 
 import HERO_IMAGE_SRC from '../assets/images/hero_civic_study_desk_1798482032455.jpg';
+import {stripFractionMarkup} from './QuestionText';
 
 type ReviewModeTab = 'practice' | 'mock';
 
@@ -231,7 +232,7 @@ export function OverviewView({
       const question = SAMPLE_QUESTIONS.find((q) => q.id === id);
       if (!question) return null;
       const isDue = isMistakeDueToday(gamification, id, todayKey);
-      const preview = question.question
+      const preview = stripFractionMarkup(question.question)
         .replace(/\[PIE_CHART:[\s\S]*?\[\/PIE_CHART\]/g, '')
         .replace(/\|[^\n]*\|/g, '')
         .replace(/\s+/g, ' ')

@@ -231,13 +231,88 @@ interface ExplanationTextProps {
   className?: string;
 }
 
+const FRACTION_PATTERN = /(-?)(\d+)?\\frac\{([^{}]+)\}\{([^{}]+)\}/g;
+
+/**
+ * Converts embedded fraction markup (e.g., `1\frac{3}{20}`, `-\frac{5}{13}`)
+ * into concise plain-text fractions (`1 3/20`, `-5/13`) for compact previews.
+ */
+export function stripFractionMarkup(text: string): string {
+  if (!text.includes('\\frac')) return text;
+  return text.replace(FRACTION_PATTERN, (_match, sign, whole, num, den) => {
+    const prefix = sign ? '-' : '';
+    if (whole) {
+      return `${prefix}${whole} ${num}/${den}`;
+    }
+    return `${prefix}${num}/${den}`;
+  });
+}
+
+/**
+ * Renders inline textbook-style stacked fractions (numerator over vinculum
+ * over denominator) with zero external font/CSS dependencies so fractions
+ * inherit theme colors cleanly across all themes and relative deployments.
+ */
+export const MathText: React.FC<{text: string}> = ({text}) => {
+  if (!text.includes('\\frac')) {
+    return <>{text}</>;
+  }
+
+  const nodes: React.ReactNode[] = [];
+  const regex = new RegExp(FRACTION_PATTERN.source, 'g');
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+
+    const [, sign, whole, num, den] = match;
+    const isNegative = sign === '-';
+    const spoken = [
+      isNegative ? 'negative ' : '',
+      whole ? `${whole} and ` : '',
+      `${num} over ${den}`,
+    ].join('');
+
+    nodes.push(
+      <span
+        key={`frac-${keyIdx}`}
+        aria-label={spoken}
+        className="mx-[0.06em] inline-flex items-center gap-[0.12em] align-middle font-mono tabular-nums leading-none"
+      >
+        {isNegative && <span aria-hidden="true">−</span>}
+        {whole && <span aria-hidden="true">{whole}</span>}
+        <span
+          aria-hidden="true"
+          className="inline-flex flex-col items-center justify-center text-[0.78em] leading-[1.08]"
+        >
+          <span className="border-b border-current px-[0.14em] pb-[0.08em]">{num}</span>
+          <span className="px-[0.14em] pt-[0.08em]">{den}</span>
+        </span>
+      </span>,
+    );
+
+    keyIdx += 1;
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return <>{nodes}</>;
+};
+
 export const ExplanationText: React.FC<ExplanationTextProps> = ({text, className = ''}) => {
   const parsed = parseMultiStepExplanation(text);
   if (!parsed) {
     return (
       <p className={`text-sm leading-relaxed text-ink ${className}`}>
         <span className="font-semibold text-navy">Explanation: </span>
-        {text}
+        <MathText text={text} />
       </p>
     );
   }
@@ -245,10 +320,16 @@ export const ExplanationText: React.FC<ExplanationTextProps> = ({text, className
   return (
     <div className={`text-sm leading-relaxed text-ink ${className}`}>
       <p className="font-semibold text-navy">Explanation:</p>
-      {parsed.intro && <p className="mt-1">{parsed.intro}</p>}
-      <div className="mt-1 space-y-1">
+      {parsed.intro && (
+        <p className="mt-1">
+          <MathText text={parsed.intro} />
+        </p>
+      )}
+      <div className="mt-1.5 space-y-1.5">
         {parsed.steps.map((step, idx) => (
-          <p key={`explanation-step-${idx}`}>{step}</p>
+          <p key={`explanation-step-${idx}`}>
+            <MathText text={step} />
+          </p>
         ))}
       </div>
     </div>
@@ -257,8 +338,9 @@ export const ExplanationText: React.FC<ExplanationTextProps> = ({text, className
 
 /**
  * Renders plain question text directly, breaks Paragraph Organization prompts
- * onto separate lines per numbered sentence, and converts embedded pipe tables
- * or [PIE_CHART: ...] blocks into clean, responsive visual elements.
+ * onto separate lines per numbered sentence, renders stacked fractions via
+ * MathText, and converts embedded pipe tables or [PIE_CHART: ...] blocks into
+ * clean, responsive visual elements.
  */
 export const QuestionText: React.FC<QuestionTextProps> = ({text, compact = false}) => {
   if (!text.includes('\n|') && !text.startsWith('|') && !text.includes('[PIE_CHART:')) {
@@ -266,18 +348,22 @@ export const QuestionText: React.FC<QuestionTextProps> = ({text, compact = false
     if (paragraphOrg) {
       return (
         <div className={compact ? 'space-y-2' : 'space-y-3'}>
-          {paragraphOrg.prompt && <p>{paragraphOrg.prompt}</p>}
+          {paragraphOrg.prompt && (
+            <p>
+              <MathText text={paragraphOrg.prompt} />
+            </p>
+          )}
           <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
             {paragraphOrg.sentences.map((sentence, idx) => (
               <p key={`po-sentence-${idx}`} className="leading-snug">
-                {sentence}
+                <MathText text={sentence} />
               </p>
             ))}
           </div>
         </div>
       );
     }
-    return <>{text}</>;
+    return <MathText text={text} />;
   }
 
   const lines = text.split('\n');
@@ -350,7 +436,7 @@ export const QuestionText: React.FC<QuestionTextProps> = ({text, compact = false
                   : 'text-sm font-medium leading-snug text-ink sm:text-[15px]'
               }
             >
-              {block.content}
+              <MathText text={block.content} />
             </p>
           );
         }

@@ -4,6 +4,7 @@
  */
 
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {X} from 'lucide-react';
 import {FooterInfoDialog, FooterInfoTopic} from './components/FooterInfoDialog';
 import {Header} from './components/Header';
 import {HistoryView} from './components/HistoryView';
@@ -70,6 +71,11 @@ export default function App() {
   const [footerInfo, setFooterInfo] = useState<FooterInfoTopic | null>(null);
   const [showPracticeSetup, setShowPracticeSetup] = useState(false);
   const [showMockSetup, setShowMockSetup] = useState(false);
+  const [pendingPracticeStart, setPendingPracticeStart] = useState<{
+    subject: string;
+    topic: string | null;
+    level: ExamLevel;
+  } | null>(null);
 
   const sessionRef = useRef<ActiveSession | null>(null);
   sessionRef.current = activeSession;
@@ -89,6 +95,18 @@ export default function App() {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  useEffect(() => {
+    if (!pendingPracticeStart) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setPendingPracticeStart(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [pendingPracticeStart]);
 
   const commitGamification = useCallback((next: GamificationState) => {
     gamificationRef.current = next;
@@ -394,7 +412,11 @@ export default function App() {
         return;
       }
       if (target === 'practice') {
-        if (view === 'session' && sessionRef.current?.mode === 'practice') {
+        if (sessionRef.current?.mode === 'practice') {
+          if (view !== 'session') {
+            setView('session');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }
           return;
         }
         setShowPracticeSetup(true);
@@ -407,8 +429,12 @@ export default function App() {
         setShowMockSetup(true);
         return;
       }
-      resetSessionFeedback();
-      setActiveSession(null);
+      // Keep an active practice session intact while browsing other tabs so
+      // starting a new practice run from History/Results can confirm replacing it.
+      if (sessionRef.current?.mode !== 'practice') {
+        resetSessionFeedback();
+        setActiveSession(null);
+      }
       setView(target);
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
@@ -719,7 +745,12 @@ export default function App() {
             onChangePracticeTopic={handleChangePracticeTopic}
             onResetSession={handleResetSession}
             onSubmitSession={handleSubmitSession}
-            onExitSession={() => handleNavigate('overview')}
+            onExitSession={() => {
+              resetSessionFeedback();
+              setActiveSession(null);
+              setView('overview');
+              window.scrollTo({top: 0, behavior: 'smooth'});
+            }}
           />
         )}
 
@@ -728,7 +759,18 @@ export default function App() {
             attempt={inspectedAttempt}
             fromHistory={inspectedFromHistory}
             onRetake={handleRetakeFromResults}
-            onPracticeSubject={(subject) => startPracticeSession(subject, inspectedAttempt.level)}
+            onPracticeSubject={(subject, topic) => {
+              const normalizedTopic = topic ?? null;
+              if (sessionRef.current?.mode === 'practice') {
+                setPendingPracticeStart({
+                  subject,
+                  topic: normalizedTopic,
+                  level: inspectedAttempt.level,
+                });
+                return;
+              }
+              startPracticeSession(subject, inspectedAttempt.level, normalizedTopic);
+            }}
             onOpenHistory={() => handleNavigate('history')}
             onBackToOverview={() => handleNavigate('overview')}
           />
@@ -816,6 +858,68 @@ export default function App() {
           onClose={() => setShowMockSetup(false)}
           onStart={startMockSession}
         />
+      )}
+      {pendingPracticeStart && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="replace-practice-dialog-title"
+          onClick={() => setPendingPracticeStart(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="replace-practice-dialog-title"
+                  className="font-display text-xl font-semibold leading-snug text-navy"
+                >
+                  Start new practice session?
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink">
+                  Starting a practice session for{' '}
+                  <span className="font-semibold text-navy">
+                    {pendingPracticeStart.topic ?? pendingPracticeStart.subject}
+                  </span>{' '}
+                  will end your current active practice session. Any unsubmitted answers will not be
+                  saved.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingPracticeStart(null)}
+                aria-label="Close dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setPendingPracticeStart(null)}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = pendingPracticeStart;
+                  setPendingPracticeStart(null);
+                  startPracticeSession(next.subject, next.level, next.topic);
+                }}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-action px-4 py-2 text-xs font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+              >
+                Start new session
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       <RewardToastLayer toasts={toasts} onDismiss={dismissToast} />
     </div>
