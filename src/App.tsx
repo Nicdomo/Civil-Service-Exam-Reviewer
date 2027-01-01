@@ -682,6 +682,7 @@ export default function App() {
             level={level}
             attempts={attempts}
             gamification={gamification}
+            onLevelChange={handleLevelChange}
             onUpdateDailyGoal={handleUpdateDailyGoal}
             onUpdateTargetExamDate={handleUpdateTargetExamDate}
             onStartMistakeReview={(subjectFilter, topicFilter) =>

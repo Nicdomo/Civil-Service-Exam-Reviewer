@@ -1,6 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Clock,
@@ -109,11 +108,12 @@ export function QuizSessionView({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (confirmSubmit || confirmReset) {
+      if (confirmSubmit || confirmReset || confirmExit) {
         if (event.key === 'Escape') {
           event.preventDefault();
           setConfirmSubmit(false);
           setConfirmReset(false);
+          setConfirmExit(false);
         }
         return;
       }
@@ -161,6 +161,7 @@ export function QuizSessionView({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    confirmExit,
     confirmReset,
     confirmSubmit,
     currentQuestion,
@@ -267,45 +268,13 @@ export function QuizSessionView({
 
           <button
             type="button"
-            onClick={() => (answeredCount > 0 ? setConfirmExit(true) : onExitSession())}
+            onClick={() => setConfirmExit(true)}
             className="inline-flex min-h-[40px] items-center rounded-lg border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             Exit session
           </button>
         </div>
       </div>
-
-      {/* Inline Exit Confirmation */}
-      {confirmExit && (
-        <div
-          role="alert"
-          className="mt-5 flex flex-col justify-between gap-3 rounded-lg border border-warn-line bg-warn-soft p-4 sm:flex-row sm:items-center"
-        >
-          <div className="flex items-start gap-2.5 text-sm text-navy">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
-            <p>
-              Leave this {isPractice ? 'practice session' : 'timed mock exam'}? Unsubmitted answers
-              will not be saved to History.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setConfirmExit(false)}
-              className="min-h-[38px] rounded-md border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-navy hover:bg-canvas"
-            >
-              Stay
-            </button>
-            <button
-              type="button"
-              onClick={onExitSession}
-              className="min-h-[38px] rounded-md bg-action px-3.5 py-1.5 text-xs font-medium text-action-fg hover:bg-action-hover"
-            >
-              Leave without saving
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Main Two-Column Exam Workspace */}
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
@@ -333,40 +302,21 @@ export function QuizSessionView({
               Question {session.currentIndex + 1} of {session.questions.length}
             </p>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => onToggleFlag(currentQuestion.id)}
-                aria-pressed={isFlagged}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                  isFlagged
-                    ? 'border-warn-line bg-warn-soft text-warn'
-                    : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
-                }`}
-              >
-                <Flag
-                  className={`h-3.5 w-3.5 shrink-0 ${isFlagged ? 'fill-warn text-warn' : ''}`}
-                  aria-hidden="true"
-                />
-                <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowScratchPaper(true)}
-                aria-pressed={false}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap sm:min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-              >
-                <PenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Scratch Paper</span>
-                {(strokesByQuestion[currentQuestion.id]?.length ?? 0) > 0 && (
-                  <span
-                    aria-label="Has scratch notes"
-                    className="h-1.5 w-1.5 rounded-full bg-gold"
-                  />
-                )}
-              </button>
-            </div>
+            <p className="hidden items-center text-[11px] font-medium text-ink-muted xl:inline-flex whitespace-nowrap">
+              <span>Shortcuts:</span>
+              <span className="ml-1.5 font-mono font-semibold text-navy">[1–4]</span>
+              <span className="ml-1">select</span>
+              <span className="mx-1.5 text-line-strong" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono font-semibold text-navy">[F]</span>
+              <span className="ml-1">flag</span>
+              <span className="mx-1.5 text-line-strong" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono font-semibold text-navy">[← / →]</span>
+              <span className="ml-1">navigate</span>
+            </p>
           </div>
 
           <div className="mt-5 max-w-[68ch] text-sm font-medium leading-snug text-ink sm:text-[15px]">
@@ -518,7 +468,7 @@ export function QuizSessionView({
           )}
 
           {/* Bottom Controls */}
-          <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-6">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 sm:flex-nowrap">
             <button
               type="button"
               disabled={session.currentIndex === 0}
@@ -526,29 +476,48 @@ export function QuizSessionView({
                 onJumpToIndex(session.currentIndex - 1);
                 scrollToQuestionCard();
               }}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-navy transition-colors hover:border-line-strong hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              className="order-1 inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-navy transition-colors hover:border-line-strong hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:order-none sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Previous</span>
             </button>
 
-            <p className="hidden items-center justify-center text-[11px] font-medium text-ink-muted xl:inline-flex whitespace-nowrap">
-              <span>Shortcuts:</span>
-              <span className="ml-1.5 font-mono font-semibold text-navy">[A–D]</span>
-              <span className="ml-1">select</span>
-              <span className="mx-1.5 text-line-strong" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-mono font-semibold text-navy">[F]</span>
-              <span className="ml-1">flag</span>
-              <span className="mx-1.5 text-line-strong" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-mono font-semibold text-navy">[← / →]</span>
-              <span className="ml-1">navigate</span>
-            </p>
+            <div className="order-3 flex w-full items-center justify-center gap-2 sm:order-none sm:w-auto sm:shrink-0">
+              <button
+                type="button"
+                onClick={() => onToggleFlag(currentQuestion.id)}
+                aria-pressed={isFlagged}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                  isFlagged
+                    ? 'border-warn-line bg-warn-soft text-warn'
+                    : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-navy'
+                }`}
+              >
+                <Flag
+                  className={`h-3.5 w-3.5 shrink-0 ${isFlagged ? 'fill-warn text-warn' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
+              </button>
 
-            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowScratchPaper(true)}
+                aria-pressed={false}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-navy whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <PenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Scratch Paper</span>
+                {(strokesByQuestion[currentQuestion.id]?.length ?? 0) > 0 && (
+                  <span
+                    aria-label="Has scratch notes"
+                    className="h-1.5 w-1.5 rounded-full bg-gold"
+                  />
+                )}
+              </button>
+            </div>
+
+            <div className="order-2 flex items-center gap-3 shrink-0 sm:order-none">
               {session.currentIndex < session.questions.length - 1 ? (
                 <button
                   type="button"
@@ -572,12 +541,6 @@ export function QuizSessionView({
               )}
             </div>
           </div>
-
-          <p className="mt-3 hidden text-center text-[11px] font-medium text-ink-muted sm:block xl:hidden">
-            Shortcuts: <span className="font-mono font-semibold text-navy">[A–D]</span> select ·{' '}
-            <span className="font-mono font-semibold text-navy">[F]</span> flag ·{' '}
-            <span className="font-mono font-semibold text-navy">[← / →]</span> navigate
-          </p>
         </section>
         )}
 
@@ -605,26 +568,21 @@ export function QuizSessionView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-warn-line bg-warn-soft text-warn">
-                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2
-                    id="finish-exam-dialog-title"
-                    className="font-display text-xl font-semibold leading-snug text-navy"
-                  >
-                    Unanswered questions
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink">
-                    You still have{' '}
-                    <span className="font-mono font-semibold tabular-nums text-navy">
-                      {unansweredCount}
-                    </span>{' '}
-                    unanswered {unansweredCount === 1 ? 'question' : 'questions'}. These will be
-                    graded as incorrect.
-                  </p>
-                </div>
+              <div>
+                <h2
+                  id="finish-exam-dialog-title"
+                  className="font-display text-xl font-semibold leading-snug text-navy"
+                >
+                  Unanswered questions
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink">
+                  You still have{' '}
+                  <span className="font-mono font-semibold tabular-nums text-navy">
+                    {unansweredCount}
+                  </span>{' '}
+                  unanswered {unansweredCount === 1 ? 'question' : 'questions'}. These will be
+                  graded as incorrect.
+                </p>
               </div>
               <button
                 type="button"
@@ -670,22 +628,17 @@ export function QuizSessionView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-fail-line bg-fail-soft text-fail">
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2
-                    id="reset-practice-dialog-title"
-                    className="font-display text-xl font-semibold leading-snug text-navy"
-                  >
-                    Reset practice answers?
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink">
-                    This will clear all your answers and flagged questions for this practice
-                    session and start you back at Question 1.
-                  </p>
-                </div>
+              <div>
+                <h2
+                  id="reset-practice-dialog-title"
+                  className="font-display text-xl font-semibold leading-snug text-navy"
+                >
+                  Reset practice answers?
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink">
+                  This will clear all your answers and flagged questions for this practice
+                  session and start you back at Question 1.
+                </p>
               </div>
               <button
                 type="button"
@@ -714,6 +667,66 @@ export function QuizSessionView({
                 className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-fail px-4 py-2 text-xs font-medium text-on-fail transition-opacity hover:opacity-90 whitespace-nowrap"
               >
                 Reset answers
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Exit Session Confirmation Modal */}
+      {confirmExit && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="exit-session-dialog-title"
+          onClick={() => setConfirmExit(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="exit-session-dialog-title"
+                  className="font-display text-xl font-semibold leading-snug text-navy"
+                >
+                  Exit {isPractice ? 'practice session' : 'mock exam'}?
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink">
+                  {answeredCount > 0
+                    ? `Unsubmitted answers in this ${isPractice ? 'practice session' : 'timed mock exam'} will not be saved to History.`
+                    : `Are you sure you want to leave this ${isPractice ? 'practice session' : 'timed mock exam'}?`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmExit(false)}
+                aria-label="Close dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setConfirmExit(false)}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap"
+              >
+                Stay
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmExit(false);
+                  onExitSession();
+                }}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-action px-4 py-2 text-xs font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap"
+              >
+                {answeredCount > 0 ? 'Leave without saving' : 'Exit session'}
               </button>
             </div>
           </div>

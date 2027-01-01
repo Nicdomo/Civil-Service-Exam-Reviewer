@@ -18,6 +18,7 @@ import {
   getSubjectsForLevel,
   getTopicsForSubject,
   LEVEL_LABELS,
+  SAMPLE_QUESTIONS,
 } from '../data/questions';
 import {ExamAttempt, ExamLevel, GamificationState} from '../types';
 import {getBlueprintTotal, getSubjectQuota} from '../utils/blueprint';
@@ -132,10 +133,40 @@ export function OverviewView({
   const [selectedMode, setSelectedMode] = useState<ReviewModeTab>('practice');
   const [openTopicsPopover, setOpenTopicsPopover] = useState<string | null>(null);
   const popoverContainerRef = useRef<HTMLDivElement | null>(null);
+  const [mistakeToastOpen, setMistakeToastOpen] = useState(false);
+  const [mistakeToastDismissed, setMistakeToastDismissed] = useState(false);
+  const mistakeToastRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setOpenTopicsPopover(null);
+    setMistakeToastOpen(false);
   }, [level]);
+
+  useEffect(() => {
+    if (!mistakeToastOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        mistakeToastRef.current &&
+        !mistakeToastRef.current.contains(event.target as Node)
+      ) {
+        setMistakeToastOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMistakeToastOpen(false);
+      }
+    };
+
+    window.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mistakeToastOpen]);
 
   useEffect(() => {
     if (!openTopicsPopover) return;
@@ -192,9 +223,158 @@ export function OverviewView({
   const scheduledMistakeCount = levelMistakeCount - dueMistakeCount;
   const totalMistakeCount = gamification.mistakeIds.length;
   const displayMistakeCount = levelMistakeCount > 0 ? levelMistakeCount : totalMistakeCount;
+  const activeMistakeIds =
+    levelMistakeCount > 0 ? levelMistakeIds : gamification.mistakeIds;
+
+  const queuedMistakeItems = activeMistakeIds
+    .map((id) => {
+      const question = SAMPLE_QUESTIONS.find((q) => q.id === id);
+      if (!question) return null;
+      const isDue = isMistakeDueToday(gamification, id, todayKey);
+      const preview = question.question
+        .replace(/\[PIE_CHART:[\s\S]*?\[\/PIE_CHART\]/g, '')
+        .replace(/\|[^\n]*\|/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return {
+        id: question.id,
+        subject: question.subject,
+        topic: question.topic,
+        preview: preview || question.topic,
+        isDue,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => Number(b.isDue) - Number(a.isDue));
+
+  const mistakeStatusLabel =
+    levelMistakeCount > 0
+      ? dueMistakeCount > 0 && scheduledMistakeCount > 0
+        ? `${dueMistakeCount} ready · ${scheduledMistakeCount} tomorrow`
+        : dueMistakeCount > 0
+          ? `${dueMistakeCount} ready today`
+          : `${scheduledMistakeCount} due tomorrow`
+      : `${totalMistakeCount} from other level`;
 
   return (
     <div>
+      {/* Floating Mistake Review Queue Toaster (Upper Right) */}
+      {displayMistakeCount > 0 && !mistakeToastDismissed && (
+        <div
+          ref={mistakeToastRef}
+          className="fixed top-20 right-4 z-30 flex w-[calc(100vw-2rem)] max-w-sm flex-col items-end sm:right-6"
+        >
+          <div className="animate-toast-in flex w-full items-center gap-1 rounded-xl border border-warn-line bg-surface/95 p-1.5 shadow-lg backdrop-blur-sm sm:w-auto sm:min-w-[270px]">
+            <button
+              type="button"
+              aria-expanded={mistakeToastOpen}
+              aria-haspopup="dialog"
+              onClick={() => setMistakeToastOpen((prev) => !prev)}
+              className="flex min-h-[44px] flex-1 items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-warn-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warn-soft text-warn ring-1 ring-warn-line">
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-semibold text-navy">
+                  Mistake Review Queue
+                </span>
+                <span className="block truncate font-mono text-[11px] font-semibold tabular-nums text-warn">
+                  {mistakeStatusLabel}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              aria-label="Dismiss mistake review toaster"
+              onClick={() => {
+                setMistakeToastOpen(false);
+                setMistakeToastDismissed(true);
+              }}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {mistakeToastOpen && (
+            <div
+              role="dialog"
+              aria-label="Queued mistakes"
+              className="animate-panel-swap-in mt-2 flex max-h-[min(65vh,420px)] w-full flex-col overflow-hidden rounded-xl border border-line-strong bg-surface shadow-xl"
+            >
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-navy">Queued Mistakes</h2>
+                  <p className="text-[11px] text-ink-muted">
+                    {queuedMistakeItems.length}{' '}
+                    {queuedMistakeItems.length === 1 ? 'item' : 'items'} · click one to drill its
+                    topic
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMistakeToastOpen(false)}
+                  aria-label="Close mistakes list"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <ul className="flex-1 divide-y divide-line/70 overflow-y-auto">
+                {queuedMistakeItems.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMistakeToastOpen(false);
+                        onStartMistakeReview(item.subject, item.topic);
+                      }}
+                      className="block w-full px-4 py-3 text-left transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[11px] font-semibold text-navy">
+                          {item.subject}
+                          <span className="mx-1.5 font-normal text-line-strong" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-normal text-ink-muted">{item.topic}</span>
+                        </span>
+                        <span
+                          className={`shrink-0 font-mono text-[10px] font-semibold whitespace-nowrap ${
+                            item.isDue ? 'text-warn' : 'text-ink-muted'
+                          }`}
+                        >
+                          {item.isDue ? 'Ready' : 'Tomorrow'}
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs leading-snug text-ink-muted">
+                        {item.preview}
+                      </p>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="shrink-0 border-t border-line bg-canvas/55 p-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMistakeToastOpen(false);
+                    onStartMistakeReview(null, null);
+                  }}
+                  className="inline-flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[#8C6A24] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#74561B] whitespace-nowrap dark:bg-gold-cta dark:text-gold-cta-fg dark:hover:bg-gold-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                >
+                  Review All Mistakes
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Streamlined Editorial Hero Band */}
       <section className="relative overflow-hidden border-b border-line/80 bg-canvas">
         {/* Desktop Diagonal Blended Study Desk Photograph */}
@@ -292,47 +472,6 @@ export function OverviewView({
       </section>
 
       <div className="mx-auto max-w-6xl px-4 pb-6 pt-8 sm:px-6 lg:px-8">
-        {/* Mistake Review Queue Banner */}
-        {displayMistakeCount > 0 && (
-          <section
-            aria-label="Mistake review queue"
-            className="mb-10 flex flex-col justify-between gap-4 rounded-xl border border-warn-line bg-warn-soft px-5 py-4 sm:flex-row sm:items-center sm:px-6"
-          >
-            <div className="flex items-start gap-3.5 sm:items-center">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-warn ring-1 ring-warn-line">
-                <RotateCcw className="h-4.5 w-4.5" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-navy">
-                  Mistake Review Queue
-                  <span className="ml-2 font-mono text-xs font-semibold tabular-nums text-warn">
-                    {levelMistakeCount > 0
-                      ? dueMistakeCount > 0 && scheduledMistakeCount > 0
-                        ? `${dueMistakeCount} ready · ${scheduledMistakeCount} tomorrow`
-                        : dueMistakeCount > 0
-                          ? `${dueMistakeCount} ready today`
-                          : `${scheduledMistakeCount} due tomorrow`
-                      : `${totalMistakeCount} from other level`}
-                  </span>
-                </h2>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  {levelMistakeCount > 0 && dueMistakeCount === 0
-                    ? 'Missed items clear when answered correctly on a later day. You can still review them now.'
-                    : 'Answer missed items correctly on a later day to clear them and earn bonus XP.'}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onStartMistakeReview(null, null)}
-              className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-lg bg-[#8C6A24] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#74561B] whitespace-nowrap sm:w-auto dark:bg-gold-cta dark:text-gold-cta-fg dark:hover:bg-gold-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-            >
-              Review Mistakes
-            </button>
-          </section>
-        )}
-
         {/* Review Modes Section (Toggle + Single Dynamic Card) */}
         <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">

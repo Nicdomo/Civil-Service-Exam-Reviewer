@@ -45,6 +45,7 @@ interface ProgressViewProps {
   level: ExamLevel;
   attempts: ExamAttempt[];
   gamification: GamificationState;
+  onLevelChange: (level: ExamLevel) => void;
   onUpdateDailyGoal: (goal: number) => void;
   onUpdateTargetExamDate: (date: string | null) => void;
   onStartMistakeReview: (subjectFilter?: string | null, topicFilter?: string | null) => void;
@@ -306,6 +307,7 @@ export function ProgressView({
   level,
   attempts,
   gamification,
+  onLevelChange,
   onUpdateDailyGoal,
   onUpdateTargetExamDate,
   onStartMistakeReview,
@@ -674,10 +676,44 @@ export function ProgressView({
           />
 
           <div className="w-full min-w-0 flex-1 text-center lg:text-left">
-            <p className="text-xs font-semibold text-gold-text">
-              {LEVEL_LABELS[level]} Readiness Verdict
-            </p>
-            <h2 className="mt-1.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+            <div className="flex flex-col items-center gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <p className="text-xs font-semibold text-gold-text">
+                {LEVEL_LABELS[level]} Readiness Verdict
+              </p>
+
+              <div
+                role="tablist"
+                aria-label="Exam readiness level"
+                className="w-full rounded-lg border border-line bg-surface-muted p-1 sm:inline-block sm:w-auto"
+              >
+                <div className="relative grid grid-cols-2">
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-md bg-action shadow-xs transition-transform duration-300 ease-out ${
+                      level === 'subpro' ? 'translate-x-full' : 'translate-x-0'
+                    }`}
+                  />
+                  {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
+                    const active = level === item;
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => onLevelChange(item)}
+                        className={`relative z-10 min-h-[38px] rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                          active ? 'text-action-fg' : 'text-ink-muted hover:text-navy'
+                        }`}
+                      >
+                        {LEVEL_LABELS[item]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl lg:mt-1.5">
               {readiness.tierLabel}
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted mx-auto lg:mx-0">
