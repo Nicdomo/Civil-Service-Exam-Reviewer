@@ -7,7 +7,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {FooterInfoDialog, FooterInfoTopic} from './components/FooterInfoDialog';
 import {Header} from './components/Header';
 import {HistoryView} from './components/HistoryView';
-import {MockSetupView} from './components/MockSetupView';
+import {MockSetupModal} from './components/MockSetupModal';
 import {OverviewView} from './components/OverviewView';
 import {PracticeSetupModal} from './components/PracticeSetupModal';
 import {ProgressView} from './components/ProgressView';
@@ -69,6 +69,7 @@ export default function App() {
   const [lastXpFeedback, setLastXpFeedback] = useState<XpFeedback | null>(null);
   const [footerInfo, setFooterInfo] = useState<FooterInfoTopic | null>(null);
   const [showPracticeSetup, setShowPracticeSetup] = useState(false);
+  const [showMockSetup, setShowMockSetup] = useState(false);
 
   const sessionRef = useRef<ActiveSession | null>(null);
   sessionRef.current = activeSession;
@@ -357,15 +358,19 @@ export default function App() {
   );
 
   const startMockSession = useCallback(
-    (durationMinutes: number) => {
+    (targetLevel: ExamLevel, durationMinutes: number) => {
+      if (targetLevel !== level) {
+        setLevel(targetLevel);
+      }
       setMockDurationMinutes(durationMinutes);
-      persistPrefs(level, durationMinutes, theme);
-      const questions = sampleSessionQuestions(level);
+      persistPrefs(targetLevel, durationMinutes, theme);
+      const questions = sampleSessionQuestions(targetLevel);
       const durationSeconds = durationMinutes * 60;
+      setShowMockSetup(false);
       resetSessionFeedback();
       setActiveSession({
         mode: 'mock',
-        level,
+        level: targetLevel,
         subjectFilter: null,
         topicFilter: null,
         isMistakeReview: false,
@@ -393,6 +398,13 @@ export default function App() {
           return;
         }
         setShowPracticeSetup(true);
+        return;
+      }
+      if (target === 'mock-setup') {
+        if (view === 'session' && sessionRef.current?.mode === 'mock') {
+          return;
+        }
+        setShowMockSetup(true);
         return;
       }
       resetSessionFeedback();
@@ -627,9 +639,7 @@ export default function App() {
     }
     if (inspectedAttempt.mode === 'mock') {
       setLevel(inspectedAttempt.level);
-      setActiveSession(null);
-      setView('mock-setup');
-      window.scrollTo({top: 0, behavior: 'smooth'});
+      setShowMockSetup(true);
     } else if (inspectedAttempt.customPractice) {
       startCustomPracticeSession(inspectedAttempt.level, inspectedAttempt.customPractice);
     } else {
@@ -693,16 +703,6 @@ export default function App() {
             }
             onOpenMockSetup={() => handleNavigate('mock-setup')}
             onResetGamification={handleResetGamification}
-          />
-        )}
-
-        {view === 'mock-setup' && (
-          <MockSetupView
-            level={level}
-            defaultDurationMinutes={mockDurationMinutes}
-            onLevelChange={handleLevelChange}
-            onStartMock={startMockSession}
-            onCancel={() => handleNavigate('overview')}
           />
         )}
 
@@ -808,6 +808,13 @@ export default function App() {
           attempts={attempts}
           onClose={() => setShowPracticeSetup(false)}
           onStart={startCustomPracticeSession}
+        />
+      )}
+      {showMockSetup && (
+        <MockSetupModal
+          initialLevel={level}
+          onClose={() => setShowMockSetup(false)}
+          onStart={startMockSession}
         />
       )}
       <RewardToastLayer toasts={toasts} onDismiss={dismissToast} />
