@@ -1,9 +1,8 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
-  AlertCircle,
   CheckCircle2,
   Clock,
-  Trash2,
+  X,
 } from 'lucide-react';
 import {LEVEL_LABELS} from '../data/questions';
 import {ExamAttempt, ExamLevel, ExamMode} from '../types';
@@ -11,6 +10,7 @@ import {
   formatAttemptDate,
   formatDurationLabel,
   formatPercent,
+  PASSING_PERCENT,
 } from '../utils/scoring';
 
 interface HistoryViewProps {
@@ -32,6 +32,18 @@ export function HistoryView({
   const [modeFilter, setModeFilter] = useState<'all' | ExamMode>('all');
   const [confirmClear, setConfirmClear] = useState(false);
 
+  useEffect(() => {
+    if (!confirmClear) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setConfirmClear(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [confirmClear]);
+
   const filtered = attempts.filter((a) => {
     const matchesLevel = levelFilter === 'all' || a.level === levelFilter;
     const matchesMode = modeFilter === 'all' || a.mode === modeFilter;
@@ -51,60 +63,24 @@ export function HistoryView({
           <div className="flex items-center gap-2.5">
             <span className="h-0.5 w-6 rounded-full bg-gold" aria-hidden="true" />
             <p className="text-xs font-semibold uppercase tracking-wider text-gold-text">
-              Saved Locally in Browser
+              Review Previous Runs
             </p>
           </div>
           <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
             Attempt History
           </h1>
-          <p className="mt-2 text-sm text-ink-muted">
-            Review past Practice Mode runs and timed Mock Exams along with their subject-level
-            80.00% diagnostics.
-          </p>
         </div>
 
-        {attempts.length > 0 && !confirmClear && (
+        {attempts.length > 0 && (
           <button
             type="button"
             onClick={() => setConfirmClear(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-md border border-line px-3.5 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-fail-line hover:bg-fail-soft hover:text-fail sm:self-auto"
+            className="inline-flex min-h-[40px] items-center self-start rounded-md border border-line px-3.5 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-fail-line hover:bg-fail-soft hover:text-fail sm:self-auto"
           >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear history
           </button>
         )}
       </div>
-
-      {confirmClear && (
-        <div
-          role="alert"
-          className="mt-5 flex flex-col justify-between gap-3 rounded-lg border border-fail-line bg-fail-soft p-4 sm:flex-row sm:items-center"
-        >
-          <p className="text-sm font-medium text-navy">
-            Delete all {attempts.length} saved {attempts.length === 1 ? 'attempt' : 'attempts'} from
-            this browser? This cannot be undone.
-          </p>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setConfirmClear(false)}
-              className="min-h-[38px] rounded-md border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-navy hover:bg-canvas"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClearHistory();
-                setConfirmClear(false);
-              }}
-              className="min-h-[38px] rounded-md bg-fail px-3.5 py-1.5 text-xs font-medium text-on-fail hover:opacity-90"
-            >
-              Confirm delete
-            </button>
-          </div>
-        </div>
-      )}
 
       {attempts.length === 0 ? (
         <section className="mt-10 rounded-lg border border-line bg-surface p-10 text-center sm:p-14">
@@ -154,7 +130,15 @@ export function HistoryView({
             </div>
             <div className="p-5">
               <p className="text-xs text-ink-muted">Average Rating</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-navy">
+              <p
+                className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
+                  averagePct === null
+                    ? 'text-navy'
+                    : averagePct >= PASSING_PERCENT
+                      ? 'text-pass'
+                      : 'text-fail'
+                }`}
+              >
                 {averagePct !== null ? formatPercent(averagePct) : '—'}
               </p>
             </div>
@@ -269,24 +253,22 @@ export function HistoryView({
 
                     <div className="flex flex-wrap items-center gap-4 sm:shrink-0">
                       <div className="text-left sm:text-right">
-                        <p className="font-mono text-base font-semibold tabular-nums text-navy">
+                        <p
+                          className={`font-mono text-base font-semibold tabular-nums ${
+                            attempt.percentage >= PASSING_PERCENT ? 'text-pass' : 'text-fail'
+                          }`}
+                        >
                           {formatPercent(attempt.percentage)}
                           <span className="ml-2 text-xs font-normal text-ink-muted">
                             ({attempt.correctCount}/{attempt.totalQuestions})
                           </span>
                         </p>
-                        <p
-                          className={`mt-0.5 inline-flex items-center gap-1 text-xs font-medium ${
-                            attempt.passed ? 'text-pass' : 'text-fail'
-                          }`}
-                        >
-                          {attempt.passed ? (
+                        {attempt.passed && (
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-pass">
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                          {attempt.passed ? 'Passed' : 'Below Passing'}
-                        </p>
+                            Passed
+                          </p>
+                        )}
                       </div>
 
                       <button
@@ -303,6 +285,69 @@ export function HistoryView({
             )}
           </div>
         </>
+      )}
+
+      {/* Clear History Confirmation Modal */}
+      {confirmClear && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="clear-history-dialog-title"
+          onClick={() => setConfirmClear(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-line bg-surface p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="clear-history-dialog-title"
+                  className="font-display text-xl font-semibold leading-snug text-navy"
+                >
+                  Clear attempt history?
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink">
+                  Delete all{' '}
+                  <span className="font-mono font-semibold tabular-nums text-navy">
+                    {attempts.length}
+                  </span>{' '}
+                  saved {attempts.length === 1 ? 'attempt' : 'attempts'} from this browser? This
+                  cannot be undone.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                aria-label="Close dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-navy transition-colors hover:bg-canvas whitespace-nowrap"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClearHistory();
+                  setConfirmClear(false);
+                }}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-fail px-4 py-2 text-xs font-medium text-on-fail transition-opacity hover:opacity-90 whitespace-nowrap"
+              >
+                Confirm delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
