@@ -27,7 +27,7 @@ import {
   formatPercent,
   PASSING_PERCENT,
 } from '../utils/scoring';
-import {QuestionText} from './QuestionText';
+import {ExplanationText, QuestionText} from './QuestionText';
 
 interface ResultsViewProps {
   attempt: ExamAttempt;
@@ -531,11 +531,6 @@ export function ResultsView({
               Review one item at a time with your answer, correct key, and rationale.
             </p>
           </div>
-          {filteredResponses.length > 0 && (
-            <p className="font-mono text-xs tabular-nums text-ink-muted">
-              Showing {safeReviewIndex + 1} of {filteredResponses.length}
-            </p>
-          )}
         </div>
 
         {/* Filter Controls: Status Tabs + Subject Dropdown */}
@@ -670,8 +665,8 @@ export function ResultsView({
                 </span>
               </div>
 
-              <div className="mt-4 text-base font-semibold leading-relaxed text-navy sm:text-lg">
-                <QuestionText text={activeEntry.response.question} compact />
+              <div className="mt-5 max-w-[68ch] text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                <QuestionText text={activeEntry.response.question} />
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -701,10 +696,15 @@ export function ResultsView({
                 </div>
               </div>
 
-              <p className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-ink">
-                <span className="font-semibold text-navy">Explanation: </span>
-                {activeEntry.response.explanation}
-              </p>
+              <div
+                className={`mt-5 rounded-md border p-4 sm:p-5 ${
+                  activeEntry.response.isCorrect
+                    ? 'border-pass-line bg-pass-soft/50'
+                    : 'border-fail-line bg-fail-soft/50'
+                }`}
+              >
+                <ExplanationText text={activeEntry.response.explanation} />
+              </div>
 
               {/* Previous / Next Navigation Bar */}
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
@@ -734,10 +734,6 @@ export function ResultsView({
                   <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
               </div>
-
-              <p className="mt-3 hidden text-xs text-ink-muted sm:block">
-                Tip: Use Left and Right arrow keys to step through items.
-              </p>
             </article>
 
             {/* Quick Jump Grid Rail */}
