@@ -52,7 +52,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-5 lg:px-8 xl:gap-8">
         <button
           type="button"
           onClick={() => handleSelect('overview')}
@@ -69,7 +69,7 @@ export function Header({
           </span>
         </button>
 
-        <nav aria-label="Primary" className="hidden items-center gap-5 md:flex lg:gap-7">
+        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-7">
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item.id);
             const locked = item.id === 'tips' && isMockExamActive;
@@ -118,7 +118,7 @@ export function Header({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-navy transition-colors hover:bg-surface-muted md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-navy transition-colors hover:bg-surface-muted lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -126,7 +126,7 @@ export function Header({
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-line bg-surface md:hidden">
+        <div className="border-t border-line bg-surface lg:hidden">
           <nav aria-label="Mobile" className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">
             {NAV_ITEMS.map((item) => {
               const active = isNavActive(item.id);
@@ -161,7 +161,7 @@ export function Header({
             <button
               type="button"
               onClick={() => handleSelect('mock-setup')}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover"
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover sm:hidden"
             >
               Start Exam
             </button>

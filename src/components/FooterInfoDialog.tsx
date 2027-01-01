@@ -14,15 +14,15 @@ const INFO_CONTENT: Record<FooterInfoTopic, FooterInfoContent> = {
     kicker: 'About Lingkod Reviewer',
     title: 'Focused preparation for Philippine public service eligibility.',
     paragraphs: [
-      'Lingkod Reviewer is an independent browser-based reviewer built for candidates preparing for the Philippine Civil Service Examination (CSE-PPT and COMEX) at both the Professional (150 items) and Sub-Professional (145 items) levels.',
-      'All questions are weighted to mirror the official subject mix and graded against the strict 80.00% passing mark with no rounding (79.99% does not pass).',
+      'Lingkod Reviewer is an independent browser-based reviewer maintained by Nicdomo for candidates preparing for the Philippine Civil Service Examination (CSE-PPT and COMEX) at both the Professional (150 items) and Sub-Professional (145 items) levels.',
+      'Timed mock exams use an estimated mock-exam mix (not officially published CSC weights) and are graded against the strict 80.00% passing mark with no rounding (79.99% does not pass). Exam Readiness weights all 4 subjects equally at 25% each.',
     ],
   },
   help: {
     kicker: 'Study Guide & Tips',
     title: 'How to make the most of your review sessions.',
     paragraphs: [
-      'Use Practice Mode for untimed drilling with instant explanations and a built-in Scratch Paper canvas for numerical and clerical work. Keyboard shortcuts (number keys 1–4, arrow keys) help you move quickly when reviewing.',
+      'Use Practice Mode for untimed drilling with instant explanations and a built-in Scratch Paper canvas for numerical and clerical work. Keyboard shortcuts (A–D to select, F to flag, arrow keys to navigate) help you move quickly when reviewing.',
       'Take Timed Mock Exams to practice pacing under pressure. The Tips page unlocks one strategy flashcard every 100 XP earned and automatically locks while a Timed Mock Exam is active to keep simulations realistic.',
       'To mark a subject ready, reach at least 25 items tried (5 per topic), 80.00%+ recent accuracy, and clear queued mistakes by answering them correctly on a later day. Exam Ready unlocks at 83%+ readiness with all 4 subjects ready and at least 2 of your last 3 full-length timed mocks passed on time.',
     ],

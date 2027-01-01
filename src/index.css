@@ -281,6 +281,17 @@
   }
 }
 
+@keyframes panel-swap-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-xp-float {
   animation: xp-float 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -299,6 +310,10 @@
 
 .animate-spark-burst {
   animation: spark-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-panel-swap-in {
+  animation: panel-swap-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 .tip-card-scene {

@@ -59,6 +59,19 @@ function SubjectIcon({subject}: {subject: string}) {
   return <Globe className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />;
 }
 
+const SUBJECT_DESCRIPTIONS: Record<string, string> = {
+  'Verbal Ability':
+    'Tests grammar, vocabulary, word usage, paragraph organization, and reading comprehension.',
+  'Analytical Ability':
+    'Measures word analogy, logical reasoning, and data interpretation from tables and charts.',
+  'Clerical Ability':
+    'Evaluates accuracy and speed in alphabetizing, filing, and clerical checking tasks.',
+  'Numerical Ability':
+    'Covers arithmetic operations, percentages, ratios, number series, and word problems.',
+  'General Information':
+    'Covers the Philippine Constitution, public ethics (R.A. 6713), peace and human rights, and environmental laws.',
+};
+
 function PracticeModeIllustration() {
   return (
     <svg
@@ -342,115 +355,125 @@ export function OverviewView({
             <div
               role="tablist"
               aria-label="Review mode selection"
-              className="mb-4 grid w-full grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-grid sm:w-auto"
+              className="mb-4 w-full rounded-lg border border-line bg-surface-muted p-1 sm:inline-block sm:w-auto"
             >
-              {(
-                [
-                  {id: 'practice', label: 'Practice Mode'},
-                  {id: 'mock', label: 'Timed Mock Exam'},
-                ] as {id: ReviewModeTab; label: string}[]
-              ).map((tab) => {
-                const active = selectedMode === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedMode(tab.id)}
-                    className={`min-h-[40px] rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap sm:px-5 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                      active
-                        ? 'bg-action text-action-fg shadow-xs'
-                        : 'text-ink-muted hover:text-navy'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+              <div className="relative grid grid-cols-2">
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-md bg-action shadow-xs transition-transform duration-300 ease-out ${
+                    selectedMode === 'mock' ? 'translate-x-full' : 'translate-x-0'
+                  }`}
+                />
+                {(
+                  [
+                    {id: 'practice', label: 'Practice Mode'},
+                    {id: 'mock', label: 'Timed Mock Exam'},
+                  ] as {id: ReviewModeTab; label: string}[]
+                ).map((tab) => {
+                  const active = selectedMode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSelectedMode(tab.id)}
+                      className={`relative z-10 min-h-[40px] rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap sm:px-5 sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                        active ? 'text-action-fg' : 'text-ink-muted hover:text-navy'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Single Dynamic Review Mode Card */}
-            <article className="flex flex-col justify-between rounded-xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-7">
-              {selectedMode === 'practice' ? (
-                <>
-                  <div className="flex items-start justify-between gap-6">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-action-fg"
-                        >
-                          <Zap className="h-4 w-4" strokeWidth={2.2} />
-                        </span>
-                        <span className="text-xs font-medium text-ink-muted">
-                          01. Self-Paced Review
-                        </span>
+            <article className="overflow-hidden rounded-xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-7">
+              <div
+                key={selectedMode}
+                className="animate-panel-swap-in flex flex-col justify-between"
+              >
+                {selectedMode === 'practice' ? (
+                  <>
+                    <div className="flex items-start justify-between gap-6">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-action-fg"
+                          >
+                            <Zap className="h-4 w-4" strokeWidth={2.2} />
+                          </span>
+                          <span className="text-xs font-medium text-ink-muted">
+                            01. Self-Paced Review
+                          </span>
+                        </div>
+                        <h3 className="mt-4 font-display text-2xl font-semibold text-navy">
+                          Practice Mode
+                        </h3>
+                        <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
+                          Answer questions at your own pace with instant explanations.
+                        </p>
                       </div>
-                      <h3 className="mt-4 font-display text-2xl font-semibold text-navy">
-                        Practice Mode
-                      </h3>
-                      <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
-                        Answer questions at your own pace with instant explanations, Scratch Paper
-                        notes, and live XP feedback. Flag tricky items to revisit anytime.
-                      </p>
+                      <PracticeModeIllustration />
                     </div>
-                    <PracticeModeIllustration />
-                  </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-5">
-                    <span className="text-xs font-medium text-ink-muted">
-                      Untimed · Instant explanations · {blueprintTotal} weighted items
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onOpenPracticeSetup}
-                      className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-action px-5 py-2 text-xs font-semibold text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                    >
-                      Begin Practice
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-start justify-between gap-6">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-action-fg"
-                        >
-                          <Clock className="h-4 w-4" strokeWidth={2.2} />
-                        </span>
-                        <span className="text-xs font-medium text-ink-muted">
-                          02. Exam Simulation
-                        </span>
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-5">
+                      <span className="text-xs font-medium text-ink-muted">
+                        Untimed · Instant explanations · customizable
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onOpenPracticeSetup}
+                        className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-action px-5 py-2 text-xs font-semibold text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                      >
+                        Begin Practice
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-start justify-between gap-6">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-action-fg"
+                          >
+                            <Clock className="h-4 w-4" strokeWidth={2.2} />
+                          </span>
+                          <span className="text-xs font-medium text-ink-muted">
+                            02. Exam Simulation
+                          </span>
+                        </div>
+                        <h3 className="mt-4 font-display text-2xl font-semibold text-navy">
+                          Timed Mock Exam
+                        </h3>
+                        <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
+                          Practice under a custom timer. Scores and explanations appear when you
+                          submit or time expires.
+                        </p>
                       </div>
-                      <h3 className="mt-4 font-display text-2xl font-semibold text-navy">
-                        Timed Mock Exam
-                      </h3>
-                      <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
-                        Simulate real exam pressure under a configurable countdown timer. Grading
-                        and explanations unlock once you submit or time expires.
-                      </p>
+                      <MockExamIllustration />
                     </div>
-                    <MockExamIllustration />
-                  </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-5">
-                    <span className="text-xs font-medium text-ink-muted">
-                      Custom timer · Tips locked · Strict 80.00% pass mark
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onOpenMockSetup}
-                      className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-action px-5 py-2 text-xs font-semibold text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                    >
-                      Begin Mock Exam
-                    </button>
-                  </div>
-                </>
-              )}
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-5">
+                      <span className="text-xs font-medium text-ink-muted">
+                        Custom timer ·  No Instant explanations · {blueprintTotal} weighted items
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onOpenMockSetup}
+                        className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-action px-5 py-2 text-xs font-semibold text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                      >
+                        Begin Mock Exam
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             </article>
           </div>
         </section>
@@ -473,39 +496,46 @@ export function OverviewView({
             <div
               role="tablist"
               aria-label="Subject coverage exam level"
-              className="grid w-full grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-grid sm:w-auto"
+              className="w-full rounded-lg border border-line bg-surface-muted p-1 sm:inline-block sm:w-auto"
             >
-              {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
-                const active = level === item;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => onLevelChange(item)}
-                    className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                      active
-                        ? 'bg-action text-action-fg shadow-xs'
-                        : 'text-ink-muted hover:text-navy'
-                    }`}
-                  >
-                    {LEVEL_LABELS[item]}
-                  </button>
-                );
-              })}
+              <div className="relative grid grid-cols-2">
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-md bg-action shadow-xs transition-transform duration-300 ease-out ${
+                    level === 'subpro' ? 'translate-x-full' : 'translate-x-0'
+                  }`}
+                />
+                {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
+                  const active = level === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onLevelChange(item)}
+                      className={`relative z-10 min-h-[38px] rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                        active ? 'text-action-fg' : 'text-ink-muted hover:text-navy'
+                      }`}
+                    >
+                      {LEVEL_LABELS[item]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           <div
+            key={level}
             ref={popoverContainerRef}
-            className="mt-6 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:gap-5"
+            className="animate-panel-swap-in mt-6 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:gap-5"
           >
-            {orderedSubjects.map(({subject, subjectQuota, weightPct, topics}) => {
-              const isLowWeight = weightPct <= 10;
+            {orderedSubjects.map(({subject, topics}) => {
               const visibleTopics = topics.slice(0, 3);
               const hiddenCount = Math.max(0, topics.length - 3);
               const isPopoverOpen = openTopicsPopover === subject;
+              const description = SUBJECT_DESCRIPTIONS[subject];
 
               return (
                 <article
@@ -513,51 +543,22 @@ export function OverviewView({
                   className="relative flex h-full flex-col rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] transition-colors hover:border-line-strong sm:p-6"
                 >
                   {/* 1. Header Row */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
-                          isLowWeight
-                            ? 'bg-warn-soft text-warn'
-                            : 'bg-[#EBF1F8] text-[#1E446D] dark:bg-navy-soft dark:text-navy'
-                        }`}
-                      >
-                        <SubjectIcon subject={subject} />
-                      </div>
-                      <h3 className="truncate text-base font-semibold text-navy">{subject}</h3>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#EBF1F8] text-[#1E446D] dark:bg-navy-soft dark:text-navy">
+                      <SubjectIcon subject={subject} />
                     </div>
-
-                    <span
-                      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap ${
-                        isLowWeight
-                          ? 'border-warn-line bg-warn-soft text-warn'
-                          : 'border-[#CFDCEB] bg-[#EBF1F8] text-[#1E446D] dark:border-line-strong dark:bg-navy-soft dark:text-navy'
-                      }`}
-                    >
-                      {weightPct}% · {subjectQuota} items
-                    </span>
+                    <h3 className="truncate text-base font-semibold text-navy">{subject}</h3>
                   </div>
 
-                  {/* 3. Subtopics (Progressive Disclosure — Max 3 Inline Pills) */}
-                  <div className="mt-4 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-ink-muted">Subtopics</span>
-                      {hiddenCount > 0 && (
-                        <button
-                          type="button"
-                          aria-expanded={isPopoverOpen}
-                          aria-haspopup="dialog"
-                          onClick={() =>
-                            setOpenTopicsPopover((prev) => (prev === subject ? null : subject))
-                          }
-                          className="text-[11px] font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:text-gold-text hover:decoration-gold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                        >
-                          View all {topics.length} topics
-                        </button>
-                      )}
-                    </div>
+                  {/* 2. Description & Topic Chips */}
+                  <div className="mt-4 mb-5 flex-1">
+                    {description && (
+                      <p className="text-xs leading-relaxed text-ink-muted sm:text-[13px]">
+                        {description}
+                      </p>
+                    )}
 
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
                       {visibleTopics.map((topic) => {
                         const mastery = getTopicMastery(gamification, level, subject, topic);
                         const isMastered = mastery.status === 'mastered';
@@ -673,10 +674,7 @@ export function OverviewView({
           <p className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
             <span>
-              CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails). The 35% / 30% /
-              30% / 5% badge split is an estimated mock-exam mix, not officially published CSC
-              weights; Exam Readiness weights all 4 subjects equally at 25% each (25+ items, 80.00%+
-              recent accuracy, and 0 queued mistakes per subject).
+              CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails).
             </span>
           </p>
         </section>

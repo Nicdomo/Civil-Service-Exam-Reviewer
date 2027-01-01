@@ -745,9 +745,17 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-7 text-xs text-ink-muted sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <p className="font-display text-sm font-semibold text-navy">Lingkod Reviewer</p>
-            <p className="mt-0.5">
-              Career Service Examination prep · Progress, scores, and themes saved locally in this
-              browser.
+            <p className="mt-0.5 leading-relaxed">
+              © 2027 · Built by{' '}
+              <a
+                href="https://github.com/Nicdomo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:text-gold-text hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+              >
+                Nicdomo
+              </a>{' '}
+              · Saved locally in your browser · Not affiliated with the CSC.
             </p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -768,6 +776,22 @@ export default function App() {
                 {link.label}
               </button>
             ))}
+            <a
+              href="https://www.csc.gov.ph"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink-muted transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            >
+              CSC Website
+            </a>
+            <a
+              href="https://github.com/Nicdomo/Civil-Service-Exam-Reviewer/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink-muted transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            >
+              Report an Error
+            </a>
           </nav>
         </div>
       </footer>
