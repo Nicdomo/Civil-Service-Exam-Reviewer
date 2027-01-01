@@ -9,6 +9,7 @@ import {Header} from './components/Header';
 import {HistoryView} from './components/HistoryView';
 import {MockSetupView} from './components/MockSetupView';
 import {OverviewView} from './components/OverviewView';
+import {PracticeSetupModal} from './components/PracticeSetupModal';
 import {ProgressView} from './components/ProgressView';
 import {QuizSessionView, XpFeedback} from './components/QuizSessionView';
 import {ResultsView} from './components/ResultsView';
@@ -20,6 +21,7 @@ import {
   ActiveSession,
   AppTheme,
   AppView,
+  CustomPracticeConfig,
   ExamAttempt,
   ExamLevel,
   GamificationState,
@@ -33,7 +35,7 @@ import {
   isMistakeDueToday,
 } from './utils/gamification';
 import {buildExamAttempt} from './utils/scoring';
-import {sampleSessionQuestions} from './utils/blueprint';
+import {sampleCustomPracticeQuestions, sampleSessionQuestions} from './utils/blueprint';
 import {prepareSessionQuestions} from './utils/shuffle';
 import {
   loadAttempts,
@@ -66,6 +68,7 @@ export default function App() {
   const [sessionCombo, setSessionCombo] = useState(0);
   const [lastXpFeedback, setLastXpFeedback] = useState<XpFeedback | null>(null);
   const [footerInfo, setFooterInfo] = useState<FooterInfoTopic | null>(null);
+  const [showPracticeSetup, setShowPracticeSetup] = useState(false);
 
   const sessionRef = useRef<ActiveSession | null>(null);
   sessionRef.current = activeSession;
@@ -238,6 +241,52 @@ export default function App() {
         level: targetLevel,
         subjectFilter,
         topicFilter,
+        isMistakeReview: false,
+        questions,
+        answers: {},
+        flaggedIds: [],
+        currentIndex: 0,
+        startedAt: Date.now(),
+        configuredDurationSeconds: null,
+        remainingSeconds: null,
+      });
+      setView('session');
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    },
+    [level, mockDurationMinutes, persistPrefs, resetSessionFeedback, theme],
+  );
+
+  const startCustomPracticeSession = useCallback(
+    (targetLevel: ExamLevel, config: CustomPracticeConfig) => {
+      if (targetLevel !== level) {
+        setLevel(targetLevel);
+        persistPrefs(targetLevel, mockDurationMinutes, theme);
+      }
+
+      const activeSubjects = Object.entries(config.selections).filter(
+        ([, topics]) => topics.length > 0,
+      );
+      const singleSubject = activeSubjects.length === 1 ? activeSubjects[0][0] : null;
+      const singleTopic =
+        activeSubjects.length === 1 && activeSubjects[0][1].length === 1
+          ? activeSubjects[0][1][0]
+          : null;
+
+      const questions = sampleCustomPracticeQuestions(
+        targetLevel,
+        config.selections,
+        config.questionLimit,
+      );
+      if (questions.length === 0) return;
+
+      setShowPracticeSetup(false);
+      resetSessionFeedback();
+      setActiveSession({
+        mode: 'practice',
+        level: targetLevel,
+        subjectFilter: singleSubject,
+        topicFilter: singleTopic,
+        customPractice: config,
         isMistakeReview: false,
         questions,
         answers: {},
@@ -510,7 +559,13 @@ export default function App() {
         ...prev,
         questions: prev.isMistakeReview
           ? prepareSessionQuestions(prev.questions)
-          : sampleSessionQuestions(prev.level, prev.subjectFilter, prev.topicFilter ?? null),
+          : prev.customPractice
+            ? sampleCustomPracticeQuestions(
+                prev.level,
+                prev.customPractice.selections,
+                prev.customPractice.questionLimit,
+              )
+            : sampleSessionQuestions(prev.level, prev.subjectFilter, prev.topicFilter ?? null),
         answers: {},
         flaggedIds: [],
         currentIndex: 0,
@@ -572,6 +627,8 @@ export default function App() {
       setActiveSession(null);
       setView('mock-setup');
       window.scrollTo({top: 0, behavior: 'smooth'});
+    } else if (inspectedAttempt.customPractice) {
+      startCustomPracticeSession(inspectedAttempt.level, inspectedAttempt.customPractice);
     } else {
       startPracticeSession(
         inspectedAttempt.subjectFilter,
@@ -579,7 +636,7 @@ export default function App() {
         inspectedAttempt.topicFilter ?? null,
       );
     }
-  }, [inspectedAttempt, startMistakeReviewSession, startPracticeSession]);
+  }, [inspectedAttempt, startCustomPracticeSession, startMistakeReviewSession, startPracticeSession]);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
@@ -604,6 +661,7 @@ export default function App() {
             onStartMistakeReview={(subjectFilter, topicFilter) =>
               startMistakeReviewSession(subjectFilter ?? null, topicFilter ?? null)
             }
+            onOpenPracticeSetup={() => setShowPracticeSetup(true)}
             onOpenMockSetup={() => handleNavigate('mock-setup')}
           />
         )}
@@ -715,6 +773,15 @@ export default function App() {
       </footer>
 
       <FooterInfoDialog topic={footerInfo} onClose={() => setFooterInfo(null)} />
+      {showPracticeSetup && (
+        <PracticeSetupModal
+          initialLevel={level}
+          gamification={gamification}
+          attempts={attempts}
+          onClose={() => setShowPracticeSetup(false)}
+          onStart={startCustomPracticeSession}
+        />
+      )}
       <RewardToastLayer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

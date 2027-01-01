@@ -46,6 +46,11 @@ export interface AttemptQuestionSnapshot {
   isCorrect: boolean;
 }
 
+export interface CustomPracticeConfig {
+  selections: Record<string, string[]>;
+  questionLimit: number | null;
+}
+
 export interface ExamAttempt {
   id: string;
   completedAt: string;
@@ -53,6 +58,7 @@ export interface ExamAttempt {
   level: ExamLevel;
   subjectFilter: string | null;
   topicFilter?: string | null;
+  customPractice?: CustomPracticeConfig | null;
   isMistakeReview?: boolean;
   rewardsSummary?: ExamRewardsSummary;
   totalQuestions: number;
@@ -78,6 +84,7 @@ export interface ActiveSession {
   level: ExamLevel;
   subjectFilter: string | null;
   topicFilter?: string | null;
+  customPractice?: CustomPracticeConfig | null;
   isMistakeReview?: boolean;
   questions: ReviewerQuestion[];
   answers: Record<string, number>;

@@ -78,6 +78,7 @@ export function buildExamAttempt(
     level: session.level,
     subjectFilter: session.subjectFilter,
     topicFilter: session.topicFilter ?? null,
+    customPractice: session.customPractice ?? null,
     isMistakeReview: Boolean(session.isMistakeReview),
     totalQuestions,
     correctCount,

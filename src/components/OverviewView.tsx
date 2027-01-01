@@ -38,6 +38,7 @@ interface OverviewViewProps {
   onLevelChange: (level: ExamLevel) => void;
   onStartPractice: (subjectFilter?: string | null, topicFilter?: string | null) => void;
   onStartMistakeReview: (subjectFilter?: string | null, topicFilter?: string | null) => void;
+  onOpenPracticeSetup: () => void;
   onOpenMockSetup: () => void;
 }
 
@@ -111,6 +112,7 @@ export function OverviewView({
   onLevelChange,
   onStartPractice,
   onStartMistakeReview,
+  onOpenPracticeSetup,
   onOpenMockSetup,
 }: OverviewViewProps) {
   const [imageError, setImageError] = useState(false);
@@ -402,7 +404,7 @@ export function OverviewView({
                     </span>
                     <button
                       type="button"
-                      onClick={() => onStartPractice(null)}
+                      onClick={onOpenPracticeSetup}
                       className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-action px-5 py-2 text-xs font-semibold text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                     >
                       Begin Practice

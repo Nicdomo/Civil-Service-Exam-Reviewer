@@ -97,3 +97,41 @@ export function sampleSessionQuestions(
 
   return prepareSessionQuestions(sliced);
 }
+
+/**
+ * Samples a repeat-free set of questions matching the configured subject -> topics map.
+ * - `questionLimit === null` includes all matching questions.
+ * - Shuffles both the combined question pool and each item's answer choices.
+ */
+export function sampleCustomPracticeQuestions(
+  level: ExamLevel,
+  selections: Record<string, string[]>,
+  questionLimit: number | null = null,
+): ReviewerQuestion[] {
+  const allowedTopicsBySubject = new Map<string, Set<string>>();
+  for (const [subject, topics] of Object.entries(selections)) {
+    if (topics.length > 0) {
+      allowedTopicsBySubject.set(subject, new Set(topics));
+    }
+  }
+
+  if (allowedTopicsBySubject.size === 0) {
+    return [];
+  }
+
+  const seenIds = new Set<string>();
+  const pool: ReviewerQuestion[] = [];
+  for (const question of getQuestionsForLevel(level)) {
+    const allowedTopics = allowedTopicsBySubject.get(question.subject);
+    if (allowedTopics && allowedTopics.has(question.topic) && !seenIds.has(question.id)) {
+      seenIds.add(question.id);
+      pool.push(question);
+    }
+  }
+
+  const shuffled = shuffleArray(pool);
+  const sliced =
+    questionLimit !== null && questionLimit > 0 ? shuffled.slice(0, questionLimit) : shuffled;
+
+  return prepareSessionQuestions(sliced);
+}
