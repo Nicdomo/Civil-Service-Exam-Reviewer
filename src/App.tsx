@@ -29,6 +29,8 @@ import {
   applyMockExamRewards,
   applyPracticeAnswerOutcome,
   createInitialGamificationState,
+  getDateKey,
+  isMistakeDueToday,
 } from './utils/gamification';
 import {buildExamAttempt} from './utils/scoring';
 import {sampleSessionQuestions} from './utils/blueprint';
@@ -261,12 +263,21 @@ export default function App() {
         return true;
       });
 
-      // Prefer active level mistakes when opening the general Mistake Review Queue
+      // Prefer active level mistakes when opening the general Mistake Review Queue,
+      // and prioritize items due today over items missed earlier today.
       if (!subjectFilter && !topicFilter) {
         const levelSpecific = questions.filter((q) => q.level === 'both' || q.level === level);
         if (levelSpecific.length > 0) {
           questions = levelSpecific;
         }
+      }
+
+      const todayKey = getDateKey();
+      const dueQuestions = questions.filter((q) =>
+        isMistakeDueToday(gamificationRef.current, q.id, todayKey),
+      );
+      if (dueQuestions.length > 0) {
+        questions = dueQuestions;
       }
 
       if (questions.length === 0) {
@@ -406,6 +417,7 @@ export default function App() {
             isCorrect,
             combo: outcome.comboCount,
             mistakeCleared: outcome.mistakeCleared,
+            mistakeScheduledForTomorrow: outcome.mistakeScheduledForTomorrow,
           });
           pushToasts([...outcome.toasts, ...tipToasts]);
         }

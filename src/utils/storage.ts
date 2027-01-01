@@ -119,12 +119,20 @@ export function loadGamification(existingAttempts: ExamAttempt[] = []): Gamifica
         : 0,
       targetExamDate: typeof parsed.targetExamDate === 'string' ? parsed.targetExamDate : null,
       mistakeIds: Array.isArray(parsed.mistakeIds) ? parsed.mistakeIds : [],
+      mistakeAddedDateById:
+        parsed.mistakeAddedDateById && typeof parsed.mistakeAddedDateById === 'object'
+          ? parsed.mistakeAddedDateById
+          : {},
       mistakesClearedTotal: Number.isFinite(Number(parsed.mistakesClearedTotal))
         ? Math.max(0, Number(parsed.mistakesClearedTotal))
         : 0,
       questionOutcomes:
         parsed.questionOutcomes && typeof parsed.questionOutcomes === 'object'
           ? parsed.questionOutcomes
+          : {},
+      recentAttemptsBySubject:
+        parsed.recentAttemptsBySubject && typeof parsed.recentAttemptsBySubject === 'object'
+          ? parsed.recentAttemptsBySubject
           : {},
       masteredTopics: Array.isArray(parsed.masteredTopics) ? parsed.masteredTopics : [],
       unlockedBadges:

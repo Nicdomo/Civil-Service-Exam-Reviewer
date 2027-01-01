@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
 import {
-  AlertTriangle,
   BookOpen,
   Brain,
   Calculator,
@@ -22,7 +21,11 @@ import {
 } from '../data/questions';
 import {ExamAttempt, ExamLevel, GamificationState} from '../types';
 import {getBlueprintTotal, getSubjectQuota} from '../utils/blueprint';
-import {computeExamReadiness, getTopicMastery} from '../utils/gamification';
+import {
+  getDateKey,
+  getTopicMastery,
+  isMistakeDueToday,
+} from '../utils/gamification';
 
 const HERO_IMAGE_SRC = '/src/assets/images/hero_civic_study_desk_1798482032455.jpg';
 
@@ -104,7 +107,6 @@ function MockExamIllustration() {
 
 export function OverviewView({
   level,
-  attempts,
   gamification,
   onLevelChange,
   onStartPractice,
@@ -148,7 +150,6 @@ export function OverviewView({
 
   const eligibleQuestions = getQuestionsForLevel(level);
   const blueprintTotal = getBlueprintTotal(level);
-  const readiness = computeExamReadiness(level, gamification, attempts);
 
   const orderedSubjects = getSubjectsForLevel(level)
     .map(({subject}) => {
@@ -167,7 +168,13 @@ export function OverviewView({
     .sort((a, b) => b.weightPct - a.weightPct || b.subjectQuota - a.subjectQuota);
 
   const eligibleIdSet = new Set(eligibleQuestions.map((q) => q.id));
-  const levelMistakeCount = gamification.mistakeIds.filter((id) => eligibleIdSet.has(id)).length;
+  const todayKey = getDateKey();
+  const levelMistakeIds = gamification.mistakeIds.filter((id) => eligibleIdSet.has(id));
+  const levelMistakeCount = levelMistakeIds.length;
+  const dueMistakeCount = levelMistakeIds.filter((id) =>
+    isMistakeDueToday(gamification, id, todayKey),
+  ).length;
+  const scheduledMistakeCount = levelMistakeCount - dueMistakeCount;
   const totalMistakeCount = gamification.mistakeIds.length;
   const displayMistakeCount = levelMistakeCount > 0 ? levelMistakeCount : totalMistakeCount;
 
@@ -285,12 +292,18 @@ export function OverviewView({
                   Mistake Review Queue
                   <span className="ml-2 font-mono text-xs font-semibold tabular-nums text-warn">
                     {levelMistakeCount > 0
-                      ? `${levelMistakeCount} to clear`
+                      ? dueMistakeCount > 0 && scheduledMistakeCount > 0
+                        ? `${dueMistakeCount} ready · ${scheduledMistakeCount} tomorrow`
+                        : dueMistakeCount > 0
+                          ? `${dueMistakeCount} ready today`
+                          : `${scheduledMistakeCount} due tomorrow`
                       : `${totalMistakeCount} from other level`}
                   </span>
                 </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Retake missed items to clear them from your queue and earn bonus XP.
+                  {levelMistakeCount > 0 && dueMistakeCount === 0
+                    ? 'Missed items clear when answered correctly on a later day. You can still review them now.'
+                    : 'Answer missed items correctly on a later day to clear them and earn bonus XP.'}
                 </p>
               </div>
             </div>
@@ -455,36 +468,30 @@ export function OverviewView({
               </h2>
             </div>
 
-            <div className="flex flex-col items-start gap-2.5 md:items-end">
-              <p className="text-sm text-ink-muted md:text-right">
-                Weighted review blueprint for {LEVEL_LABELS[level]} ({blueprintTotal} items)
-              </p>
-
-              <div
-                role="tablist"
-                aria-label="Subject coverage exam level"
-                className="grid w-full grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-grid sm:w-auto"
-              >
-                {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
-                  const active = level === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onLevelChange(item)}
-                      className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                        active
-                          ? 'bg-action text-action-fg shadow-xs'
-                          : 'text-ink-muted hover:text-navy'
-                      }`}
-                    >
-                      {LEVEL_LABELS[item]}
-                    </button>
-                  );
-                })}
-              </div>
+            <div
+              role="tablist"
+              aria-label="Subject coverage exam level"
+              className="grid w-full grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-grid sm:w-auto"
+            >
+              {(['pro', 'subpro'] as ExamLevel[]).map((item) => {
+                const active = level === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onLevelChange(item)}
+                    className={`min-h-[38px] rounded-md px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                      active
+                        ? 'bg-action text-action-fg shadow-xs'
+                        : 'text-ink-muted hover:text-navy'
+                    }`}
+                  >
+                    {LEVEL_LABELS[item]}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -498,18 +505,13 @@ export function OverviewView({
               const hiddenCount = Math.max(0, topics.length - 3);
               const isPopoverOpen = openTopicsPopover === subject;
 
-              const subjectReadiness = readiness.subjects.find((s) => s.subject === subject);
-              const isSubjectMastered = subjectReadiness?.status === 'ready';
-              const isSubjectNew = !subjectReadiness || subjectReadiness.status === 'new';
-              const isSubjectBelow80 = subjectReadiness?.status === 'needs-work';
-
               return (
                 <article
                   key={subject}
                   className="relative flex h-full flex-col rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] transition-colors hover:border-line-strong sm:p-6"
                 >
                   {/* 1. Header Row */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
@@ -520,27 +522,7 @@ export function OverviewView({
                       >
                         <SubjectIcon subject={subject} />
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="truncate text-base font-semibold text-navy">{subject}</h3>
-                        {!isSubjectNew && (
-                          <span
-                            className={`mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium ${
-                              isSubjectMastered
-                                ? 'text-pass'
-                                : isSubjectBelow80
-                                  ? 'text-fail'
-                                  : 'text-gold-text'
-                            }`}
-                          >
-                            {isSubjectMastered ? (
-                              <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            )}
-                            {isSubjectMastered ? 'Mastered' : 'Needs work'}
-                          </span>
-                        )}
-                      </div>
+                      <h3 className="truncate text-base font-semibold text-navy">{subject}</h3>
                     </div>
 
                     <span
@@ -552,23 +534,6 @@ export function OverviewView({
                     >
                       {weightPct}% · {subjectQuota} items
                     </span>
-                  </div>
-
-                  {/* 2. Weight Meter */}
-                  <div
-                    className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
-                    role="progressbar"
-                    aria-label={`${subject} exam weight`}
-                    aria-valuenow={weightPct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
-                    <div
-                      className={`h-full rounded-full transition-transform duration-500 ease-out origin-left ${
-                        isLowWeight ? 'bg-gold' : 'bg-[#2B5B8C] dark:bg-[#6FA0D1]'
-                      }`}
-                      style={{width: `${weightPct}%`}}
-                    />
                   </div>
 
                   {/* 3. Subtopics (Progressive Disclosure — Max 3 Inline Pills) */}
@@ -689,11 +654,7 @@ export function OverviewView({
                   )}
 
                   {/* 4. Pinned Footer Row */}
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-line/70 pt-4">
-                    <span className="text-xs font-medium text-ink-muted tabular-nums">
-                      {topics.length} {topics.length === 1 ? 'subtopic' : 'subtopics'}
-                    </span>
-
+                  <div className="mt-auto flex items-center justify-end gap-3 border-t border-line/70 pt-4">
                     <button
                       type="button"
                       onClick={() => onStartPractice(subject, null)}
@@ -710,8 +671,10 @@ export function OverviewView({
           <p className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
             <span>
-              CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails). Topic mastery
-              requires 75% coverage, 80.00%+ accuracy, and 0 queued mistakes.
+              CSC rule: 80.00% passing grade, strictly no rounding (79.99% fails). The 35% / 30% /
+              30% / 5% badge split is an estimated mock-exam mix, not officially published CSC
+              weights; Exam Readiness weights all 4 subjects equally at 25% each (25+ items, 80.00%+
+              recent accuracy, and 0 queued mistakes per subject).
             </span>
           </p>
         </section>

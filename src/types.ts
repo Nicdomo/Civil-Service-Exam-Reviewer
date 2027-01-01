@@ -88,15 +88,26 @@ export interface ActiveSession {
   remainingSeconds: number | null;
 }
 
-export type ReadinessTierId = 'getting-started' | 'building' | 'almost-ready' | 'ready';
+export type ReadinessTierId =
+  | 'getting-started'
+  | 'building'
+  | 'almost-ready'
+  | 'borderline'
+  | 'ready';
 
 export interface ReadinessPillar {
-  id: 'accuracy' | 'coverage' | 'mocks' | 'mistakes';
+  id: 'accuracy' | 'balance' | 'mocks' | 'mistakes';
   label: string;
   score: number;
   maxScore: number;
   detail: string;
   actionLabel?: string;
+}
+
+export interface RecentAttemptEntry {
+  questionId: string;
+  isCorrect: boolean;
+  dateKey: string;
 }
 
 export interface TopicReadinessInfo {
@@ -131,13 +142,20 @@ export interface ExamReadinessSummary {
   tierLabel: string;
   tierTagline: string;
   guardrailSubjects: string[];
+  guardrailReasons: string[];
   isCappedByGuardrail: boolean;
+  readySubjectsCount: number;
   totalEligibleItems: number;
   attemptedItems: number;
   correctItems: number;
   recentMockAvgPct: number | null;
   mockCount: number;
+  eligibleMockCount: number;
+  passedEligibleMockCount: number;
+  pacingStatus: 'on-pace' | 'watch-pacing' | null;
   trackMistakeCount: number;
+  dueMistakesCount: number;
+  scheduledMistakesCount: number;
   masteredTopicsCount: number;
   totalTopicsCount: number;
   pillars: ReadinessPillar[];
@@ -180,8 +198,10 @@ export interface GamificationState {
   shieldEarnedAtStreak: number;
   targetExamDate: string | null;
   mistakeIds: string[];
+  mistakeAddedDateById: Record<string, string>;
   mistakesClearedTotal: number;
   questionOutcomes: Record<string, boolean>;
+  recentAttemptsBySubject: Record<string, RecentAttemptEntry[]>;
   masteredTopics: string[];
   unlockedBadges: Record<string, string>;
   mockExamsCompleted: number;

@@ -1,4 +1,5 @@
 import {getQuestionsForLevel, getSubjectsForLevel, getTopicsForSubject} from '../data/questions';
+import {getBlueprintTotal} from './blueprint';
 import {
   BadgeDefinition,
   BadgeId,
@@ -9,6 +10,7 @@ import {
   GamificationState,
   ReadinessPillar,
   ReadinessTierId,
+  RecentAttemptEntry,
   ReviewerQuestion,
   RewardToast,
   SubjectReadinessInfo,
@@ -18,11 +20,82 @@ import {
 
 export const DEFAULT_DAILY_GOAL = 20;
 export const MASTERY_THRESHOLD = 80;
+export const READY_THRESHOLD = 83;
+export const SUBJECT_MIN_ITEMS = 25;
+export const TOPIC_MIN_ITEMS = 5;
+export const RECENT_SUBJECT_WINDOW = 40;
+export const REQUIRED_ELIGIBLE_MOCKS_PASSED = 2;
 export const MASTERY_COVERAGE_RATIO = 0.75;
 export const MIN_MASTERY_ATTEMPTS = 5;
 
+const EXPECTED_SECONDS_PER_ITEM: Record<ExamLevel, number> = {
+  pro: 11400 / 150, // 3h 10m / 150 items = 76s/item
+  subpro: 9600 / 145, // 2h 40m / 145 items ≈ 66.2s/item
+};
+
+export function getRequiredSubjectItems(totalItems: number): number {
+  return totalItems <= 0 ? 0 : Math.min(totalItems, SUBJECT_MIN_ITEMS);
+}
+
+export function getRequiredTopicItems(totalItems: number): number {
+  return totalItems <= 0 ? 0 : Math.min(totalItems, TOPIC_MIN_ITEMS);
+}
+
 export function getRequiredCoverageItems(totalItems: number): number {
-  return totalItems <= 0 ? 0 : Math.ceil(totalItems * MASTERY_COVERAGE_RATIO);
+  return totalItems <= 0 ? 0 : Math.min(totalItems, SUBJECT_MIN_ITEMS);
+}
+
+export function makeSubjectKey(level: ExamLevel, subject: string): string {
+  return `${level}::${subject}`;
+}
+
+export function isMistakeDueToday(
+  state: GamificationState,
+  questionId: string,
+  todayKey: string = getDateKey(),
+): boolean {
+  if (!state.mistakeIds.includes(questionId)) return false;
+  const addedDate = state.mistakeAddedDateById?.[questionId];
+  // Legacy mistakes without a recorded date are eligible to clear right away
+  if (!addedDate) return true;
+  return addedDate < todayKey;
+}
+
+function appendRecentAttempt(
+  prevMap: Record<string, RecentAttemptEntry[]>,
+  level: ExamLevel,
+  subject: string,
+  questionId: string,
+  isCorrect: boolean,
+  dateKey: string,
+): Record<string, RecentAttemptEntry[]> {
+  const key = makeSubjectKey(level, subject);
+  const existing = prevMap[key] ?? [];
+  // Keep only the first attempt per question per calendar day so same-day retries cannot inflate accuracy
+  if (existing.some((entry) => entry.questionId === questionId && entry.dateKey === dateKey)) {
+    return prevMap;
+  }
+  const nextList = [...existing, {questionId, isCorrect, dateKey}].slice(-RECENT_SUBJECT_WINDOW);
+  return {
+    ...prevMap,
+    [key]: nextList,
+  };
+}
+
+function computeRollingAccuracyFromEntries(
+  entries: RecentAttemptEntry[] | undefined,
+  questionIdSet: Set<string>,
+  fallbackAttempted: number,
+  fallbackCorrect: number,
+): number | null {
+  if (entries && entries.length > 0) {
+    const matched = entries.filter((entry) => questionIdSet.has(entry.questionId));
+    if (matched.length > 0) {
+      const right = matched.filter((entry) => entry.isCorrect).length;
+      return (right / matched.length) * 100;
+    }
+  }
+  return fallbackAttempted > 0 ? (fallbackCorrect / fallbackAttempted) * 100 : null;
 }
 
 export const XP_VALUES = {
@@ -118,8 +191,10 @@ export function createInitialGamificationState(): GamificationState {
     shieldEarnedAtStreak: 0,
     targetExamDate: null,
     mistakeIds: [],
+    mistakeAddedDateById: {},
     mistakesClearedTotal: 0,
     questionOutcomes: {},
+    recentAttemptsBySubject: {},
     masteredTopics: [],
     unlockedBadges: {},
     mockExamsCompleted: 0,
@@ -134,17 +209,23 @@ export function computeExamReadiness(
 ): ExamReadinessSummary {
   const subjectEntries = getSubjectsForLevel(level);
   const mistakeSet = new Set(state.mistakeIds);
+  const todayKey = getDateKey();
 
   let totalEligibleItems = 0;
   let totalAttemptedItems = 0;
   let totalCorrectItems = 0;
   let trackMistakeCount = 0;
+  let dueMistakesCount = 0;
+  let scheduledMistakesCount = 0;
   let masteredTopicsCount = 0;
   let totalTopicsCount = 0;
   let sumWeightedSubjectAccuracy = 0;
+  let readySubjectsCount = 0;
 
   const subjects: SubjectReadinessInfo[] = subjectEntries.map(({subject}) => {
     const topicEntries = getTopicsForSubject(level, subject);
+    const subjectRecentEntries = state.recentAttemptsBySubject?.[makeSubjectKey(level, subject)];
+    const subjectQuestionIds = new Set<string>();
     let subjectTotal = 0;
     let subjectAttempted = 0;
     let subjectCorrect = 0;
@@ -153,11 +234,14 @@ export function computeExamReadiness(
 
     const topics: TopicReadinessInfo[] = topicEntries.map(({topic}) => {
       const qs = getQuestionsForLevel(level, subject, topic);
+      const topicIds = new Set<string>();
       let attempted = 0;
       let correct = 0;
       let mistakes = 0;
 
       for (const q of qs) {
+        topicIds.add(q.id);
+        subjectQuestionIds.add(q.id);
         if (Object.prototype.hasOwnProperty.call(state.questionOutcomes, q.id)) {
           attempted += 1;
           if (state.questionOutcomes[q.id]) {
@@ -166,11 +250,21 @@ export function computeExamReadiness(
         }
         if (mistakeSet.has(q.id)) {
           mistakes += 1;
+          if (isMistakeDueToday(state, q.id, todayKey)) {
+            dueMistakesCount += 1;
+          } else {
+            scheduledMistakesCount += 1;
+          }
         }
       }
 
-      const acc = attempted > 0 ? (correct / attempted) * 100 : null;
-      const minRequired = getRequiredCoverageItems(qs.length);
+      const acc = computeRollingAccuracyFromEntries(
+        subjectRecentEntries,
+        topicIds,
+        attempted,
+        correct,
+      );
+      const minRequired = getRequiredTopicItems(qs.length);
       let status: TopicReadinessInfo['status'] = 'new';
       if (attempted === 0) {
         status = 'new';
@@ -205,9 +299,14 @@ export function computeExamReadiness(
       };
     });
 
-    const subjectAcc = subjectAttempted > 0 ? (subjectCorrect / subjectAttempted) * 100 : null;
-    const coveragePct = subjectTotal > 0 ? (subjectAttempted / subjectTotal) * 100 : 0;
-    const minSubSample = getRequiredCoverageItems(subjectTotal);
+    const subjectAcc = computeRollingAccuracyFromEntries(
+      subjectRecentEntries,
+      subjectQuestionIds,
+      subjectAttempted,
+      subjectCorrect,
+    );
+    const minSubSample = getRequiredSubjectItems(subjectTotal);
+    const coveragePct = minSubSample > 0 ? Math.min(100, (subjectAttempted / minSubSample) * 100) : 0;
     const allTopicsStarted = topics.length > 0 && topics.every((t) => t.attemptedItems > 0);
     const confidence = minSubSample > 0 ? Math.min(1, subjectAttempted / minSubSample) : 0;
     const weightedAcc = (subjectAcc ?? 0) * confidence;
@@ -224,6 +323,7 @@ export function computeExamReadiness(
       allTopicsStarted
     ) {
       subjectStatus = 'ready';
+      readySubjectsCount += 1;
     } else if (subjectAcc !== null && subjectAcc >= MASTERY_THRESHOLD) {
       subjectStatus = 'on-track';
     } else {
@@ -253,27 +353,42 @@ export function computeExamReadiness(
     };
   });
 
-  // Pillar 1: Subject Accuracy vs 80.00% (45 pts, confidence-dampened per subject)
+  // Pillar 1: Recent Accuracy (40 pts, equal 4-subject avg, confidence capped at 25 items/subject)
   const avgWeightedSubjectAcc =
     subjects.length > 0 ? sumWeightedSubjectAccuracy / subjects.length : 0;
-  const accuracyScore = (avgWeightedSubjectAcc / 100) * 45;
+  const accuracyScore = (avgWeightedSubjectAcc / 100) * 40;
 
-  // Pillar 2: Question Bank Coverage (25 pts)
-  const coverageRatio = totalEligibleItems > 0 ? totalAttemptedItems / totalEligibleItems : 0;
-  const coverageScore = coverageRatio * 25;
+  // Pillar 2: Subject Balance (20 pts — equal minimum floor across all 4 subjects)
+  const balanceScore = subjects.length > 0 ? (readySubjectsCount / subjects.length) * 20 : 0;
 
-  // Pillar 3: Timed Mock Exam Proof (20 pts — avg of latest up to 3 mocks on active track)
-  const levelMocks = attempts
+  // Pillar 3: Timed Mock Proof (30 pts — latest up to 3 full-length mocks completed on time)
+  const blueprintTotal = getBlueprintTotal(level);
+  const allLevelMocks = attempts
     .filter((a) => a.mode === 'mock' && a.level === level)
-    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
+    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+  const eligibleMocks = allLevelMocks
+    .filter((a) => a.totalQuestions >= blueprintTotal && !a.timedOut)
     .slice(0, 3);
+  const passedEligibleMockCount = eligibleMocks.filter((m) => m.passed).length;
   const recentMockAvgPct =
-    levelMocks.length > 0
-      ? levelMocks.reduce((sum, m) => sum + m.percentage, 0) / levelMocks.length
+    eligibleMocks.length > 0
+      ? eligibleMocks.reduce((sum, m) => sum + m.percentage, 0) / eligibleMocks.length
       : null;
-  const mockScore = recentMockAvgPct !== null ? (recentMockAvgPct / 100) * 20 : 0;
+  const mockScore = recentMockAvgPct !== null ? (recentMockAvgPct / 100) * 30 : 0;
 
-  // Pillar 4: Mistake Clearance & Stability (10 pts)
+  const pacingStatus: 'on-pace' | 'watch-pacing' | null =
+    eligibleMocks.length > 0
+      ? (() => {
+          const avgSecPerItem =
+            eligibleMocks.reduce(
+              (sum, m) => sum + m.elapsedSeconds / Math.max(1, m.totalQuestions),
+              0,
+            ) / eligibleMocks.length;
+          return avgSecPerItem <= EXPECTED_SECONDS_PER_ITEM[level] ? 'on-pace' : 'watch-pacing';
+        })()
+      : null;
+
+  // Pillar 4: Mistake Review (10 pts — delayed next-day clearing, independent of bank size)
   const mistakeScore =
     totalAttemptedItems === 0
       ? 0
@@ -281,77 +396,106 @@ export function computeExamReadiness(
 
   const overallPct = Math.min(
     100,
-    Math.max(0, Math.round((accuracyScore + coverageScore + mockScore + mistakeScore) * 10) / 10),
+    Math.max(0, Math.round((accuracyScore + balanceScore + mockScore + mistakeScore) * 10) / 10),
   );
 
-  // Weak-subject guardrail: must hit 75% coverage, 80%+ accuracy, 0 mistakes, and all topics started in EVERY subject to be labeled Exam Ready
+  // Guardrails for Exam Ready (83%+ AND all 4 subjects ready AND 2+ of last 3 full on-time mocks passed)
   const guardrailSubjects = subjects.filter((s) => s.status !== 'ready').map((s) => s.subject);
-  const isCappedByGuardrail = overallPct >= 80 && guardrailSubjects.length > 0;
+  const guardrailReasons: string[] = [];
+  if (guardrailSubjects.length > 0) {
+    guardrailReasons.push(
+      `Bring ${guardrailSubjects.join(', ')} to 25+ items, 80.00%+, and 0 queued mistakes`,
+    );
+  }
+  if (passedEligibleMockCount < REQUIRED_ELIGIBLE_MOCKS_PASSED) {
+    const mocksNeeded = REQUIRED_ELIGIBLE_MOCKS_PASSED - passedEligibleMockCount;
+    guardrailReasons.push(
+      `Pass ${mocksNeeded} more full ${blueprintTotal}-item timed ${mocksNeeded === 1 ? 'mock' : 'mocks'} on time at 80.00%+`,
+    );
+  }
+
+  const isCappedByGuardrail = overallPct >= MASTERY_THRESHOLD && guardrailReasons.length > 0;
 
   let tierId: ReadinessTierId = 'getting-started';
   let tierLabel = 'Getting Started';
-  let tierTagline = 'Start drilling across every subject to build your baseline.';
+  let tierTagline = 'Start practicing across every subject to build your baseline.';
 
-  if (overallPct >= 80 && !isCappedByGuardrail) {
+  if (overallPct >= READY_THRESHOLD && guardrailReasons.length === 0) {
     tierId = 'ready';
     tierLabel = 'Exam Ready';
-    tierTagline = 'Strong accuracy across all subjects, coverage, and timed mocks.';
+    tierTagline = '83%+ readiness, balanced subjects, and proven timed mock consistency.';
+  } else if (overallPct >= MASTERY_THRESHOLD) {
+    tierId = 'borderline';
+    tierLabel = 'Borderline';
+    tierTagline =
+      guardrailReasons.length > 0
+        ? `At ${Math.round(overallPct)}%, but remaining milestones still block Exam Ready.`
+        : 'Close to the strict 80.00% cutoff—build margin to 83%+ to be comfortably ready.';
   } else if (overallPct >= 65) {
     tierId = 'almost-ready';
     tierLabel = 'Almost Ready';
-    tierTagline = isCappedByGuardrail
-      ? `Reach 75% coverage, 80.00%+, and 0 mistakes in ${guardrailSubjects.join(', ')} to unlock Exam Ready.`
-      : 'Tighten weak topics and log a strong timed mock exam.';
+    tierTagline = 'Tighten weaker subjects and log full-length timed mock exams.';
   } else if (overallPct >= 40) {
     tierId = 'building';
     tierLabel = 'Building Foundation';
-    tierTagline = 'Consistent momentum—expand coverage toward the 80.00% mark.';
+    tierTagline = 'Steady progress—work toward 25 items and 80.00%+ in each subject.';
+  }
+
+  let mistakeDetail = 'No answers recorded yet';
+  if (totalAttemptedItems > 0) {
+    if (trackMistakeCount === 0) {
+      mistakeDetail = 'Zero missed items waiting';
+    } else if (dueMistakesCount > 0 && scheduledMistakesCount > 0) {
+      mistakeDetail = `${dueMistakesCount} ready today · ${scheduledMistakesCount} due tomorrow`;
+    } else if (dueMistakesCount > 0) {
+      mistakeDetail = `${dueMistakesCount} ready to clear today`;
+    } else {
+      mistakeDetail = `${scheduledMistakesCount} missed today · due tomorrow`;
+    }
+  }
+
+  let mockDetail = `Finish a full ${blueprintTotal}-item mock on time`;
+  if (eligibleMocks.length > 0 && recentMockAvgPct !== null) {
+    const paceLabel = pacingStatus === 'on-pace' ? 'On pace' : 'Watch pacing';
+    mockDetail = `${passedEligibleMockCount} of ${eligibleMocks.length} passed on time · ${recentMockAvgPct.toFixed(1)}% avg · ${paceLabel}`;
+  } else if (allLevelMocks.length > 0) {
+    mockDetail = `Full ${blueprintTotal}-item on-time mock needed to unlock`;
   }
 
   const pillars: ReadinessPillar[] = [
     {
       id: 'accuracy',
-      label: 'Subject Accuracy',
+      label: 'Recent Accuracy',
       score: Math.round(accuracyScore * 10) / 10,
-      maxScore: 45,
+      maxScore: 40,
       detail:
         totalAttemptedItems > 0
-          ? `${avgWeightedSubjectAcc.toFixed(1)}% weighted avg across ${subjects.length} subjects`
-          : 'Try 75% of each subject at 80.00%+',
+          ? `${avgWeightedSubjectAcc.toFixed(1)}% recent avg · 25-item baseline`
+          : 'Try 25 items per subject at 80.00%+',
       actionLabel: totalAttemptedItems === 0 ? 'Start practice' : undefined,
     },
     {
-      id: 'coverage',
-      label: 'Bank Coverage',
-      score: Math.round(coverageScore * 10) / 10,
-      maxScore: 25,
-      detail: `${totalAttemptedItems} of ${totalEligibleItems} unique items tried`,
-      actionLabel: totalAttemptedItems < totalEligibleItems ? 'Explore topics' : undefined,
+      id: 'balance',
+      label: 'Subject Balance',
+      score: Math.round(balanceScore * 10) / 10,
+      maxScore: 20,
+      detail: `${readySubjectsCount} of ${subjects.length} subjects at 80%+`,
+      actionLabel: readySubjectsCount < subjects.length ? 'Explore topics' : undefined,
     },
     {
       id: 'mocks',
       label: 'Timed Mock Proof',
       score: Math.round(mockScore * 10) / 10,
-      maxScore: 20,
-      detail:
-        recentMockAvgPct !== null
-          ? `${recentMockAvgPct.toFixed(1)}% avg across last ${levelMocks.length} ${
-              levelMocks.length === 1 ? 'mock' : 'mocks'
-            }`
-          : 'Complete a timed Mock Exam to unlock',
-      actionLabel: levelMocks.length === 0 ? 'Take mock exam' : undefined,
+      maxScore: 30,
+      detail: mockDetail,
+      actionLabel: passedEligibleMockCount < REQUIRED_ELIGIBLE_MOCKS_PASSED ? 'Take mock exam' : undefined,
     },
     {
       id: 'mistakes',
-      label: 'Mistake Clearance',
+      label: 'Mistake Review',
       score: Math.round(mistakeScore * 10) / 10,
       maxScore: 10,
-      detail:
-        totalAttemptedItems === 0
-          ? 'No answers recorded yet'
-          : trackMistakeCount === 0
-            ? 'Zero missed items waiting'
-            : `${trackMistakeCount} missed ${trackMistakeCount === 1 ? 'item' : 'items'} in queue`,
+      detail: mistakeDetail,
       actionLabel: trackMistakeCount > 0 ? 'Review mistakes' : undefined,
     },
   ];
@@ -362,13 +506,20 @@ export function computeExamReadiness(
     tierLabel,
     tierTagline,
     guardrailSubjects,
+    guardrailReasons,
     isCappedByGuardrail,
+    readySubjectsCount,
     totalEligibleItems,
     attemptedItems: totalAttemptedItems,
     correctItems: totalCorrectItems,
     recentMockAvgPct,
-    mockCount: levelMocks.length,
+    mockCount: allLevelMocks.length,
+    eligibleMockCount: eligibleMocks.length,
+    passedEligibleMockCount,
+    pacingStatus,
     trackMistakeCount,
+    dueMistakesCount,
+    scheduledMistakesCount,
     masteredTopicsCount,
     totalTopicsCount,
     pillars,
@@ -415,11 +566,13 @@ export function getTopicMastery(
   const questions = getQuestionsForLevel(level, subject, topic);
   const totalItems = questions.length;
   const mistakeSet = new Set(state.mistakeIds);
+  const topicIds = new Set<string>();
   let attemptedItems = 0;
   let correctItems = 0;
   let mistakeCount = 0;
 
   for (const q of questions) {
+    topicIds.add(q.id);
     if (Object.prototype.hasOwnProperty.call(state.questionOutcomes, q.id)) {
       attemptedItems += 1;
       if (state.questionOutcomes[q.id]) {
@@ -431,8 +584,14 @@ export function getTopicMastery(
     }
   }
 
-  const accuracyPct = attemptedItems > 0 ? (correctItems / attemptedItems) * 100 : null;
-  const requiredAttempts = getRequiredCoverageItems(totalItems);
+  const subjectRecentEntries = state.recentAttemptsBySubject?.[makeSubjectKey(level, subject)];
+  const accuracyPct = computeRollingAccuracyFromEntries(
+    subjectRecentEntries,
+    topicIds,
+    attemptedItems,
+    correctItems,
+  );
+  const requiredAttempts = getRequiredTopicItems(totalItems);
   const isMastered =
     totalItems > 0 &&
     attemptedItems >= requiredAttempts &&
@@ -591,6 +750,7 @@ export function applyPracticeAnswerOutcome(
   xpEarned: number;
   comboCount: number;
   mistakeCleared: boolean;
+  mistakeScheduledForTomorrow: boolean;
   toasts: RewardToast[];
 } {
   const toasts: RewardToast[] = [];
@@ -607,8 +767,10 @@ export function applyPracticeAnswerOutcome(
   let nextCombo = 0;
   let nextBestCombo = next.bestCombo;
   let mistakeIds = [...next.mistakeIds];
+  const mistakeAddedDateById = {...(next.mistakeAddedDateById ?? {})};
   let mistakesClearedTotal = next.mistakesClearedTotal;
   let mistakeCleared = false;
+  let mistakeScheduledForTomorrow = false;
 
   if (isCorrect) {
     nextCombo = next.currentCombo + 1;
@@ -619,21 +781,26 @@ export function applyPracticeAnswerOutcome(
     xpEarned = Math.min(XP_VALUES.maxPracticePerItem, rawCorrectXp);
 
     if (mistakeIds.includes(question.id)) {
-      mistakeIds = mistakeIds.filter((id) => id !== question.id);
-      mistakesClearedTotal += 1;
-      mistakeCleared = true;
-      if (isMistakeReview) {
-        xpEarned = Math.max(xpEarned, XP_VALUES.mistakeCleared);
+      if (isMistakeDueToday(next, question.id, todayKey)) {
+        mistakeIds = mistakeIds.filter((id) => id !== question.id);
+        delete mistakeAddedDateById[question.id];
+        mistakesClearedTotal += 1;
+        mistakeCleared = true;
+        if (isMistakeReview) {
+          xpEarned = Math.max(xpEarned, XP_VALUES.mistakeCleared);
+        } else {
+          xpEarned += 5;
+        }
+        toasts.push({
+          id: makeToastId('mistake'),
+          kind: 'mistake-cleared',
+          title: 'Mistake Cleared!',
+          detail: `${question.topic} verified on a later day`,
+          xpAmount: xpEarned,
+        });
       } else {
-        xpEarned += 5;
+        mistakeScheduledForTomorrow = true;
       }
-      toasts.push({
-        id: makeToastId('mistake'),
-        kind: 'mistake-cleared',
-        title: 'Mistake Cleared!',
-        detail: `${question.topic} added back to your mastery`,
-        xpAmount: xpEarned,
-      });
     } else if (nextCombo >= 3) {
       toasts.push({
         id: makeToastId('combo'),
@@ -648,6 +815,7 @@ export function applyPracticeAnswerOutcome(
     if (!mistakeIds.includes(question.id)) {
       mistakeIds.push(question.id);
     }
+    mistakeAddedDateById[question.id] = todayKey;
   }
 
   let dailyGoalBonusClaimedDates = [...next.dailyGoalBonusClaimedDates];
@@ -672,6 +840,14 @@ export function applyPracticeAnswerOutcome(
     ...next.questionOutcomes,
     [question.id]: isCorrect,
   };
+  const recentAttemptsBySubject = appendRecentAttempt(
+    next.recentAttemptsBySubject ?? {},
+    level,
+    question.subject,
+    question.id,
+    isCorrect,
+    todayKey,
+  );
 
   next = {
     ...next,
@@ -681,8 +857,10 @@ export function applyPracticeAnswerOutcome(
     dailyCountsByDate,
     dailyGoalBonusClaimedDates,
     mistakeIds,
+    mistakeAddedDateById,
     mistakesClearedTotal,
     questionOutcomes,
+    recentAttemptsBySubject,
   };
 
   // Check Topic Mastery
@@ -729,6 +907,7 @@ export function applyPracticeAnswerOutcome(
     xpEarned,
     comboCount: nextCombo,
     mistakeCleared,
+    mistakeScheduledForTomorrow,
     toasts,
   };
 }
@@ -752,7 +931,9 @@ export function applyMockExamRewards(
   const dailyCountsByDate = {...next.dailyCountsByDate, [todayKey]: nextDailyCount};
 
   const mistakeSet = new Set(next.mistakeIds);
+  const mistakeAddedDateById = {...(next.mistakeAddedDateById ?? {})};
   const questionOutcomes = {...next.questionOutcomes};
+  let recentAttemptsBySubject = {...(next.recentAttemptsBySubject ?? {})};
   let mistakesClearedCount = 0;
   let mistakesAddedCount = 0;
   let runningCombo = 0;
@@ -764,12 +945,21 @@ export function applyMockExamRewards(
     touchedTopics.add(`${r.subject}:::${r.topic}`);
     if (r.selectedIndex === null) continue;
     questionOutcomes[r.questionId] = r.isCorrect;
+    recentAttemptsBySubject = appendRecentAttempt(
+      recentAttemptsBySubject,
+      attempt.level,
+      r.subject,
+      r.questionId,
+      r.isCorrect,
+      todayKey,
+    );
 
     if (r.isCorrect) {
       runningCombo += 1;
       bestSessionCombo = Math.max(bestSessionCombo, runningCombo);
-      if (mistakeSet.has(r.questionId)) {
+      if (mistakeSet.has(r.questionId) && isMistakeDueToday(next, r.questionId, todayKey)) {
         mistakeSet.delete(r.questionId);
+        delete mistakeAddedDateById[r.questionId];
         mistakesClearedCount += 1;
       }
     } else {
@@ -778,6 +968,7 @@ export function applyMockExamRewards(
         mistakeSet.add(r.questionId);
         mistakesAddedCount += 1;
       }
+      mistakeAddedDateById[r.questionId] = todayKey;
     }
   }
 
@@ -807,8 +998,10 @@ export function applyMockExamRewards(
     dailyCountsByDate,
     dailyGoalBonusClaimedDates,
     mistakeIds: Array.from(mistakeSet),
+    mistakeAddedDateById,
     mistakesClearedTotal: next.mistakesClearedTotal + mistakesClearedCount,
     questionOutcomes,
+    recentAttemptsBySubject,
     mockExamsCompleted: next.mockExamsCompleted + 1,
     mockExamsPassed: next.mockExamsPassed + (attempt.passed ? 1 : 0),
   };
@@ -889,16 +1082,29 @@ export function backfillGamificationFromAttempts(attempts: ExamAttempt[]): Gamif
     for (const r of attempt.responses) {
       if (r.selectedIndex === null) continue;
       state.questionOutcomes[r.questionId] = r.isCorrect;
+      state.recentAttemptsBySubject = appendRecentAttempt(
+        state.recentAttemptsBySubject,
+        attempt.level,
+        r.subject,
+        r.questionId,
+        r.isCorrect,
+        dayKey,
+      );
       if (r.isCorrect) {
         runCombo += 1;
         state.bestCombo = Math.max(state.bestCombo, runCombo);
         if (mistakeSet.has(r.questionId)) {
-          mistakeSet.delete(r.questionId);
-          state.mistakesClearedTotal += 1;
+          const addedDate = state.mistakeAddedDateById[r.questionId];
+          if (!addedDate || addedDate < dayKey) {
+            mistakeSet.delete(r.questionId);
+            delete state.mistakeAddedDateById[r.questionId];
+            state.mistakesClearedTotal += 1;
+          }
         }
       } else {
         runCombo = 0;
         mistakeSet.add(r.questionId);
+        state.mistakeAddedDateById[r.questionId] = dayKey;
       }
     }
 

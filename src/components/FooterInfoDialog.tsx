@@ -24,7 +24,7 @@ const INFO_CONTENT: Record<FooterInfoTopic, FooterInfoContent> = {
     paragraphs: [
       'Use Practice Mode for untimed drilling with instant explanations and a built-in Scratch Paper canvas for numerical and clerical work. Keyboard shortcuts (number keys 1–4, arrow keys) help you move quickly when reviewing.',
       'Take Timed Mock Exams to practice pacing under pressure. The Tips page unlocks one strategy flashcard every 100 XP earned and automatically locks while a Timed Mock Exam is active to keep simulations realistic.',
-      'To master a topic or mark a subject ready, reach at least 75% question coverage, 80.00% accuracy, and clear all queued mistakes.',
+      'To mark a subject ready, reach at least 25 items tried (5 per topic), 80.00%+ recent accuracy, and clear queued mistakes by answering them correctly on a later day. Exam Ready unlocks at 83%+ readiness with all 4 subjects ready and at least 2 of your last 3 full-length timed mocks passed on time.',
     ],
   },
   privacy: {

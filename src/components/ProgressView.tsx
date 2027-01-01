@@ -22,6 +22,7 @@ import {
   ExamLevel,
   GamificationState,
   ReadinessPillar,
+  ReadinessTierId,
   SubjectReadinessInfo,
   TopicReadinessInfo,
 } from '../types';
@@ -33,8 +34,10 @@ import {
   getEffectiveStreak,
   getExamCountdownInfo,
   getRecentDateKeys,
-  getRequiredCoverageItems,
+  getRequiredSubjectItems,
+  getRequiredTopicItems,
   MASTERY_THRESHOLD,
+  READY_THRESHOLD,
 } from '../utils/gamification';
 import {BadgeIcon} from './BadgeIcon';
 
@@ -99,7 +102,7 @@ function ReadinessGauge({
   tierLabel,
 }: {
   pct: number;
-  tierId: 'getting-started' | 'building' | 'almost-ready' | 'ready';
+  tierId: ReadinessTierId;
   tierLabel: string;
 }) {
   const clamped = Math.min(100, Math.max(0, pct));
@@ -109,20 +112,27 @@ function ReadinessGauge({
   const strokeColor =
     tierId === 'ready'
       ? 'var(--theme-pass)'
-      : tierId === 'almost-ready'
+      : tierId === 'borderline' || tierId === 'almost-ready'
         ? 'var(--theme-gold)'
         : tierId === 'building'
           ? 'var(--theme-warn)'
           : 'var(--theme-line-strong)';
 
-  // Position of the 80% benchmark tick on the circle (rotated -90deg so 0% is at top)
-  const tickAngle = (MASTERY_THRESHOLD / 100) * 2 * Math.PI - Math.PI / 2;
+  // Position of the 80% pass benchmark tick on the circle
+  const passAngle = (MASTERY_THRESHOLD / 100) * 2 * Math.PI - Math.PI / 2;
   const tickInner = radius - 10;
   const tickOuter = radius + 10;
-  const tx1 = 80 + tickInner * Math.cos(tickAngle);
-  const ty1 = 80 + tickInner * Math.sin(tickAngle);
-  const tx2 = 80 + tickOuter * Math.cos(tickAngle);
-  const ty2 = 80 + tickOuter * Math.sin(tickAngle);
+  const tx1 = 80 + tickInner * Math.cos(passAngle);
+  const ty1 = 80 + tickInner * Math.sin(passAngle);
+  const tx2 = 80 + tickOuter * Math.cos(passAngle);
+  const ty2 = 80 + tickOuter * Math.sin(passAngle);
+
+  // Position of the 83% Exam Ready safety-margin tick
+  const readyAngle = (READY_THRESHOLD / 100) * 2 * Math.PI - Math.PI / 2;
+  const rx1 = 80 + (radius - 7) * Math.cos(readyAngle);
+  const ry1 = 80 + (radius - 7) * Math.sin(readyAngle);
+  const rx2 = 80 + (radius + 7) * Math.cos(readyAngle);
+  const ry2 = 80 + (radius + 7) * Math.sin(readyAngle);
 
   return (
     <div className="relative flex h-44 w-44 shrink-0 items-center justify-center sm:h-48 sm:w-48">
@@ -162,6 +172,17 @@ function ReadinessGauge({
           stroke="var(--theme-navy)"
           strokeOpacity="0.45"
           strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        {/* 83% Exam Ready safety-margin tick */}
+        <line
+          x1={rx1}
+          y1={ry1}
+          x2={rx2}
+          y2={ry2}
+          stroke="var(--theme-pass)"
+          strokeOpacity="0.7"
+          strokeWidth="2"
           strokeLinecap="round"
         />
       </svg>
@@ -214,37 +235,58 @@ function getSubjectStatusMeta(status: SubjectReadinessInfo['status']): {
   }
 }
 
-function getTopicStatusMeta(status: TopicReadinessInfo['status']): {
+function getTopicRowPresentation(
+  topic: TopicReadinessInfo,
+  requiredTopicItems: number,
+): {
   label: string;
   textClass: string;
   barClass: string;
+  isLowSample: boolean;
 } {
-  switch (status) {
-    case 'mastered':
-      return {label: 'Mastered', textClass: 'text-pass', barClass: 'bg-pass'};
-    case 'on-track':
-      return {label: 'On track', textClass: 'text-gold-text', barClass: 'bg-gold'};
-    case 'needs-work':
-      return {label: 'Below 80%', textClass: 'text-fail', barClass: 'bg-fail'};
-    default:
-      return {label: 'Not started', textClass: 'text-ink-muted', barClass: 'bg-transparent'};
+  if (topic.attemptedItems === 0) {
+    return {
+      label: 'Not started',
+      textClass: 'text-ink-muted',
+      barClass: 'bg-transparent',
+      isLowSample: false,
+    };
   }
-}
 
-function getOnTrackHint(
-  attempted: number,
-  total: number,
-  mistakeCount: number,
-  unstartedTopics = 0,
-): string | null {
-  const needed = Math.max(0, getRequiredCoverageItems(total) - attempted);
-  const parts: string[] = [];
-  if (needed > 0) parts.push(`${needed} more`);
-  if (unstartedTopics > 0) {
-    parts.push(`${unstartedTopics} ${unstartedTopics === 1 ? 'topic' : 'topics'} unstarted`);
+  const isLowSample = topic.attemptedItems < requiredTopicItems;
+  const barClass = isLowSample
+    ? 'bg-line-strong'
+    : topic.status === 'mastered'
+      ? 'bg-pass'
+      : topic.status === 'needs-work'
+        ? 'bg-fail'
+        : 'bg-gold';
+
+  if (topic.mistakeCount > 0) {
+    return {
+      label: `${topic.mistakeCount} ${topic.mistakeCount === 1 ? 'mistake' : 'mistakes'}`,
+      textClass: 'text-warn',
+      barClass,
+      isLowSample,
+    };
   }
-  if (mistakeCount > 0) parts.push(`clear ${mistakeCount}`);
-  return parts.length > 0 ? parts.join(' · ') : null;
+
+  if (isLowSample) {
+    return {
+      label: `${topic.attemptedItems}/${requiredTopicItems} tried`,
+      textClass: 'text-ink-muted',
+      barClass,
+      isLowSample: true,
+    };
+  }
+
+  if (topic.status === 'mastered') {
+    return {label: 'Mastered', textClass: 'text-pass', barClass, isLowSample: false};
+  }
+  if (topic.status === 'needs-work') {
+    return {label: 'Below 80%', textClass: 'text-fail', barClass, isLowSample: false};
+  }
+  return {label: 'On track', textClass: 'text-gold-text', barClass, isLowSample: false};
 }
 
 function StatusGlyph({kind}: {kind: 'ready' | 'on-track' | 'needs-work' | 'new'}) {
@@ -280,30 +322,15 @@ export function ProgressView({
     [attempts, gamification, level],
   );
 
-  // Pick a helpful default expanded subject (weakest started subject, else first subject)
-  const defaultExpandedSubject = useMemo(() => {
-    const needingWork = readiness.subjects
-      .filter((s) => s.status === 'needs-work')
-      .sort((a, b) => (a.accuracyPct ?? 0) - (b.accuracyPct ?? 0));
-    if (needingWork.length > 0) return needingWork[0].subject;
-    const withMistakes = readiness.subjects
-      .filter((s) => s.mistakeCount > 0)
-      .sort((a, b) => b.mistakeCount - a.mistakeCount);
-    if (withMistakes.length > 0) return withMistakes[0].subject;
-    return readiness.subjects[0]?.subject ?? null;
-  }, [readiness.subjects]);
-
-  const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(() =>
-    defaultExpandedSubject ? new Set([defaultExpandedSubject]) : new Set(),
-  );
+  const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(() => new Set());
 
   const readinessHeroRef = useRef<HTMLElement | null>(null);
   const breakdownRef = useRef<HTMLElement | null>(null);
   const streakGoalRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    setExpandedSubjects(defaultExpandedSubject ? new Set([defaultExpandedSubject]) : new Set());
-  }, [level, defaultExpandedSubject]);
+    setExpandedSubjects(new Set());
+  }, [level]);
 
   const toggleSubject = (subject: string) => {
     setExpandedSubjects((prev) => {
@@ -391,7 +418,7 @@ export function ProgressView({
   const handlePillarAction = (pillarId: ReadinessPillar['id']) => {
     if (pillarId === 'accuracy') {
       onStartPractice(null, null);
-    } else if (pillarId === 'coverage') {
+    } else if (pillarId === 'balance') {
       breakdownRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
     } else if (pillarId === 'mocks') {
       onOpenMockSetup();
@@ -664,8 +691,8 @@ export function ProgressView({
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
                 <span>
-                  Guardrail active: every subject needs 75% coverage, 80.00%+ accuracy, and 0
-                  queued mistakes before reaching <strong>Exam Ready</strong>.
+                  Still needed for <strong>Exam Ready</strong>:{' '}
+                  {readiness.guardrailReasons.join(' · ')}.
                 </span>
               </div>
             )}
@@ -757,15 +784,14 @@ export function ProgressView({
               Subject &amp; Topic Breakdown
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Expand any subject to inspect topic mastery (75% tried, 80.00%+ accuracy, and 0
-              mistakes queued).
+              Click any subject to inspect topics (5 items per topic, 25 per subject).
             </p>
           </div>
 
           <button
             type="button"
             onClick={toggleExpandAll}
-            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 self-start rounded-md border border-line bg-surface px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:self-auto"
+            className="inline-flex min-h-[36px] items-center justify-center self-start text-xs font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy whitespace-nowrap sm:self-auto"
           >
             {allExpanded ? 'Collapse all' : 'Expand all'}
           </button>
@@ -776,85 +802,74 @@ export function ProgressView({
             const isExpanded = expandedSubjects.has(subject.subject);
             const meta = getSubjectStatusMeta(subject.status);
             const subjectPct = subject.accuracyPct ?? 0;
+            const requiredSubject = getRequiredSubjectItems(subject.totalItems);
             const unstartedTopics = subject.topics.filter((t) => t.attemptedItems === 0).length;
-            const subjectHint =
-              subject.status === 'on-track'
-                ? getOnTrackHint(
-                    subject.attemptedItems,
-                    subject.totalItems,
-                    subject.mistakeCount,
-                    unstartedTopics,
-                  )
-                : null;
+
+            const sublineParts = [`${subject.attemptedItems} / ${requiredSubject} tried`];
+            if (subject.mistakeCount > 0) {
+              sublineParts.push(
+                `${subject.mistakeCount} ${subject.mistakeCount === 1 ? 'mistake' : 'mistakes'}`,
+              );
+            } else if (
+              subject.status === 'on-track' &&
+              subject.attemptedItems >= requiredSubject &&
+              unstartedTopics > 0
+            ) {
+              sublineParts.push(
+                `${unstartedTopics} ${unstartedTopics === 1 ? 'topic' : 'topics'} unstarted`,
+              );
+            }
 
             return (
               <article
                 key={subject.subject}
                 className="overflow-hidden rounded-lg border border-line bg-surface"
               >
-                {/* Subject Accordion Header */}
-                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                  <button
-                    type="button"
-                    aria-expanded={isExpanded}
-                    onClick={() => toggleSubject(subject.subject)}
-                    className="group flex flex-1 items-start gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                  >
-                    <ChevronDown
-                      className={`mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180 text-navy' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                        <h3 className="text-base font-semibold text-navy group-hover:text-gold-text transition-colors">
+                {/* Subject Accordion Header (Shared 4-column desktop grid) */}
+                <div className="px-5 py-4 sm:px-6 md:grid md:grid-cols-[minmax(0,1.4fr)_210px_112px_84px] md:items-center md:gap-4">
+                  {/* Col 1: Chevron + Subject Name + 1-line Baseline */}
+                  <div className="flex items-center justify-between gap-3 md:justify-start">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => toggleSubject(subject.subject)}
+                      className="group flex min-w-0 flex-1 items-start gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                    >
+                      <ChevronDown
+                        className={`mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180 text-navy' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="truncate text-base font-semibold text-navy transition-colors group-hover:text-gold-text">
                           {subject.subject}
                         </h3>
-                        <span
-                          className={`inline-flex items-center gap-1 text-xs font-medium ${meta.textClass}`}
-                        >
-                          <StatusGlyph kind={meta.icon} />
-                          {meta.label}
-                        </span>
-                        {subjectHint && (
-                          <span className="text-[11px] font-normal text-ink-muted">
-                            ({subjectHint} to ready)
-                          </span>
-                        )}
+                        <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
+                          {sublineParts.join(' · ')}
+                        </p>
                       </div>
+                    </button>
 
-                      <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-                        {subject.attemptedItems}/{subject.totalItems} items tried
-                        <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-                          ·
-                        </span>
-                        {subject.masteredTopics}/{subject.totalTopics} topics mastered
-                        {subject.mistakeCount > 0 && (
-                          <>
-                            <span className="mx-2 font-sans text-line-strong" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-sans font-medium text-warn">
-                              {subject.mistakeCount}{' '}
-                              {subject.mistakeCount === 1 ? 'mistake' : 'mistakes'} queued
-                            </span>
-                          </>
-                        )}
-                      </p>
+                    {/* Mobile single action link */}
+                    <button
+                      type="button"
+                      onClick={() => onStartPractice(subject.subject, null)}
+                      className="inline-flex min-h-[40px] shrink-0 items-center text-xs font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy whitespace-nowrap md:hidden"
+                    >
+                      {subject.attemptedItems === 0 ? 'Start' : 'Practice'}
+                    </button>
+                  </div>
 
-                      {/* Subject Accuracy Track with 80% Gold Benchmark */}
-                      <div className="mt-3 flex items-center gap-3">
-                        <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                  {/* Mobile second row: bar + % + status */}
+                  <div className="mt-3 flex items-center gap-3 pl-7 md:hidden">
+                    {subject.attemptedItems > 0 ? (
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
                           <div
                             className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${meta.barClass}`}
                             style={{
-                              transform: `scaleX(${
-                                subject.attemptedItems === 0
-                                  ? 0
-                                  : Math.min(1, Math.max(0.03, subjectPct / 100))
-                              })`,
+                              transform: `scaleX(${Math.min(1, Math.max(0.03, subjectPct / 100))})`,
                             }}
                           />
                           <span
@@ -864,78 +879,124 @@ export function ProgressView({
                             style={{left: `${MASTERY_THRESHOLD}%`}}
                           />
                         </div>
-                        <span className="w-12 shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-navy">
-                          {subject.accuracyPct !== null ? `${Math.round(subjectPct)}%` : '—'}
+                        <span className="w-10 shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-navy">
+                          {Math.round(subjectPct)}%
                         </span>
                       </div>
-                    </div>
-                  </button>
+                    ) : (
+                      <span className="flex-1 font-mono text-xs text-ink-muted">—</span>
+                    )}
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap ${meta.textClass}`}
+                    >
+                      <StatusGlyph kind={meta.icon} />
+                      {meta.label}
+                    </span>
+                  </div>
 
-                  <div className="flex shrink-0 items-center gap-2 sm:pl-2">
+                  {/* Desktop Col 2: Fixed-width aligned bar + % */}
+                  <div className="hidden md:flex md:items-center md:gap-2.5">
+                    {subject.attemptedItems > 0 ? (
+                      <>
+                        <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                          <div
+                            className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${meta.barClass}`}
+                            style={{
+                              transform: `scaleX(${Math.min(1, Math.max(0.03, subjectPct / 100))})`,
+                            }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            title="80.00% passing benchmark"
+                            className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold"
+                            style={{left: `${MASTERY_THRESHOLD}%`}}
+                          />
+                        </div>
+                        <span className="w-10 shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-navy">
+                          {Math.round(subjectPct)}%
+                        </span>
+                      </>
+                    ) : (
+                      <span className="font-mono text-xs text-ink-muted">—</span>
+                    )}
+                  </div>
+
+                  {/* Desktop Col 3: Status label */}
+                  <div className="hidden md:flex md:items-center">
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap ${meta.textClass}`}
+                    >
+                      <StatusGlyph kind={meta.icon} />
+                      {meta.label}
+                    </span>
+                  </div>
+
+                  {/* Desktop Col 4: Single right-aligned text action */}
+                  <div className="hidden md:flex md:justify-end">
                     <button
                       type="button"
                       onClick={() => onStartPractice(subject.subject, null)}
-                      className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:py-1.5"
+                      className="inline-flex min-h-[36px] items-center text-xs font-semibold text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-navy whitespace-nowrap"
                     >
-                      Practice subject
+                      {subject.attemptedItems === 0 ? 'Start' : 'Practice'}
                     </button>
                   </div>
                 </div>
 
-                {/* Expanded Topic List */}
+                {/* Expanded Topic Rows (Matching 4-column desktop grid) */}
                 {isExpanded && (
-                  <div className="border-t border-line bg-canvas/55 px-5 py-4 sm:px-6">
-                    <div className="divide-y divide-line/80">
-                      {subject.topics.map((topic) => {
-                        const tMeta = getTopicStatusMeta(topic.status);
-                        const topicPct = topic.accuracyPct ?? 0;
-                        const topicHint =
-                          topic.status === 'on-track'
-                            ? getOnTrackHint(
-                                topic.attemptedItems,
-                                topic.totalItems,
-                                topic.mistakeCount,
-                              )
-                            : null;
+                  <div className="divide-y divide-line/80 border-t border-line bg-canvas/55">
+                    {subject.topics.map((topic) => {
+                      const requiredTopic = getRequiredTopicItems(topic.totalItems);
+                      const row = getTopicRowPresentation(topic, requiredTopic);
+                      const topicPct = topic.accuracyPct ?? 0;
+                      const hasMistakes = topic.mistakeCount > 0;
+                      const isUnstarted = topic.attemptedItems === 0;
 
-                        return (
-                          <div
-                            key={`${subject.subject}-${topic.topic}`}
-                            className="flex flex-col gap-3 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between sm:gap-5"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                  <span className="text-sm font-semibold text-navy">
-                                    {topic.topic}
-                                  </span>
-                                  <span className={`text-[11px] font-medium ${tMeta.textClass}`}>
-                                    {tMeta.label}
-                                  </span>
-                                  {topicHint && (
-                                    <span className="text-[11px] text-ink-muted">
-                                      ({topicHint})
-                                    </span>
-                                  )}
-                                </div>
+                      const actionLabel = hasMistakes
+                        ? `Clear ${topic.mistakeCount}`
+                        : isUnstarted
+                          ? 'Start'
+                          : 'Practice';
+                      const handleRowAction = () =>
+                        hasMistakes
+                          ? onStartMistakeReview(subject.subject, topic.topic)
+                          : onStartPractice(subject.subject, topic.topic);
 
-                                <span className="font-mono text-xs tabular-nums text-ink-muted">
-                                  {topic.attemptedItems === 0
-                                    ? `${topic.totalItems} items`
-                                    : `${topic.correctItems}/${topic.attemptedItems} right · ${topic.attemptedItems}/${topic.totalItems} tried`}
-                                </span>
-                              </div>
+                      return (
+                        <div
+                          key={`${subject.subject}-${topic.topic}`}
+                          className="px-5 py-3 sm:px-6 md:grid md:grid-cols-[minmax(0,1.4fr)_210px_112px_84px] md:items-center md:gap-4"
+                        >
+                          {/* Col 1: Topic Name */}
+                          <div className="flex items-center justify-between gap-3 md:pl-7">
+                            <span className="min-w-0 truncate text-sm font-medium text-navy">
+                              {topic.topic}
+                            </span>
 
-                              <div className="mt-2 flex items-center gap-3">
+                            {/* Mobile single action link */}
+                            <button
+                              type="button"
+                              onClick={handleRowAction}
+                              className={`inline-flex min-h-[40px] shrink-0 items-center text-xs font-semibold underline underline-offset-4 transition-colors whitespace-nowrap md:hidden ${
+                                hasMistakes
+                                  ? 'text-warn decoration-warn-line hover:text-navy hover:decoration-navy'
+                                  : 'text-navy decoration-line-strong hover:decoration-navy'
+                              }`}
+                            >
+                              {actionLabel}
+                            </button>
+                          </div>
+
+                          {/* Mobile second row: bar + % + short label */}
+                          <div className="mt-1.5 flex items-center gap-3 md:hidden">
+                            {!isUnstarted ? (
+                              <div className="flex min-w-0 flex-1 items-center gap-2.5">
                                 <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
                                   <div
-                                    className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${tMeta.barClass}`}
+                                    className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${row.barClass}`}
                                     style={{
-                                      transform: `scaleX(${
-                                        topic.attemptedItems === 0
-                                          ? 0
-                                          : Math.min(1, Math.max(0.03, topicPct / 100))
-                                      })`,
+                                      transform: `scaleX(${Math.min(1, Math.max(0.03, topicPct / 100))})`,
                                     }}
                                   />
                                   <span
@@ -945,36 +1006,79 @@ export function ProgressView({
                                     style={{left: `${MASTERY_THRESHOLD}%`}}
                                   />
                                 </div>
-                                <span className="w-10 shrink-0 text-right font-mono text-[11px] font-semibold tabular-nums text-navy">
-                                  {topic.accuracyPct !== null ? `${Math.round(topicPct)}%` : '—'}
+                                <span
+                                  className={`w-10 shrink-0 text-right font-mono text-xs font-semibold tabular-nums ${
+                                    row.isLowSample ? 'text-ink-muted' : 'text-navy'
+                                  }`}
+                                >
+                                  {Math.round(topicPct)}%
                                 </span>
                               </div>
-                            </div>
-
-                            <div className="flex shrink-0 flex-wrap items-center gap-2">
-                              {topic.mistakeCount > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    onStartMistakeReview(subject.subject, topic.topic)
-                                  }
-                                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border border-warn-line bg-warn-soft px-3 py-1.5 text-xs font-medium text-warn transition-colors hover:border-warn whitespace-nowrap sm:min-h-[34px] sm:flex-initial"
-                                >
-                                  Clear {topic.mistakeCount}
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => onStartPractice(subject.subject, topic.topic)}
-                                className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/50 whitespace-nowrap sm:min-h-[34px] sm:flex-initial"
-                              >
-                                Practice
-                              </button>
-                            </div>
+                            ) : (
+                              <span className="flex-1 font-mono text-xs text-ink-muted">—</span>
+                            )}
+                            <span
+                              className={`shrink-0 text-xs font-medium whitespace-nowrap ${row.textClass}`}
+                            >
+                              {row.label}
+                            </span>
                           </div>
-                        );
-                      })}
-                    </div>
+
+                          {/* Desktop Col 2: Fixed-width aligned bar + % */}
+                          <div className="hidden md:flex md:items-center md:gap-2.5">
+                            {!isUnstarted ? (
+                              <>
+                                <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                                  <div
+                                    className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out ${row.barClass}`}
+                                    style={{
+                                      transform: `scaleX(${Math.min(1, Math.max(0.03, topicPct / 100))})`,
+                                    }}
+                                  />
+                                  <span
+                                    aria-hidden="true"
+                                    title="80.00% mastery threshold"
+                                    className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-gold/85"
+                                    style={{left: `${MASTERY_THRESHOLD}%`}}
+                                  />
+                                </div>
+                                <span
+                                  className={`w-10 shrink-0 text-right font-mono text-xs font-semibold tabular-nums ${
+                                    row.isLowSample ? 'text-ink-muted' : 'text-navy'
+                                  }`}
+                                >
+                                  {Math.round(topicPct)}%
+                                </span>
+                              </>
+                            ) : (
+                              <span className="font-mono text-xs text-ink-muted">—</span>
+                            )}
+                          </div>
+
+                          {/* Desktop Col 3: Short status / sample count */}
+                          <div className="hidden md:flex md:items-center">
+                            <span className={`text-xs font-medium whitespace-nowrap ${row.textClass}`}>
+                              {row.label}
+                            </span>
+                          </div>
+
+                          {/* Desktop Col 4: Single right-aligned action link */}
+                          <div className="hidden md:flex md:justify-end">
+                            <button
+                              type="button"
+                              onClick={handleRowAction}
+                              className={`inline-flex min-h-[36px] items-center text-xs font-semibold underline underline-offset-4 transition-colors whitespace-nowrap ${
+                                hasMistakes
+                                  ? 'text-warn decoration-warn-line hover:text-navy hover:decoration-navy'
+                                  : 'text-navy decoration-line-strong hover:decoration-navy'
+                              }`}
+                            >
+                              {actionLabel}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </article>

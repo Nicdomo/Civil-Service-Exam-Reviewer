@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -28,6 +28,7 @@ export interface XpFeedback {
   isCorrect: boolean;
   combo: number;
   mistakeCleared: boolean;
+  mistakeScheduledForTomorrow?: boolean;
 }
 
 interface QuizSessionViewProps {
@@ -64,6 +65,19 @@ export function QuizSessionView({
   const [confirmExit, setConfirmExit] = useState(false);
   const [showScratchPaper, setShowScratchPaper] = useState(false);
   const [strokesByQuestion, setStrokesByQuestion] = useState<Record<string, ScratchStroke[]>>({});
+  const questionCardRef = useRef<HTMLElement | null>(null);
+
+  const scrollToQuestionCard = useCallback(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.requestAnimationFrame(() => {
+      questionCardRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+  }, []);
 
   const isPractice = session.mode === 'practice';
   const currentQuestion = session.questions[session.currentIndex];
@@ -117,9 +131,11 @@ export function QuizSessionView({
       if (key === 'arrowright' && session.currentIndex < session.questions.length - 1) {
         event.preventDefault();
         onJumpToIndex(session.currentIndex + 1);
+        scrollToQuestionCard();
       } else if (key === 'arrowleft' && session.currentIndex > 0) {
         event.preventDefault();
         onJumpToIndex(session.currentIndex - 1);
+        scrollToQuestionCard();
       } else if (key === 'f') {
         event.preventDefault();
         onToggleFlag(currentQuestion.id);
@@ -152,6 +168,7 @@ export function QuizSessionView({
     onJumpToIndex,
     onSelectAnswer,
     onToggleFlag,
+    scrollToQuestionCard,
     session.answers,
     session.currentIndex,
     session.questions.length,
@@ -306,7 +323,10 @@ export function QuizSessionView({
             onBackToQuestion={() => setShowScratchPaper(false)}
           />
         ) : (
-        <section className="rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-8 lg:col-span-8">
+        <section
+          ref={questionCardRef}
+          className="scroll-mt-24 rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(20,42,67,0.03)] sm:p-8 lg:col-span-8"
+        >
           {/* Metadata Row & Card Tools */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-xs font-medium tabular-nums text-ink-muted">
@@ -465,12 +485,20 @@ export function QuizSessionView({
                           Mistake cleared
                         </span>
                       )}
-                      {!lastXpFeedback.mistakeCleared && lastXpFeedback.combo >= 3 && (
-                        <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-warn">
-                          <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                          {lastXpFeedback.combo}× combo
+                      {!lastXpFeedback.mistakeCleared && lastXpFeedback.mistakeScheduledForTomorrow && (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-warn">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          Queued for tomorrow
                         </span>
                       )}
+                      {!lastXpFeedback.mistakeCleared &&
+                        !lastXpFeedback.mistakeScheduledForTomorrow &&
+                        lastXpFeedback.combo >= 3 && (
+                          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-warn">
+                            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                            {lastXpFeedback.combo}× combo
+                          </span>
+                        )}
                     </div>
                   )}
                 </div>
@@ -494,7 +522,10 @@ export function QuizSessionView({
             <button
               type="button"
               disabled={session.currentIndex === 0}
-              onClick={() => onJumpToIndex(session.currentIndex - 1)}
+              onClick={() => {
+                onJumpToIndex(session.currentIndex - 1);
+                scrollToQuestionCard();
+              }}
               className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-navy transition-colors hover:border-line-strong hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -521,7 +552,10 @@ export function QuizSessionView({
               {session.currentIndex < session.questions.length - 1 ? (
                 <button
                   type="button"
-                  onClick={() => onJumpToIndex(session.currentIndex + 1)}
+                  onClick={() => {
+                    onJumpToIndex(session.currentIndex + 1);
+                    scrollToQuestionCard();
+                  }}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-action px-5 py-2 text-sm font-medium text-action-fg transition-colors hover:bg-action-hover whitespace-nowrap sm:min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                 >
                   <span>Next question</span>
