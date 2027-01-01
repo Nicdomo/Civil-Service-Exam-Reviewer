@@ -389,7 +389,10 @@ export default function App() {
         return;
       }
       if (target === 'practice') {
-        startPracticeSession(null);
+        if (view === 'session' && sessionRef.current?.mode === 'practice') {
+          return;
+        }
+        setShowPracticeSetup(true);
         return;
       }
       resetSessionFeedback();
@@ -397,7 +400,7 @@ export default function App() {
       setView(target);
       window.scrollTo({top: 0, behavior: 'smooth'});
     },
-    [resetSessionFeedback, startPracticeSession, view],
+    [resetSessionFeedback, view],
   );
 
   const handleSelectAnswer = useCallback(

@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
-import {Check, Plus, Target, Trash2, X} from 'lucide-react';
+import {Check, Minus, Plus, Target, Trash2, X} from 'lucide-react';
 import {
   getSubjectsForLevel,
   getTopicsForSubject,
@@ -341,6 +341,7 @@ export function PracticeSetupModal({
                   const chosenList = selectedTopicsBySubject[subject] ?? [];
                   const chosenSet = new Set(chosenList);
                   const allChecked = chosenList.length === entry.topics.length;
+                  const someChecked = chosenList.length > 0 && !allChecked;
 
                   return (
                     <div
@@ -348,21 +349,38 @@ export function PracticeSetupModal({
                       className="rounded-lg border border-line bg-canvas/45 p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 pb-3">
-                        <div className="flex min-w-0 items-baseline gap-2">
-                          <h3 className="truncate text-sm font-semibold text-navy">{subject}</h3>
-                          <span className="shrink-0 font-mono text-[11px] font-medium tabular-nums text-ink-muted">
-                            {chosenList.length}/{entry.topics.length} topics
-                          </span>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <label className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={allChecked}
+                              aria-label={
+                                allChecked
+                                  ? `Deselect all topics in ${subject}`
+                                  : `Select all topics in ${subject}`
+                              }
+                              onChange={() => handleToggleAllTopicsForSubject(subject)}
+                              className="sr-only"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                                allChecked || someChecked
+                                  ? 'border-action bg-action text-action-fg'
+                                  : 'border-line-strong bg-surface'
+                              }`}
+                            >
+                              {allChecked ? (
+                                <Check className="h-3 w-3" strokeWidth={2.5} />
+                              ) : someChecked ? (
+                                <Minus className="h-3 w-3" strokeWidth={2.5} />
+                              ) : null}
+                            </span>
+                            <h3 className="truncate text-sm font-semibold text-navy">{subject}</h3>
+                          </label>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleAllTopicsForSubject(subject)}
-                            className="text-xs font-medium text-navy underline decoration-line-strong underline-offset-4 transition-colors hover:text-gold-text hover:decoration-gold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                          >
-                            {allChecked ? 'Clear topics' : 'Select all'}
-                          </button>
+                        <div className="flex shrink-0 items-center">
                           <button
                             type="button"
                             onClick={() => handleRemoveSubject(subject)}
@@ -375,7 +393,7 @@ export function PracticeSetupModal({
                       </div>
 
                       <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                        {entry.topics.map(({topic, count}) => {
+                        {entry.topics.map(({topic}) => {
                           const checked = chosenSet.has(topic);
                           const statusInfo = topicStatusLookup.get(`${subject}::${topic}`);
                           return (
@@ -407,17 +425,11 @@ export function PracticeSetupModal({
                                 <span className="block text-xs font-medium leading-snug">
                                   {topic}
                                 </span>
-                                <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-[10px] tabular-nums text-ink-muted">
-                                  <span>{count} items</span>
-                                  {statusInfo?.label && (
-                                    <>
-                                      <span aria-hidden="true">·</span>
-                                      <span className="font-sans font-medium text-warn">
-                                        {statusInfo.label}
-                                      </span>
-                                    </>
-                                  )}
-                                </span>
+                                {statusInfo?.label && (
+                                  <span className="mt-0.5 block font-sans text-[10px] font-medium text-warn">
+                                    {statusInfo.label}
+                                  </span>
+                                )}
                               </span>
                             </label>
                           );
@@ -444,23 +456,17 @@ export function PracticeSetupModal({
 
                 {showAddPicker && (
                   <div className="mt-2 flex flex-wrap gap-2 rounded-lg border border-line bg-canvas p-3">
-                    {unaddedSubjects.map((entry) => {
-                      const subjectTotal = entry.topics.reduce((sum, t) => sum + t.count, 0);
-                      return (
-                        <button
-                          key={`add-${entry.subject}`}
-                          type="button"
-                          onClick={() => handleAddSubject(entry.subject)}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-                        >
-                          <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          <span>{entry.subject}</span>
-                          <span className="font-mono text-[10px] tabular-nums text-ink-muted">
-                            {subjectTotal}
-                          </span>
-                        </button>
-                      );
-                    })}
+                    {unaddedSubjects.map((entry) => (
+                      <button
+                        key={`add-${entry.subject}`}
+                        type="button"
+                        onClick={() => handleAddSubject(entry.subject)}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy hover:bg-navy-soft/60 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                      >
+                        <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>{entry.subject}</span>
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
@@ -469,12 +475,7 @@ export function PracticeSetupModal({
 
           {/* Question Count Picker */}
           <div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-xs font-semibold text-navy">Questions</p>
-              <span className="font-mono text-[11px] font-medium tabular-nums text-ink-muted">
-                {matchingCount} matching available
-              </span>
-            </div>
+            <p className="text-xs font-semibold text-navy">Questions</p>
 
             <div
               role="radiogroup"
@@ -508,19 +509,16 @@ export function PracticeSetupModal({
         </div>
 
         {/* Pinned Footer */}
-        <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-canvas/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-xs font-medium text-ink-muted">
-            {effectiveCount > 0 ? (
-              <>
-                <span className="font-mono font-semibold tabular-nums text-navy">
-                  {effectiveCount}
-                </span>{' '}
-                {effectiveCount === 1 ? 'question' : 'questions'} selected
-              </>
-            ) : (
-              'Select at least one topic to start'
-            )}
-          </p>
+        <div
+          className={`flex shrink-0 flex-col gap-3 border-t border-line bg-canvas/50 px-5 py-4 sm:flex-row sm:items-center sm:px-6 ${
+            effectiveCount === 0 ? 'sm:justify-between' : 'sm:justify-end'
+          }`}
+        >
+          {effectiveCount === 0 && (
+            <p className="text-xs font-medium text-ink-muted">
+              Select at least one topic to start
+            </p>
+          )}
 
           <div className="flex items-center justify-end gap-2.5">
             <button
